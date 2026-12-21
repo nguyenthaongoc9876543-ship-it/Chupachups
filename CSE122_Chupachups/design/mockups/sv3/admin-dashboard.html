@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mockup 1440 · Dashboard Admin | NetWiz</title>
+  <link rel="stylesheet" href="../../../css/style.css">
+  <link rel="stylesheet" href="../../../css/responsive.css">
+  <style>
+    .health-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); font-size: var(--fs-14); }
+    .health-row:last-child { margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+
+  <div class="app">
+    <aside class="sidebar" aria-label="Điều hướng quản trị">
+      <div class="sidebar__brand">
+        <span class="sidebar__brand-logo" aria-hidden="true">NW</span>
+        <span class="sidebar__brand-name">NetWiz</span>
+      </div>
+      <nav class="sidebar__nav">
+        <p class="sidebar__section-title">Quản trị</p>
+        <a class="nav-link is-active" href="#" aria-current="page">
+          <span class="nav-link__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span>
+          <span class="nav-link__label">Tổng quan</span>
+        </a>
+        <a class="nav-link" href="#">
+          <span class="nav-link__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <span class="nav-link__label">Người dùng</span>
+        </a>
+        <a class="nav-link" href="#">
+          <span class="nav-link__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 14V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8M6 18h.01M10 18h.01"/></svg></span>
+          <span class="nav-link__label">Thiết bị mẫu</span>
+        </a>
+        <a class="nav-link" href="#">
+          <span class="nav-link__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+          <span class="nav-link__label">Chương trình học</span>
+        </a>
+        <a class="nav-link" href="#">
+          <span class="nav-link__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></span>
+          <span class="nav-link__label">Báo cáo</span>
+        </a>
+        <p class="sidebar__section-title">Hệ thống</p>
+        <a class="nav-link" href="#">
+          <span class="nav-link__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>
+          <span class="nav-link__label">Cài đặt</span>
+        </a>
+      </nav>
+      <div class="sidebar__footer">NetWiz v1.0 · Quản trị<br>Đăng xuất</div>
+    </aside>
+    <div class="sidebar-overlay" aria-hidden="true"></div>
+
+    <div class="app__main">
+      <header class="header">
+        <button class="icon-btn" type="button" data-sidebar-toggle aria-label="Mở/ẩn menu" aria-expanded="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div>
+          <p class="header__title">Bảng điều khiển quản trị</p>
+          <p class="header__breadcrumb">Quản trị viên · Toàn hệ thống</p>
+        </div>
+        <div class="header__search">
+          <label class="sr-only" for="search">Tìm kiếm</label>
+          <input class="form-control" id="search" type="search" placeholder="Tìm người dùng, email…">
+        </div>
+        <div class="header__actions">
+          <button class="icon-btn" type="button" aria-label="Thông báo (5 mới)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          </button>
+          <a class="header__user" href="#">
+            <span class="avatar avatar--warning">AD</span>
+            <span class="header__user-name">Quản trị</span>
+          </a>
+        </div>
+      </header>
+
+      <main id="main" class="page">
+        <div class="page-header">
+          <div>
+            <h1 class="page-header__title">Tổng quan hệ thống</h1>
+            <p class="page-header__subtitle">Cập nhật lúc 09:30, 08/12/2026 · Dữ liệu từ mock API</p>
+          </div>
+          <div class="page-header__actions">
+            <button class="btn btn--outline" type="button">Xuất báo cáo</button>
+            <button class="btn btn--primary" type="button" data-modal-open="#modal-add-user">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Thêm người dùng
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-12">
+          <div class="stat-card col-3">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Tổng người dùng</span>
+              <span class="stat-card__icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+            </div>
+            <p class="stat-card__value">1.284</p>
+            <p class="stat-card__delta">▲ 12,4% so với tháng trước</p>
+          </div>
+          <div class="stat-card col-3">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Giảng viên</span>
+              <span class="stat-card__icon stat-card__icon--info" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+              </span>
+            </div>
+            <p class="stat-card__value">36</p>
+            <p class="stat-card__delta">▲ 2 học kỳ này</p>
+          </div>
+          <div class="stat-card col-3">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Sinh viên</span>
+              <span class="stat-card__icon stat-card__icon--success" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+            </div>
+            <p class="stat-card__value">1.212</p>
+            <p class="stat-card__delta">▲ 96 tài khoản mới</p>
+          </div>
+          <div class="stat-card col-3">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Đang hoạt động</span>
+              <span class="stat-card__icon stat-card__icon--warning" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              </span>
+            </div>
+            <p class="stat-card__value">1.096</p>
+            <p class="stat-card__delta">85,4% tổng tài khoản</p>
+          </div>
+
+          <div class="card col-8">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title">Quản lý tài khoản</h2>
+                <p class="card__subtitle">Vai trò, trạng thái và lần đăng nhập gần nhất</p>
+              </div>
+              <div class="cluster">
+                <label class="sr-only" for="role-filter">Lọc theo vai trò</label>
+                <select class="form-control" id="role-filter" style="min-height: 36px; width: auto">
+                  <option>Tất cả vai trò</option>
+                  <option>Giảng viên</option>
+                  <option>Sinh viên</option>
+                  <option>Quản trị</option>
+                </select>
+                <button class="btn btn--outline btn--sm" type="button">Lọc</button>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Người dùng</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Vai trò</th>
+                    <th scope="col">Trạng thái</th>
+                    <th scope="col">Đăng nhập cuối</th>
+                    <th scope="col" class="table__cell--actions">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="cluster" style="gap: var(--space-2)"><span class="avatar avatar--sm">NA</span> Nguyễn Văn An</span></td>
+                    <td class="table__cell--mono">an.nv@netwiz.edu.vn</td>
+                    <td><span class="badge badge--primary badge--plain">Giảng viên</span></td>
+                    <td><span class="badge badge--success">Hoạt động</span></td>
+                    <td class="table__cell--number">08/12/2026 09:12</td>
+                    <td class="table__cell--actions"><button class="btn btn--ghost btn--sm" type="button">Sửa</button></td>
+                  </tr>
+                  <tr>
+                    <td><span class="cluster" style="gap: var(--space-2)"><span class="avatar avatar--sm">TB</span> Trần Thị Bình</span></td>
+                    <td class="table__cell--mono">binh.tt@netwiz.edu.vn</td>
+                    <td><span class="badge badge--primary badge--plain">Sinh viên</span></td>
+                    <td><span class="badge badge--success">Hoạt động</span></td>
+                    <td class="table__cell--number">08/12/2026 08:45</td>
+                    <td class="table__cell--actions"><button class="btn btn--ghost btn--sm" type="button">Sửa</button></td>
+                  </tr>
+                  <tr>
+                    <td><span class="cluster" style="gap: var(--space-2)"><span class="avatar avatar--sm avatar--warning">LC</span> Lê Cường</span></td>
+                    <td class="table__cell--mono">cuong.l@netwiz.edu.vn</td>
+                    <td><span class="badge badge--primary badge--plain">Sinh viên</span></td>
+                    <td><span class="badge badge--warning">Chờ duyệt</span></td>
+                    <td class="table__cell--number">07/12/2026 21:03</td>
+                    <td class="table__cell--actions"><button class="btn btn--ghost btn--sm" type="button">Sửa</button></td>
+                  </tr>
+                  <tr>
+                    <td><span class="cluster" style="gap: var(--space-2)"><span class="avatar avatar--sm">PD</span> Phạm Dũng</span></td>
+                    <td class="table__cell--mono">dung.p@netwiz.edu.vn</td>
+                    <td><span class="badge badge--primary badge--plain">Quản trị</span></td>
+                    <td><span class="badge badge--danger">Đã khóa</span></td>
+                    <td class="table__cell--number">01/11/2026 14:20</td>
+                    <td class="table__cell--actions"><button class="btn btn--ghost btn--sm" type="button">Sửa</button></td>
+                  </tr>
+                  <tr>
+                    <td><span class="cluster" style="gap: var(--space-2)"><span class="avatar avatar--sm avatar--success">HM</span> Hoàng Mai</span></td>
+                    <td class="table__cell--mono">mai.h@netwiz.edu.vn</td>
+                    <td><span class="badge badge--primary badge--plain">Giảng viên</span></td>
+                    <td><span class="badge badge--success">Hoạt động</span></td>
+                    <td class="table__cell--number">08/12/2026 07:58</td>
+                    <td class="table__cell--actions"><button class="btn btn--ghost btn--sm" type="button">Sửa</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <nav class="pagination" aria-label="Phân trang người dùng">
+              <span>Hiển thị 1–5 / 1.284</span>
+              <div class="pagination__list">
+                <button class="pagination__btn" type="button" disabled aria-label="Trang trước">‹</button>
+                <button class="pagination__btn is-active" type="button" aria-current="page">1</button>
+                <button class="pagination__btn" type="button">2</button>
+                <button class="pagination__btn" type="button">3</button>
+                <button class="pagination__btn" type="button" aria-label="Trang sau">›</button>
+              </div>
+            </nav>
+          </div>
+
+          <div class="card col-4">
+            <div class="card__header">
+              <h2 class="card__title">Sức khỏe hệ thống</h2>
+              <span class="badge badge--success">Ổn định</span>
+            </div>
+            <div class="card__body">
+              <div class="health-row">
+                <span class="muted">Thời gian hoạt động</span>
+                <span class="mono strong">99,98%</span>
+              </div>
+              <div class="progress mb-4"><div class="progress__track"><div class="progress__bar progress__bar--success" style="width: 99%"></div></div></div>
+              <div class="health-row">
+                <span class="muted">API phản hồi</span>
+                <span class="mono strong">128 ms</span>
+              </div>
+              <div class="progress mb-4"><div class="progress__track"><div class="progress__bar" style="width: 32%"></div></div></div>
+              <div class="health-row">
+                <span class="muted">Dung lượng lưu trữ</span>
+                <span class="mono strong">64%</span>
+              </div>
+              <div class="progress mb-4"><div class="progress__track"><div class="progress__bar progress__bar--warning" style="width: 64%"></div></div></div>
+              <div class="health-row">
+                <span class="muted">Tác vụ nền</span>
+                <span class="mono strong">3 / 12</span>
+              </div>
+              <div class="progress"><div class="progress__track"><div class="progress__bar" style="width: 25%"></div></div></div>
+              <hr class="divider">
+              <div class="cluster" style="justify-content: space-between">
+                <span class="small muted">Phiên bản API</span>
+                <span class="mono small">json-server 1.0</span>
+              </div>
+              <div class="cluster mt-2" style="justify-content: space-between">
+                <span class="small muted">Bản ghi dữ liệu</span>
+                <span class="mono small">2.416</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card col-8">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title">Tăng trưởng người dùng</h2>
+                <p class="card__subtitle">Số tài khoản mới theo tháng · 7 tháng gần nhất</p>
+              </div>
+              <span class="badge badge--info">Thống kê hệ thống</span>
+            </div>
+            <div class="card__body">
+              <div class="bar-chart" role="img" aria-label="Tăng trưởng người dùng theo tháng 6 đến 12: 62, 78, 95, 88, 124, 142, 168">
+                <div class="bar-chart__item"><div class="bar-chart__bar bar-chart__bar--muted" style="--bar-height: 37%"></div><span class="bar-chart__label">T6</span></div>
+                <div class="bar-chart__item"><div class="bar-chart__bar bar-chart__bar--muted" style="--bar-height: 46%"></div><span class="bar-chart__label">T7</span></div>
+                <div class="bar-chart__item"><div class="bar-chart__bar" style="--bar-height: 57%"></div><span class="bar-chart__label">T8</span></div>
+                <div class="bar-chart__item"><div class="bar-chart__bar" style="--bar-height: 52%"></div><span class="bar-chart__label">T9</span></div>
+                <div class="bar-chart__item"><div class="bar-chart__bar" style="--bar-height: 74%"></div><span class="bar-chart__label">T10</span></div>
+                <div class="bar-chart__item"><div class="bar-chart__bar" style="--bar-height: 84%"></div><span class="bar-chart__label">T11</span></div>
+                <div class="bar-chart__item"><div class="bar-chart__bar" style="--bar-height: 100%"></div><span class="bar-chart__label">T12</span></div>
+              </div>
+              <div class="chart-legend mt-4">
+                <span class="chart-legend__item"><span class="chart-legend__dot chart-legend__dot--muted"></span> Trước học kỳ</span>
+                <span class="chart-legend__item"><span class="chart-legend__dot"></span> Trong học kỳ</span>
+                <span class="chart-legend__item"><span class="chart-legend__dot" style="background: var(--color-secondary)"></span> Cao điểm 168 tài khoản/tháng</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card col-4">
+            <div class="card__header"><h2 class="card__title">Hoạt động gần đây</h2></div>
+            <div class="card__body">
+              <div class="timeline">
+                <div class="timeline__item">
+                  <p>Tài khoản <strong>mai.h@netwiz.edu.vn</strong> được tạo</p>
+                  <span class="timeline__time">8 phút trước · bởi Quản trị</span>
+                </div>
+                <div class="timeline__item">
+                  <p>Khóa tài khoản <strong>dung.p@netwiz.edu.vn</strong></p>
+                  <span class="timeline__time">1 giờ trước</span>
+                </div>
+                <div class="timeline__item">
+                  <p>Cập nhật <strong>12 thiết bị mẫu</strong> (router, switch)</p>
+                  <span class="timeline__time">3 giờ trước · SV3</span>
+                </div>
+                <div class="timeline__item">
+                  <p>Sao lưu dữ liệu <strong>db.json</strong> thành công</p>
+                  <span class="timeline__time">Hôm qua · 23:00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-add-user" role="dialog" aria-modal="true" aria-labelledby="modal-add-title" aria-hidden="true">
+    <div class="modal__overlay"></div>
+    <div class="modal__dialog">
+      <div class="modal__header">
+        <div>
+          <h2 class="modal__title" id="modal-add-title">Thêm người dùng</h2>
+          <p class="modal__description">Tài khoản mới sẽ nhận email kích hoạt.</p>
+        </div>
+        <button class="icon-btn" type="button" data-modal-close aria-label="Đóng">×</button>
+      </div>
+      <div class="modal__body">
+        <div class="form-group">
+          <label class="form-label" for="new-name">Họ và tên</label>
+          <input class="form-control" id="new-name" type="text" placeholder="Nguyễn Văn A">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="new-email">Email trường</label>
+          <input class="form-control" id="new-email" type="email" placeholder="email@netwiz.edu.vn">
+          <p class="form-help">Chỉ chấp nhận tên miền @netwiz.edu.vn.</p>
+        </div>
+        <div class="form-group mb-0">
+          <label class="form-label" for="new-role">Vai trò</label>
+          <select class="form-control" id="new-role">
+            <option>Sinh viên</option>
+            <option>Giảng viên</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--outline" type="button" data-modal-close>Hủy</button>
+        <button class="btn btn--primary" type="button" data-modal-close>Tạo tài khoản</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" aria-live="polite"></div>
+  <script src="../../../js/ui.js" defer></script>
+</body>
+</html>

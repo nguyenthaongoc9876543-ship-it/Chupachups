@@ -1,0 +1,378 @@
+/* ==========================================================================
+   NetWiz – responsive.css
+   Breakpoints: 1024px (icon rail), 768px (off-canvas, 2 cột), 480px (1 cột).
+   Không dùng !important. Mọi giá trị lấy từ token trong style.css.
+   ========================================================================== */
+
+/* ---------- Tablet ngang: sidebar thu gọn thành icon rail ---------- */
+@media (max-width: 1024px) and (min-width: 769px) {
+  .sidebar {
+    width: var(--sidebar-width-collapsed);
+  }
+
+  .sidebar .sidebar__brand {
+    padding-inline: 0;
+    justify-content: center;
+  }
+
+  .sidebar .sidebar__brand-name,
+  .sidebar .nav-link__label,
+  .sidebar .sidebar__section-title,
+  .sidebar .sidebar__footer {
+    display: none;
+  }
+
+  .sidebar .nav-link {
+    justify-content: center;
+    padding-inline: var(--space-2);
+  }
+
+  .header {
+    padding-inline: var(--space-5);
+  }
+
+  .grid-12 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .col-3 { grid-column: span 3; }
+  .col-4 { grid-column: span 3; }
+  .col-6 { grid-column: span 6; }
+  .col-8 { grid-column: span 6; }
+  .col-9 { grid-column: span 6; }
+  .col-12 { grid-column: span 6; }
+
+  .grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- Tablet dọc / mobile lớn: 768px ---------- */
+@media (max-width: 768px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(300px, 84vw);
+    height: 100dvh;
+    transform: translateX(-100%);
+    box-shadow: none;
+  }
+
+  .sidebar.is-open {
+    transform: translateX(0);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .sidebar-overlay.is-visible {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .header {
+    height: 56px;
+    padding-inline: var(--space-4);
+    gap: var(--space-2);
+  }
+
+  .header__title {
+    font-size: var(--fs-16);
+  }
+
+  .header__breadcrumb,
+  .header__user-name,
+  .header__search {
+    display: none;
+  }
+
+  .page {
+    padding: var(--space-4);
+  }
+
+  .page-header {
+    margin-bottom: var(--space-4);
+  }
+
+  .page-header__title {
+    font-size: var(--fs-20);
+  }
+
+  .grid-12 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .col-3 { grid-column: span 1; }
+  .col-4 { grid-column: span 1; }
+  .col-6 { grid-column: span 2; }
+  .col-8 { grid-column: span 2; }
+  .col-9 { grid-column: span 2; }
+  .col-12 { grid-column: span 2; }
+
+  .grid--2,
+  .grid--3,
+  .grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card__header,
+  .card__body,
+  .card__footer {
+    padding-inline: var(--space-4);
+  }
+
+  .table th,
+  .table td {
+    padding-inline: var(--space-4);
+  }
+
+  .pagination {
+    padding-inline: var(--space-4);
+  }
+
+  .bar-chart {
+    height: 150px;
+  }
+}
+
+/* ---------- Mobile: 480px ---------- */
+@media (max-width: 480px) {
+  html {
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    font-size: var(--fs-16);
+  }
+
+  .page {
+    padding: var(--space-3);
+  }
+
+  .grid-12 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .col-3,
+  .col-4,
+  .col-6,
+  .col-8,
+  .col-9,
+  .col-12 {
+    grid-column: span 1;
+  }
+
+  .grid--2,
+  .grid--3,
+  .grid--4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grid {
+    gap: var(--space-3);
+  }
+
+  .card,
+  .stat-card {
+    border-radius: var(--radius-md);
+  }
+
+  .card__header,
+  .card__body {
+    padding: var(--space-4);
+  }
+
+  .card__footer {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .stat-card {
+    padding: var(--space-4);
+  }
+
+  .stat-card__value {
+    font-size: var(--fs-24);
+  }
+
+  .page-header__title {
+    font-size: var(--fs-20);
+  }
+
+  /* Vùng chạm ≥44px, chữ nhập ≥16px để iOS không tự zoom */
+  .btn {
+    height: 44px;
+    padding-inline: var(--space-4);
+    font-size: var(--fs-16);
+  }
+
+  .btn--sm {
+    height: 44px;
+    padding-inline: var(--space-3);
+    font-size: var(--fs-14);
+  }
+
+  .btn--lg {
+    height: 48px;
+    font-size: var(--fs-16);
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .form-control {
+    min-height: 44px;
+    padding: var(--space-3);
+    font-size: var(--fs-16);
+  }
+
+  textarea.form-control {
+    min-height: 120px;
+  }
+
+  .pagination__btn {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .check {
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .check input[type="checkbox"],
+  .check input[type="radio"] {
+    width: 20px;
+    height: 20px;
+  }
+
+  .switch {
+    min-height: 44px;
+  }
+
+  .nav-link {
+    min-height: 48px;
+  }
+
+  .modal {
+    padding: var(--space-2);
+  }
+
+  .modal__dialog {
+    max-width: none;
+    max-height: calc(100dvh - var(--space-4));
+    border-radius: var(--radius-md);
+  }
+
+  .modal__header,
+  .modal__body {
+    padding: var(--space-4);
+  }
+
+  .modal__footer {
+    padding: var(--space-3) var(--space-4);
+    flex-wrap: wrap;
+  }
+
+  .modal__footer .btn {
+    flex: 1 1 auto;
+  }
+
+  .toast-stack {
+    top: var(--space-3);
+    right: var(--space-3);
+    left: var(--space-3);
+    width: auto;
+  }
+
+  .toast {
+    padding: var(--space-3);
+  }
+
+  .table {
+    min-width: 560px;
+  }
+
+  .table th,
+  .table td {
+    padding: var(--space-3) var(--space-3);
+  }
+
+  .pagination {
+    padding: var(--space-3);
+    justify-content: center;
+  }
+
+  .bar-chart {
+    height: 130px;
+    gap: var(--space-2);
+  }
+
+  .bar-chart__label {
+    font-size: var(--fs-12);
+  }
+
+  .empty-state {
+    padding: var(--space-8) var(--space-4);
+  }
+
+  .header {
+    padding-inline: var(--space-3);
+  }
+
+  .header > div {
+    min-width: 0;
+  }
+
+  .header__title {
+    font-size: var(--fs-14);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header__actions .btn {
+    display: none;
+  }
+
+  h1 { font-size: var(--fs-24); }
+  h2 { font-size: var(--fs-20); }
+  h3 { font-size: var(--fs-18); }
+  h4 { font-size: var(--fs-16); }
+
+  .sidebar__brand {
+    padding-inline: var(--space-4);
+  }
+}
+
+/* ---------- Mobile rất nhỏ: 320–360px ---------- */
+@media (max-width: 360px) {
+  .page {
+    padding: var(--space-2);
+  }
+
+  .card__header,
+  .card__body {
+    padding: var(--space-3);
+  }
+
+  .stat-card {
+    padding: var(--space-3);
+  }
+
+  .btn {
+    padding-inline: var(--space-3);
+  }
+
+  .header__actions {
+    gap: var(--space-1);
+  }
+}
