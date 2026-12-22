@@ -2,7 +2,7 @@
 import { exec } from './lib.mjs';
 const r = await exec(`
   const sec = await figma.getNodeByIdAsync('20:165');
-  const NAME = 'Bảng điều khiển quản trị · Tablet 768';
+  const NAME = 'Bảng điều khiển quản trị · Tablet · Mặc định';
   const old = sec.children.find(c => c.name === NAME);
   if (old) old.remove();
   const src = await figma.getNodeByIdAsync('20:166');
