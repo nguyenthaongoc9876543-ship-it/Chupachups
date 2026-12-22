@@ -3,3 +3,6 @@ node_modules/
 Thumbs.db
 *.log
 .vscode/
+
+# Báo cáo chạy fix-remote.mjs (sinh tự động)
+design/figma-bridge/reports/
