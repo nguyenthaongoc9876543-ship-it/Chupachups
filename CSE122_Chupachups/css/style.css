@@ -57,6 +57,7 @@
   --color-success-600: #16a34a;
   --color-success-700: #15803d;
   --color-success: var(--color-success-700);
+  --color-success-strong: #166534;
   --color-success-soft: var(--color-success-50);
 
   /* Warning */
@@ -66,6 +67,7 @@
   --color-warning-600: #d97706;
   --color-warning-700: #b45309;
   --color-warning: var(--color-warning-700);
+  --color-warning-strong: #92400e;
   --color-warning-soft: var(--color-warning-50);
 
   /* Danger */
@@ -743,12 +745,12 @@ samp {
 
 .stat-card__icon--success {
   background-color: var(--color-success-50);
-  color: var(--color-success);
+  color: var(--color-success-strong);
 }
 
 .stat-card__icon--warning {
   background-color: var(--color-warning-50);
-  color: var(--color-warning);
+  color: var(--color-warning-strong);
 }
 
 .stat-card__icon--info {
@@ -769,7 +771,7 @@ samp {
   gap: var(--space-1);
   font-size: var(--fs-12);
   font-weight: var(--fw-semibold);
-  color: var(--color-success);
+  color: var(--color-success-strong);
 }
 
 .stat-card__delta--down {
@@ -839,12 +841,12 @@ samp {
 
 .badge--success {
   background-color: var(--color-success-100);
-  color: var(--color-success-700);
+  color: var(--color-success-strong);
 }
 
 .badge--warning {
   background-color: var(--color-warning-100);
-  color: var(--color-warning-700);
+  color: var(--color-warning-strong);
 }
 
 .badge--danger {
@@ -1331,7 +1333,7 @@ select.form-control {
 
 .toast--success .toast__icon {
   background-color: var(--color-success-100);
-  color: var(--color-success-700);
+  color: var(--color-success-strong);
 }
 
 .toast--warning {
@@ -1340,7 +1342,7 @@ select.form-control {
 
 .toast--warning .toast__icon {
   background-color: var(--color-warning-100);
-  color: var(--color-warning-700);
+  color: var(--color-warning-strong);
 }
 
 .toast--error {
@@ -1392,12 +1394,12 @@ select.form-control {
 
 .avatar--success {
   background-color: var(--color-success-100);
-  color: var(--color-success-700);
+  color: var(--color-success-strong);
 }
 
 .avatar--warning {
   background-color: var(--color-warning-100);
-  color: var(--color-warning-700);
+  color: var(--color-warning-strong);
 }
 
 .alert {
@@ -1414,13 +1416,13 @@ select.form-control {
 .alert--success {
   border-color: var(--color-success-100);
   background-color: var(--color-success-soft);
-  color: var(--color-success-700);
+  color: var(--color-success-strong);
 }
 
 .alert--warning {
   border-color: var(--color-warning-100);
   background-color: var(--color-warning-soft);
-  color: var(--color-warning-700);
+  color: var(--color-warning-strong);
 }
 
 .alert--danger {
