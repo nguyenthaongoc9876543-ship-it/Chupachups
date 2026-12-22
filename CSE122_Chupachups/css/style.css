@@ -156,8 +156,9 @@
   --transition: 160ms ease;
   --transition-slow: 240ms ease;
   --header-height: 64px;
-  --sidebar-width: 264px;
+  --sidebar-width: 260px;
   --sidebar-width-collapsed: 76px;
+  --drawer-width: 280px;
   --content-max: 1280px;
   --z-header: 20;
   --z-sidebar: 30;
