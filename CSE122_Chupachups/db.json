@@ -1,12 +1,182 @@
 {
-  "users": [],
-  "courses": [],
-  "chapters": [],
-  "lessons": [],
-  "topologies": [],
-  "devices": [],
-  "protocols": [],
-  "exercises": [],
-  "submissions": [],
-  "aiTutorLogs": []
+  "users": [
+    { "id": "u1", "fullName": "Nguyễn Quản Trị", "email": "admin@netwiz.edu.vn", "password": "123456", "role": "admin", "status": "active", "code": "AD001", "phone": "0900000001", "avatar": "", "settings": { "theme": "light", "notifyEmail": true, "notifyInApp": true }, "createdAt": "2026-09-01T08:00:00Z" },
+    { "id": "u2", "fullName": "Nguyễn Văn An", "email": "an.nguyen@netwiz.edu.vn", "password": "123456", "role": "teacher", "status": "active", "code": "GV001", "phone": "0900000002", "avatar": "", "settings": { "theme": "light", "notifyEmail": true, "notifyInApp": true }, "createdAt": "2026-09-01T08:05:00Z" },
+    { "id": "u3", "fullName": "Trần Thu Hà", "email": "ha.tran@netwiz.edu.vn", "password": "123456", "role": "teacher", "status": "active", "code": "GV002", "phone": "0900000003", "avatar": "", "settings": { "theme": "dark", "notifyEmail": false, "notifyInApp": true }, "createdAt": "2026-09-01T08:10:00Z" },
+    { "id": "u4", "fullName": "Trần Thị Bình", "email": "binh.tran@netwiz.edu.vn", "password": "123456", "role": "student", "status": "active", "code": "SV001", "phone": "0900000004", "avatar": "", "settings": { "theme": "light", "notifyEmail": true, "notifyInApp": true }, "createdAt": "2026-09-05T09:00:00Z" },
+    { "id": "u5", "fullName": "Lê Minh Châu", "email": "chau.le@netwiz.edu.vn", "password": "123456", "role": "student", "status": "active", "code": "SV002", "phone": "0900000005", "avatar": "", "settings": { "theme": "dark", "notifyEmail": true, "notifyInApp": false }, "createdAt": "2026-09-05T09:05:00Z" },
+    { "id": "u6", "fullName": "Phạm Quốc Dũng", "email": "dung.pham@netwiz.edu.vn", "password": "123456", "role": "student", "status": "active", "code": "SV003", "phone": "0900000006", "avatar": "", "settings": { "theme": "light", "notifyEmail": true, "notifyInApp": true }, "createdAt": "2026-09-05T09:10:00Z" },
+    { "id": "u7", "fullName": "Hoàng Gia Hân", "email": "han.hoang@netwiz.edu.vn", "password": "123456", "role": "student", "status": "active", "code": "SV004", "phone": "0900000007", "avatar": "", "settings": { "theme": "light", "notifyEmail": false, "notifyInApp": true }, "createdAt": "2026-09-06T10:00:00Z" },
+    { "id": "u8", "fullName": "Võ Thanh Khoa", "email": "khoa.vo@netwiz.edu.vn", "password": "123456", "role": "student", "status": "disabled", "code": "SV005", "phone": "0900000008", "avatar": "", "settings": { "theme": "light", "notifyEmail": true, "notifyInApp": true }, "createdAt": "2026-09-06T10:05:00Z" }
+  ],
+
+  "courses": [
+    { "id": "c1", "code": "CSE122", "title": "Mạng máy tính cơ bản", "description": "Nền tảng về mô hình TCP/IP, địa chỉ IP, subnet và các giao thức ứng dụng.", "teacherId": "u2", "level": "Cơ bản", "status": "active", "createdAt": "2026-09-01T09:00:00Z" },
+    { "id": "c2", "code": "CSE122-LAB", "title": "Thực hành thiết kế mạng LAN", "description": "Dựng sơ đồ tô pô, cấu hình IP cho PC, switch, router.", "teacherId": "u2", "level": "Cơ bản", "status": "active", "createdAt": "2026-09-02T09:00:00Z" },
+    { "id": "c3", "code": "CSE230", "title": "Định tuyến và chuyển mạch", "description": "Định tuyến tĩnh, định tuyến động, VLAN và chuyển mạch lớp 2.", "teacherId": "u3", "level": "Trung cấp", "status": "active", "createdAt": "2026-09-03T09:00:00Z" },
+    { "id": "c4", "code": "CSE240", "title": "An toàn mạng", "description": "Các nguyên lý bảo mật, tường lửa và mã hóa trong mạng.", "teacherId": "u3", "level": "Nâng cao", "status": "draft", "createdAt": "2026-09-04T09:00:00Z" },
+    { "id": "c5", "code": "CSE099", "title": "Nhập môn Internet", "description": "Khóa cũ, đã ngừng mở lớp.", "teacherId": "u2", "level": "Cơ bản", "status": "disabled", "createdAt": "2026-08-01T09:00:00Z" }
+  ],
+
+  "chapters": [
+    { "id": "ch1", "courseId": "c1", "order": 1, "title": "Tổng quan về mạng máy tính", "description": "Khái niệm mạng, thiết bị mạng, mô hình OSI và TCP/IP." },
+    { "id": "ch2", "courseId": "c1", "order": 2, "title": "Địa chỉ IP và Subnet", "description": "IPv4, mặt nạ mạng, chia subnet, tính địa chỉ mạng và broadcast." },
+    { "id": "ch3", "courseId": "c1", "order": 3, "title": "Tầng giao vận và ứng dụng", "description": "TCP, UDP, cổng và các giao thức HTTP, DNS, DHCP, FTP." },
+    { "id": "ch4", "courseId": "c1", "order": 4, "title": "Luồng đi của gói tin", "description": "Đóng gói và mở gói qua các lớp, đi qua router." },
+    { "id": "ch5", "courseId": "c2", "order": 1, "title": "Các thiết bị mạng", "description": "PC, hub, switch, router và chức năng từng loại." },
+    { "id": "ch6", "courseId": "c2", "order": 2, "title": "Thiết kế sơ đồ tô pô", "description": "Dựng sơ đồ hình sao, nối dây đúng chuẩn." },
+    { "id": "ch7", "courseId": "c3", "order": 1, "title": "Định tuyến tĩnh", "description": "Bảng định tuyến và route tĩnh." },
+    { "id": "ch8", "courseId": "c3", "order": 2, "title": "VLAN cơ bản", "description": "Phân tách mạng lớp 2 bằng VLAN." }
+  ],
+
+  "lessons": [
+    { "id": "l1", "chapterId": "ch1", "order": 1, "title": "Mô hình OSI và TCP/IP", "type": "theory", "module": "protocol", "durationMin": 25, "content": "So sánh 7 lớp OSI với 4 lớp TCP/IP và chức năng từng lớp.", "status": "active" },
+    { "id": "l2", "chapterId": "ch2", "order": 1, "title": "Cấu trúc địa chỉ IPv4", "type": "theory", "module": "subnet", "durationMin": 20, "content": "4 octet, lớp địa chỉ, địa chỉ riêng và công cộng.", "status": "active" },
+    { "id": "l3", "chapterId": "ch2", "order": 2, "title": "Tính subnet từ IP và mask", "type": "practice", "module": "subnet", "durationMin": 40, "content": "Tìm địa chỉ mạng, broadcast, số host và dải host hợp lệ.", "status": "active" },
+    { "id": "l4", "chapterId": "ch3", "order": 1, "title": "TCP và UDP", "type": "theory", "module": "protocol", "durationMin": 30, "content": "Khác biệt giữa hướng kết nối và không kết nối.", "status": "active" },
+    { "id": "l5", "chapterId": "ch3", "order": 2, "title": "Ôn thẻ giao thức", "type": "practice", "module": "protocol", "durationMin": 20, "content": "Ôn cổng và giao vận của các giao thức thông dụng bằng flashcard.", "status": "active" },
+    { "id": "l6", "chapterId": "ch4", "order": 1, "title": "Mô phỏng gói tin qua các lớp", "type": "practice", "module": "packet", "durationMin": 35, "content": "Theo dõi header được thêm ở mỗi lớp từ máy gửi tới máy nhận.", "status": "active" },
+    { "id": "l7", "chapterId": "ch6", "order": 1, "title": "Dựng sơ đồ hình sao", "type": "practice", "module": "topology", "durationMin": 45, "content": "Kéo thả PC, switch, router và nối dây, gán IP cho từng thiết bị.", "status": "active" },
+    { "id": "l8", "chapterId": "ch7", "order": 1, "title": "Cấu hình route tĩnh", "type": "theory", "module": "topology", "durationMin": 30, "content": "Thêm route tĩnh giữa hai mạng qua router.", "status": "disabled" }
+  ],
+
+  "topologies": [
+    {
+      "id": "t1", "title": "Mạng LAN hình sao cơ bản", "description": "1 switch nối 3 PC, dùng làm mẫu cho buổi thực hành đầu tiên.",
+      "type": "template", "ownerId": "u2", "status": "saved",
+      "nodes": [
+        { "id": "n1", "deviceId": "d2", "type": "switch", "name": "SW1", "x": 300, "y": 140, "ip": "", "mask": "" },
+        { "id": "n2", "deviceId": "d1", "type": "pc", "name": "PC1", "x": 120, "y": 280, "ip": "192.168.1.10", "mask": "255.255.255.0" },
+        { "id": "n3", "deviceId": "d1", "type": "pc", "name": "PC2", "x": 300, "y": 300, "ip": "192.168.1.11", "mask": "255.255.255.0" },
+        { "id": "n4", "deviceId": "d1", "type": "pc", "name": "PC3", "x": 480, "y": 280, "ip": "192.168.1.12", "mask": "255.255.255.0" }
+      ],
+      "links": [ { "id": "k1", "from": "n1", "to": "n2" }, { "id": "k2", "from": "n1", "to": "n3" }, { "id": "k3", "from": "n1", "to": "n4" } ],
+      "createdAt": "2026-09-10T08:00:00Z", "updatedAt": "2026-09-10T08:00:00Z"
+    },
+    {
+      "id": "t2", "title": "Hai mạng nối qua router", "description": "Hai LAN 192.168.1.0/24 và 192.168.2.0/24 thông qua 1 router.",
+      "type": "template", "ownerId": "u2", "status": "saved",
+      "nodes": [
+        { "id": "n1", "deviceId": "d3", "type": "router", "name": "R1", "x": 300, "y": 80, "ip": "192.168.1.1", "mask": "255.255.255.0" },
+        { "id": "n2", "deviceId": "d2", "type": "switch", "name": "SW1", "x": 140, "y": 200, "ip": "", "mask": "" },
+        { "id": "n3", "deviceId": "d2", "type": "switch", "name": "SW2", "x": 460, "y": 200, "ip": "", "mask": "" },
+        { "id": "n4", "deviceId": "d1", "type": "pc", "name": "PC1", "x": 140, "y": 330, "ip": "192.168.1.10", "mask": "255.255.255.0" },
+        { "id": "n5", "deviceId": "d1", "type": "pc", "name": "PC2", "x": 460, "y": 330, "ip": "192.168.2.10", "mask": "255.255.255.0" }
+      ],
+      "links": [ { "id": "k1", "from": "n1", "to": "n2" }, { "id": "k2", "from": "n1", "to": "n3" }, { "id": "k3", "from": "n2", "to": "n4" }, { "id": "k4", "from": "n3", "to": "n5" } ],
+      "createdAt": "2026-09-12T08:00:00Z", "updatedAt": "2026-09-14T08:00:00Z"
+    },
+    {
+      "id": "t3", "title": "Mạng dùng hub", "description": "Ví dụ so sánh hub với switch: mọi gói tin đều được phát lại cho mọi cổng.",
+      "type": "template", "ownerId": "u3", "status": "saved",
+      "nodes": [
+        { "id": "n1", "deviceId": "d4", "type": "hub", "name": "HUB1", "x": 300, "y": 160, "ip": "", "mask": "" },
+        { "id": "n2", "deviceId": "d1", "type": "pc", "name": "PC1", "x": 150, "y": 300, "ip": "10.0.0.2", "mask": "255.255.255.0" },
+        { "id": "n3", "deviceId": "d1", "type": "pc", "name": "PC2", "x": 450, "y": 300, "ip": "10.0.0.3", "mask": "255.255.255.0" }
+      ],
+      "links": [ { "id": "k1", "from": "n1", "to": "n2" }, { "id": "k2", "from": "n1", "to": "n3" } ],
+      "createdAt": "2026-09-15T08:00:00Z", "updatedAt": "2026-09-15T08:00:00Z"
+    },
+    {
+      "id": "t4", "title": "Bài làm của Bình: mạng văn phòng", "description": "Sơ đồ văn phòng nhỏ có server nội bộ.",
+      "type": "student", "ownerId": "u4", "status": "saved",
+      "nodes": [
+        { "id": "n1", "deviceId": "d2", "type": "switch", "name": "SW1", "x": 300, "y": 150, "ip": "", "mask": "" },
+        { "id": "n2", "deviceId": "d5", "type": "server", "name": "SRV1", "x": 300, "y": 20, "ip": "172.16.0.2", "mask": "255.255.255.0" },
+        { "id": "n3", "deviceId": "d1", "type": "pc", "name": "PC1", "x": 140, "y": 300, "ip": "172.16.0.10", "mask": "255.255.255.0" },
+        { "id": "n4", "deviceId": "d1", "type": "pc", "name": "PC2", "x": 460, "y": 300, "ip": "172.16.0.11", "mask": "255.255.255.0" }
+      ],
+      "links": [ { "id": "k1", "from": "n1", "to": "n2" }, { "id": "k2", "from": "n1", "to": "n3" }, { "id": "k3", "from": "n1", "to": "n4" } ],
+      "createdAt": "2026-11-20T10:00:00Z", "updatedAt": "2026-11-21T10:00:00Z"
+    },
+    {
+      "id": "t5", "title": "Bản nháp của Châu", "description": "Chưa hoàn thành: PC2 chưa có IP và còn thiết bị chưa nối dây.",
+      "type": "student", "ownerId": "u5", "status": "draft",
+      "nodes": [
+        { "id": "n1", "deviceId": "d2", "type": "switch", "name": "SW1", "x": 300, "y": 150, "ip": "", "mask": "" },
+        { "id": "n2", "deviceId": "d1", "type": "pc", "name": "PC1", "x": 140, "y": 300, "ip": "192.168.5.10", "mask": "255.255.255.0" },
+        { "id": "n3", "deviceId": "d1", "type": "pc", "name": "PC2", "x": 460, "y": 300, "ip": "", "mask": "" },
+        { "id": "n4", "deviceId": "d3", "type": "router", "name": "R1", "x": 520, "y": 60, "ip": "", "mask": "" }
+      ],
+      "links": [ { "id": "k1", "from": "n1", "to": "n2" }, { "id": "k2", "from": "n1", "to": "n3" } ],
+      "createdAt": "2026-11-25T10:00:00Z", "updatedAt": "2026-11-25T10:30:00Z"
+    },
+    {
+      "id": "t6", "title": "Mẫu cũ - mạng bus", "description": "Tô pô bus đã lỗi thời, lưu trữ lại.",
+      "type": "template", "ownerId": "u2", "status": "archived",
+      "nodes": [
+        { "id": "n1", "deviceId": "d4", "type": "hub", "name": "HUB1", "x": 300, "y": 160, "ip": "", "mask": "" },
+        { "id": "n2", "deviceId": "d1", "type": "pc", "name": "PC1", "x": 200, "y": 300, "ip": "192.168.0.2", "mask": "255.255.255.0" }
+      ],
+      "links": [ { "id": "k1", "from": "n1", "to": "n2" } ],
+      "createdAt": "2026-08-10T08:00:00Z", "updatedAt": "2026-08-10T08:00:00Z"
+    }
+  ],
+
+  "devices": [
+    { "id": "d1", "type": "pc", "name": "PC", "icon": "💻", "ports": 1, "needsIp": true, "description": "Máy tính đầu cuối, cần gán địa chỉ IP và mặt nạ mạng.", "status": "active" },
+    { "id": "d2", "type": "switch", "name": "Switch", "icon": "🔀", "ports": 24, "needsIp": false, "description": "Chuyển khung theo địa chỉ MAC, mỗi cổng là một miền xung đột riêng.", "status": "active" },
+    { "id": "d3", "type": "router", "name": "Router", "icon": "📡", "ports": 4, "needsIp": true, "description": "Định tuyến gói tin giữa các mạng khác nhau, mỗi cổng có một IP.", "status": "active" },
+    { "id": "d4", "type": "hub", "name": "Hub", "icon": "🔌", "ports": 8, "needsIp": false, "description": "Thiết bị lớp 1, phát lại tín hiệu ra mọi cổng.", "status": "active" },
+    { "id": "d5", "type": "server", "name": "Server", "icon": "🗄️", "ports": 2, "needsIp": true, "description": "Máy chủ cung cấp dịch vụ như web, DNS, DHCP.", "status": "active" },
+    { "id": "d6", "type": "accesspoint", "name": "Access Point", "icon": "📶", "ports": 1, "needsIp": false, "description": "Điểm truy cập không dây, chưa dùng trong chương trình học kỳ này.", "status": "disabled" }
+  ],
+
+  "protocols": [
+    { "id": "p1", "name": "HTTP", "fullName": "HyperText Transfer Protocol", "port": "80", "transport": "TCP", "layer": "Application", "description": "Truyền trang web giữa trình duyệt và máy chủ, không mã hóa.", "status": "active" },
+    { "id": "p2", "name": "HTTPS", "fullName": "HTTP Secure", "port": "443", "transport": "TCP", "layer": "Application", "description": "HTTP chạy trên TLS để mã hóa dữ liệu.", "status": "active" },
+    { "id": "p3", "name": "FTP", "fullName": "File Transfer Protocol", "port": "21", "transport": "TCP", "layer": "Application", "description": "Truyền file, cổng 21 dùng cho điều khiển.", "status": "active" },
+    { "id": "p4", "name": "SSH", "fullName": "Secure Shell", "port": "22", "transport": "TCP", "layer": "Application", "description": "Đăng nhập và điều khiển máy từ xa có mã hóa.", "status": "active" },
+    { "id": "p5", "name": "SMTP", "fullName": "Simple Mail Transfer Protocol", "port": "25", "transport": "TCP", "layer": "Application", "description": "Gửi thư điện tử giữa các máy chủ mail.", "status": "active" },
+    { "id": "p6", "name": "DNS", "fullName": "Domain Name System", "port": "53", "transport": "UDP", "layer": "Application", "description": "Phân giải tên miền thành địa chỉ IP, truy vấn thường dùng UDP.", "status": "active" },
+    { "id": "p7", "name": "DHCP", "fullName": "Dynamic Host Configuration Protocol", "port": "67/68", "transport": "UDP", "layer": "Application", "description": "Tự động cấp địa chỉ IP, mask, gateway cho máy trạm.", "status": "active" },
+    { "id": "p8", "name": "TFTP", "fullName": "Trivial File Transfer Protocol", "port": "69", "transport": "UDP", "layer": "Application", "description": "Truyền file đơn giản, không xác thực.", "status": "active" }
+  ],
+
+  "exercises": [
+    { "id": "e1", "title": "Subnet cơ bản /24", "type": "subnet", "question": "Cho địa chỉ 192.168.1.10/24. Tính địa chỉ mạng, broadcast, số host và dải host hợp lệ.", "params": { "ip": "192.168.1.10", "prefix": 24 }, "answer": { "network": "192.168.1.0", "broadcast": "192.168.1.255", "hosts": 254, "firstHost": "192.168.1.1", "lastHost": "192.168.1.254" }, "solution": "Mask /24 = 255.255.255.0. Octet cuối là bit host nên mạng là .0, broadcast là .255, có 2^8 - 2 = 254 host.", "maxScore": 10, "createdBy": "u2", "status": "active", "dueDate": "2026-12-15T23:59:00Z", "createdAt": "2026-11-01T08:00:00Z" },
+    { "id": "e2", "title": "Subnet /26", "type": "subnet", "question": "Cho địa chỉ 10.0.5.77/26. Tính địa chỉ mạng, broadcast, số host và dải host hợp lệ.", "params": { "ip": "10.0.5.77", "prefix": 26 }, "answer": { "network": "10.0.5.64", "broadcast": "10.0.5.127", "hosts": 62, "firstHost": "10.0.5.65", "lastHost": "10.0.5.126" }, "solution": "Bước nhảy = 256 - 192 = 64. 77 nằm trong khối 64-127 nên mạng .64, broadcast .127, host = 2^6 - 2 = 62.", "maxScore": 10, "createdBy": "u2", "status": "active", "dueDate": "2026-12-18T23:59:00Z", "createdAt": "2026-11-05T08:00:00Z" },
+    { "id": "e3", "title": "Subnet /20", "type": "subnet", "question": "Cho địa chỉ 172.16.34.200/20. Tính địa chỉ mạng, broadcast, số host và dải host hợp lệ.", "params": { "ip": "172.16.34.200", "prefix": 20 }, "answer": { "network": "172.16.32.0", "broadcast": "172.16.47.255", "hosts": 4094, "firstHost": "172.16.32.1", "lastHost": "172.16.47.254" }, "solution": "Mask /20 = 255.255.240.0. Octet 3 có bước nhảy 16; 34 nằm trong khối 32-47. Host = 2^12 - 2 = 4094.", "maxScore": 10, "createdBy": "u3", "status": "active", "dueDate": "2026-12-20T23:59:00Z", "createdAt": "2026-11-08T08:00:00Z" },
+    { "id": "e4", "title": "Subnet /25", "type": "subnet", "question": "Cho địa chỉ 192.168.10.130/25. Tính địa chỉ mạng, broadcast, số host và dải host hợp lệ.", "params": { "ip": "192.168.10.130", "prefix": 25 }, "answer": { "network": "192.168.10.128", "broadcast": "192.168.10.255", "hosts": 126, "firstHost": "192.168.10.129", "lastHost": "192.168.10.254" }, "solution": "Mask /25 = 255.255.255.128, bước nhảy 128. 130 nằm trong khối 128-255. Host = 2^7 - 2 = 126.", "maxScore": 10, "createdBy": "u2", "status": "active", "dueDate": "2026-12-22T23:59:00Z", "createdAt": "2026-11-10T08:00:00Z" },
+    { "id": "e5", "title": "Cổng của HTTPS", "type": "port", "question": "HTTPS dùng cổng nào và giao thức tầng giao vận nào?", "params": { "protocolId": "p2" }, "answer": { "port": "443", "transport": "TCP" }, "solution": "HTTPS là HTTP chạy trên TLS, cổng mặc định 443 qua TCP.", "maxScore": 5, "createdBy": "u2", "status": "active", "dueDate": "2026-12-16T23:59:00Z", "createdAt": "2026-11-12T08:00:00Z" },
+    { "id": "e6", "title": "Cổng của DNS", "type": "port", "question": "DNS dùng cổng nào và giao thức tầng giao vận nào cho truy vấn thông thường?", "params": { "protocolId": "p6" }, "answer": { "port": "53", "transport": "UDP" }, "solution": "Truy vấn DNS thông thường dùng UDP cổng 53 (TCP 53 chỉ dùng khi dữ liệu lớn hoặc chuyển zone).", "maxScore": 5, "createdBy": "u3", "status": "active", "dueDate": "2026-12-16T23:59:00Z", "createdAt": "2026-11-12T09:00:00Z" },
+    { "id": "e7", "title": "Luồng gói tin gửi đi", "type": "packet-flow", "question": "Sắp xếp thứ tự các lớp mà dữ liệu đi qua ở máy gửi và cho biết đơn vị dữ liệu ở mỗi lớp.", "params": { "layers": ["Application", "Transport", "Network", "Data link"] }, "answer": { "order": ["Application", "Transport", "Network", "Data link"], "pdu": ["Data", "Segment", "Packet", "Frame"] }, "solution": "Dữ liệu đi từ Application xuống Data link; thêm header cổng (Segment), IP (Packet), MAC (Frame).", "maxScore": 10, "createdBy": "u2", "status": "active", "dueDate": "2026-12-19T23:59:00Z", "createdAt": "2026-11-15T08:00:00Z" },
+    { "id": "e8", "title": "Subnet /28 (đã vô hiệu hóa)", "type": "subnet", "question": "Cho địa chỉ 192.168.100.45/28. Tính địa chỉ mạng, broadcast, số host và dải host hợp lệ.", "params": { "ip": "192.168.100.45", "prefix": 28 }, "answer": { "network": "192.168.100.32", "broadcast": "192.168.100.47", "hosts": 14, "firstHost": "192.168.100.33", "lastHost": "192.168.100.46" }, "solution": "Mask /28 = 255.255.255.240, bước nhảy 16. 45 nằm trong khối 32-47. Host = 2^4 - 2 = 14.", "maxScore": 10, "createdBy": "u3", "status": "disabled", "dueDate": "2026-11-30T23:59:00Z", "createdAt": "2026-10-20T08:00:00Z" }
+  ],
+
+  "submissions": [
+    { "id": "s1", "exerciseId": "e1", "studentId": "u4", "answer": { "network": "192.168.1.0", "broadcast": "192.168.1.255", "hosts": 254, "firstHost": "192.168.1.1", "lastHost": "192.168.1.254" }, "status": "passed", "score": 10, "feedback": "Chính xác, trình bày rõ ràng.", "gradedBy": "u2", "submittedAt": "2026-11-20T14:00:00Z", "gradedAt": "2026-11-21T09:00:00Z" },
+    { "id": "s2", "exerciseId": "e2", "studentId": "u4", "answer": { "network": "10.0.5.64", "broadcast": "10.0.5.127", "hosts": 62, "firstHost": "10.0.5.65", "lastHost": "10.0.5.126" }, "status": "passed", "score": 9, "feedback": "Đúng, nên ghi thêm bước tính bước nhảy.", "gradedBy": "u2", "submittedAt": "2026-11-27T15:00:00Z", "gradedAt": "2026-11-28T09:00:00Z" },
+    { "id": "s3", "exerciseId": "e1", "studentId": "u5", "answer": { "network": "192.168.1.0", "broadcast": "192.168.1.254", "hosts": 254, "firstHost": "192.168.1.1", "lastHost": "192.168.1.253" }, "status": "failed", "score": 5, "feedback": "Sai broadcast và host cuối. Broadcast là .255, host cuối là .254.", "gradedBy": "u2", "submittedAt": "2026-11-21T10:00:00Z", "gradedAt": "2026-11-22T09:00:00Z" },
+    { "id": "s4", "exerciseId": "e3", "studentId": "u5", "answer": { "network": "172.16.32.0", "broadcast": "172.16.47.255", "hosts": 4094, "firstHost": "172.16.32.1", "lastHost": "172.16.47.254" }, "status": "pending", "score": null, "feedback": "", "gradedBy": null, "submittedAt": "2026-12-08T20:00:00Z", "gradedAt": null },
+    { "id": "s5", "exerciseId": "e5", "studentId": "u6", "answer": { "port": "443", "transport": "TCP" }, "status": "passed", "score": 5, "feedback": "Đúng.", "gradedBy": "u2", "submittedAt": "2026-12-01T08:00:00Z", "gradedAt": "2026-12-01T12:00:00Z" },
+    { "id": "s6", "exerciseId": "e6", "studentId": "u6", "answer": { "port": "53", "transport": "TCP" }, "status": "failed", "score": 3, "feedback": "Đúng cổng nhưng truy vấn DNS thông thường dùng UDP.", "gradedBy": "u3", "submittedAt": "2026-12-01T08:10:00Z", "gradedAt": "2026-12-02T09:00:00Z" },
+    { "id": "s7", "exerciseId": "e7", "studentId": "u7", "answer": { "order": ["Application", "Transport", "Network", "Data link"], "pdu": ["Data", "Segment", "Packet", "Frame"] }, "status": "pending", "score": null, "feedback": "", "gradedBy": null, "submittedAt": "2026-12-09T19:00:00Z", "gradedAt": null },
+    { "id": "s8", "exerciseId": "e4", "studentId": "u7", "answer": { "network": "192.168.10.128", "broadcast": "192.168.10.255", "hosts": 126, "firstHost": "192.168.10.129", "lastHost": "192.168.10.254" }, "status": "pending", "score": null, "feedback": "", "gradedBy": null, "submittedAt": "2026-12-10T21:00:00Z", "gradedAt": null }
+  ],
+
+  "aiTutorLogs": [
+    { "id": "a1", "userId": "u4", "exerciseId": "e2", "prompt": "Em không hiểu cách tìm bước nhảy của /26.", "response": "Bước nhảy bằng 256 trừ giá trị octet của mask. /26 có octet cuối là 192 nên bước nhảy = 256 - 192 = 64.", "helpful": true, "createdAt": "2026-11-27T14:30:00Z" },
+    { "id": "a2", "userId": "u5", "exerciseId": "e1", "prompt": "Broadcast của 192.168.1.10/24 là gì?", "response": "Với /24, toàn bộ octet cuối là bit host. Đặt hết bit host bằng 1 thì được 192.168.1.255.", "helpful": true, "createdAt": "2026-11-21T09:40:00Z" },
+    { "id": "a3", "userId": "u6", "exerciseId": "e6", "prompt": "DNS dùng TCP hay UDP?", "response": "Truy vấn DNS thông thường dùng UDP cổng 53; TCP chỉ dùng khi dữ liệu trả về quá lớn hoặc chuyển zone.", "helpful": false, "createdAt": "2026-12-01T07:50:00Z" },
+    { "id": "a4", "userId": "u7", "exerciseId": "e7", "prompt": "Header MAC được thêm ở lớp nào?", "response": "Lớp Data link đóng gói packet thành frame và thêm header chứa địa chỉ MAC nguồn và đích.", "helpful": true, "createdAt": "2026-12-09T18:40:00Z" },
+    { "id": "a5", "userId": "u4", "exerciseId": null, "prompt": "Khác nhau giữa hub và switch?", "response": "Hub phát lại tín hiệu ra mọi cổng; switch học địa chỉ MAC và chỉ chuyển khung tới đúng cổng cần thiết.", "helpful": true, "createdAt": "2026-12-02T20:00:00Z" }
+  ],
+
+  "feedbacks": [
+    { "id": "f1", "name": "Nguyễn Hải Nam", "email": "nam@example.com", "topic": "topology", "rating": 5, "message": "Trình soạn thảo tô pô dễ dùng, kéo thả mượt.", "createdAt": "2026-12-01T08:00:00Z" },
+    { "id": "f2", "name": "Lê Thu Trang", "email": "trang@example.com", "topic": "packet", "rating": 4, "message": "Phần mô phỏng gói tin rất trực quan, mong có thêm giao thức ICMP.", "createdAt": "2026-12-02T09:00:00Z" },
+    { "id": "f3", "name": "Phạm Đức Long", "email": "long@example.com", "topic": "protocol", "rating": 4, "message": "Thẻ giao thức giúp nhớ cổng nhanh.", "createdAt": "2026-12-03T10:00:00Z" },
+    { "id": "f4", "name": "Đỗ Mai Anh", "email": "anh@example.com", "topic": "topology", "rating": 3, "message": "Nên có nút hoàn tác khi xóa nhầm thiết bị.", "createdAt": "2026-12-04T11:00:00Z" },
+    { "id": "f5", "name": "Vũ Quang Huy", "email": "huy@example.com", "topic": "other", "rating": 5, "message": "Giao diện sáng rõ, dễ đọc trên điện thoại.", "createdAt": "2026-12-05T12:00:00Z" }
+  ],
+
+  "notifications": [
+    { "id": "nt1", "userId": "u4", "title": "Bài tập đã được chấm", "message": "Bài \"Subnet cơ bản /24\" của bạn đạt 10/10.", "read": true, "createdAt": "2026-11-21T09:00:00Z" },
+    { "id": "nt2", "userId": "u4", "title": "Bài tập mới", "message": "Giảng viên vừa giao bài \"Subnet /25\".", "read": false, "createdAt": "2026-11-10T08:05:00Z" },
+    { "id": "nt3", "userId": "u5", "title": "Bài tập đã được chấm", "message": "Bài \"Subnet cơ bản /24\" của bạn được 5/10, xem nhận xét.", "read": false, "createdAt": "2026-11-22T09:00:00Z" },
+    { "id": "nt4", "userId": "u2", "title": "Có bài nộp mới", "message": "Hoàng Gia Hân vừa nộp bài \"Subnet /25\".", "read": false, "createdAt": "2026-12-10T21:00:00Z" },
+    { "id": "nt5", "userId": "u3", "title": "Có bài nộp mới", "message": "Lê Minh Châu vừa nộp bài \"Subnet /20\".", "read": true, "createdAt": "2026-12-08T20:00:00Z" },
+    { "id": "nt6", "userId": "u1", "title": "Tài khoản bị vô hiệu hóa", "message": "Tài khoản SV005 đã bị vô hiệu hóa.", "read": false, "createdAt": "2026-12-05T08:00:00Z" }
+  ]
 }

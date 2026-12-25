@@ -125,6 +125,10 @@
     padding-inline: var(--space-4);
   }
 
+  .card__header {
+    flex-wrap: wrap;
+  }
+
   .table th,
   .table td {
     padding-inline: var(--space-4);
