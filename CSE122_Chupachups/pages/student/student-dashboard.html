@@ -1,20 +1,197 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bảng điều khiển sinh viên | NetWiz</title>
-  <link rel="stylesheet" href="../../css/style.css">
-  <link rel="stylesheet" href="../../css/responsive.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thẻ giao thức - NetWiz | CSE122</title>
+  <link rel="stylesheet" href="student-dashboard.css" />
 </head>
 <body>
-  <main class="page">
-    <h1>Bảng điều khiển sinh viên</h1>
-    <p>Trang đang được xây dựng.</p>
-  </main>
-  <script src="../../js/main.js" defer></script>
+  <div class="sidebar-overlay"></div>
 
-  <script src="../../js/ui.js" defer></script>
+  <!-- Sidebar dùng chung (ui.js) -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-badge">NW</div>
+      <span>NetWiz</span>
+    </div>
+    <div class="nav-section">Sinh viên</div>
+    <ul class="nav-list">
+      <li class="nav-item"><a href="student-dashboard.html"><span>Tổng quan</span></a></li>
+      <li class="nav-item"><a href="topology-editor.html"><span>Xây tô pô</span></a></li>
+      <li class="nav-item"><a href="packet-sim.html"><span>Mô phỏng gói tin</span></a></li>
+      <li class="nav-item"><a href="#"><span>Bài tập tính toán</span></a></li>
+      <li class="nav-item"><a href="student-dashboard.html" class="active"><span>Thẻ giao thức</span></a></li>
+    </ul>
+    <div class="nav-section">Hệ thống</div>
+    <ul class="nav-list">
+      <li class="nav-item"><a href="#"><span>Cài đặt</span></a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-text">NetWiz v1.0 · CSE122</div>
+      <a href="#" class="logout-btn"><span>Đăng xuất</span></a>
+    </div>
+  </aside>
 
+  <div class="main-wrap">
+    <!-- Topbar dùng chung -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="true" aria-label="Đóng/mở menu">☰</button>
+        <div class="topbar-title">
+          <h2>Thẻ giao thức</h2>
+          <p>Sinh viên: Nguyễn Minh Anh (MA) · Học kỳ 2, 2026-2027</p>
+        </div>
+      </div>
+      <div class="search-box">
+        <input type="search" id="searchInput" placeholder="Tìm kiếm bài học, giao thức, bài tập..." />
+      </div>
+      <div class="topbar-right">
+        <button class="notif-btn" type="button" aria-label="Thông báo">🔔<span class="notif-dot"></span></button>
+        <div class="user-chip">
+          <div class="avatar">MA</div>
+          <span>Nguyễn Minh Anh</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Banner lỗi tải dữ liệu (không chặn nội dung cache) -->
+    <div class="error-banner" id="loadError" role="alert" hidden>
+      <div>
+        <strong>Không tải được bộ thẻ giao thức</strong>
+        <span id="errorDetail"> — Kết nối tới máy chủ bị gián đoạn. Tiến độ đã học của bạn vẫn được giữ.</span>
+      </div>
+      <button class="btn btn-danger-outline" type="button" id="retryBtn">Thử lại</button>
+    </div>
+
+    <main class="content">
+      <div class="page-head">
+        <h1 class="page-title">Thẻ giao thức</h1>
+        <p class="page-subtitle">Học tên giao thức, cổng mặc định và tầng TCP/IP bằng thẻ ghi nhớ.</p>
+      </div>
+
+      <!-- Thanh công cụ: Chế độ học + Bộ lọc tầng -->
+      <div class="toolbar-row" id="toolbarRow">
+        <div class="segmented" role="tablist" aria-label="Chế độ học">
+          <button type="button" role="tab" id="tabFlashcard" class="active" aria-selected="true">Chế độ Flashcard</button>
+          <button type="button" role="tab" id="tabQuiz" aria-selected="false">Trắc nghiệm nhanh</button>
+        </div>
+
+        <div class="filter-pills" id="layerFilters" role="group" aria-label="Lọc theo tầng TCP/IP">
+          <button type="button" data-layer="all" aria-pressed="false">Tất cả</button>
+          <button type="button" data-layer="Application" class="active" aria-pressed="true">Application</button>
+          <button type="button" data-layer="Transport" aria-pressed="false">Transport</button>
+          <button type="button" data-layer="Internet" aria-pressed="false">Internet</button>
+          <button type="button" data-layer="Network Access" aria-pressed="false">Network Access</button>
+        </div>
+      </div>
+
+      <!-- 1. Trạng thái Đang tải (Skeleton) -->
+      <section class="center-stage" id="loadingView" hidden aria-label="Đang tải thẻ giao thức">
+        <div class="skel-card-main">
+          <div class="skel-pill"></div>
+          <div class="skel-title"></div>
+          <div class="skel-line" style="width:40%;"></div>
+          <div class="skel-line" style="width:65%;"></div>
+          <div class="skel-line" style="width:28%;"></div>
+        </div>
+        <div class="skel-progress-wrap">
+          <div class="skel-meta">
+            <div class="skel-bar" style="width:60px;"></div>
+            <div class="skel-bar" style="width:70px;"></div>
+          </div>
+          <div class="skel-bar" style="width:100%;height:6px;"></div>
+          <div class="skel-actions">
+            <div class="skel-btn"></div>
+            <div class="skel-btn"></div>
+            <div class="skel-btn"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Trạng thái Rỗng -->
+      <section class="empty-wrap" id="emptyView" hidden>
+        <div class="empty-card">
+          <div class="empty-icon">▤</div>
+          <h3>Chưa có thẻ trong bộ lọc này</h3>
+          <p id="emptyDesc">Không có thẻ giao thức nào khớp bộ lọc tầng hiện tại. Hãy bỏ bộ lọc để xem toàn bộ thẻ.</p>
+          <button class="btn btn-primary" type="button" id="clearFilterBtn">Bỏ bộ lọc tầng</button>
+        </div>
+      </section>
+
+      <!-- 3. Chế độ Flashcard (Mặt trước & Mặt sau) -->
+      <section class="center-stage" id="flashcardView" hidden>
+        <div
+          class="flashcard"
+          id="flashcard"
+          role="button"
+          tabindex="0"
+          aria-pressed="false"
+          aria-label="Thẻ giao thức, nhấn hoặc bấm Space để lật thẻ"
+        >
+          <span class="layer-badge" id="fcLayer">Application</span>
+
+          <!-- Mặt trước -->
+          <div id="fcFront">
+            <div class="fc-proto" id="fcProto">HTTPS</div>
+            <p class="fc-question" id="fcQuestion">Cổng mặc định của HTTPS?</p>
+            <p class="fc-hint">↻ Nhấn để lật thẻ</p>
+          </div>
+
+          <!-- Mặt sau -->
+          <div id="fcBack" hidden>
+            <div class="fc-port" id="fcPort">Port 443</div>
+            <p class="fc-explain" id="fcExplain">HTTPS dùng cổng 443 trên TCP. Dữ liệu HTTP được mã hóa bằng TLS trước khi truyền.</p>
+            <p class="fc-hint">↻ Nhấn để lật lại</p>
+          </div>
+        </div>
+
+        <div class="progress-block">
+          <div class="progress-meta">
+            <span>Tiến độ</span>
+            <strong id="fcProgressText">12 / 40 thẻ</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="fcProgressBar" style="width: 30%;"></div>
+          </div>
+          <div class="fc-actions">
+            <button class="btn" type="button" id="fcPrevBtn">Quay lại</button>
+            <button class="btn btn-primary" type="button" id="fcMasterBtn">Đánh dấu đã thuộc</button>
+            <button class="btn" type="button" id="fcNextBtn">Thẻ tiếp theo</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Chế độ Trắc nghiệm nhanh (Đúng / Sai) -->
+      <section class="center-stage" id="quizView" hidden>
+        <div class="quiz-progress-block">
+          <div class="progress-meta">
+            <strong id="quizStepText">Câu 1 / 10</strong>
+            <strong id="quizScoreText">Điểm: 0 / 0</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="quizProgressBar" style="width: 10%;"></div>
+          </div>
+        </div>
+
+        <div class="card quiz-card">
+          <span class="layer-badge" id="quizLayer">Application</span>
+          <h2 class="quiz-question" id="quizQuestion">HTTPS mặc định dùng cổng nào?</h2>
+          <div class="quiz-options" id="quizOptions"></div>
+          <div class="quiz-feedback" id="quizFeedback" hidden aria-live="polite">
+            <strong id="quizFeedbackTitle"></strong>
+            <p id="quizFeedbackDesc"></p>
+          </div>
+        </div>
+
+        <button class="btn btn-primary quiz-next-btn" type="button" id="quizNextBtn" disabled>Câu tiếp theo</button>
+      </section>
+    </main>
+  </div>
+
+  <!-- Gọi tầng API dùng chung -->
+  <script src="../../js/api.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/modules/student-dashboard.js"></script>
 </body>
 </html>
