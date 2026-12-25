@@ -9,7 +9,7 @@
 <body>
   <div class="sidebar-overlay"></div>
 
-  <!-- Sidebar dùng chung (ui.js) -->
+  <!-- Sidebar dùng chung -->
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-badge">NW</div>
@@ -20,7 +20,7 @@
       <li class="nav-item"><a href="student-dashboard.html"><span>Tổng quan</span></a></li>
       <li class="nav-item"><a href="topology-editor.html"><span>Xây tô pô</span></a></li>
       <li class="nav-item"><a href="packet-sim.html"><span>Mô phỏng gói tin</span></a></li>
-      <li class="nav-item"><a href="#"><span>Bài tập tính toán</span></a></li>
+      <li class="nav-item"><a href="network-calculation.html"><span>Bài tập tính toán</span></a></li>
       <li class="nav-item"><a href="student-dashboard.html" class="active"><span>Thẻ giao thức</span></a></li>
     </ul>
     <div class="nav-section">Hệ thống</div>
@@ -120,7 +120,7 @@
       </section>
 
       <!-- 3. Chế độ Flashcard (Mặt trước & Mặt sau) -->
-      <section class="center-stage" id="flashcardView" hidden>
+      <section class="center-stage" id="flashcardView">
         <div
           class="flashcard"
           id="flashcard"
@@ -149,10 +149,10 @@
         <div class="progress-block">
           <div class="progress-meta">
             <span>Tiến độ</span>
-            <strong id="fcProgressText">12 / 40 thẻ</strong>
+            <strong id="fcProgressText">0 / 10 thẻ</strong>
           </div>
           <div class="progress-track">
-            <div class="progress-fill" id="fcProgressBar" style="width: 30%;"></div>
+            <div class="progress-fill" id="fcProgressBar" style="width: 0%;"></div>
           </div>
           <div class="fc-actions">
             <button class="btn" type="button" id="fcPrevBtn">Quay lại</button>
@@ -189,9 +189,7 @@
     </main>
   </div>
 
-  <!-- Gọi tầng API dùng chung -->
-  <script src="../../js/api.js"></script>
-  <script src="../../js/ui.js"></script>
-  <script src="../../js/modules/student-dashboard.js"></script>
+  <!-- Trỏ trực tiếp cùng thư mục để mở chạy ngay không lỗi 404 -->
+  <script src="student-dashboard.js"></script>
 </body>
 </html>
