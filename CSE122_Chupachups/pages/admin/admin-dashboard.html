@@ -3,18 +3,259 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bảng điều khiển quản trị | NetWiz</title>
+  <title>Tổng quan hệ thống | NetWiz</title>
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/responsive.css">
 </head>
 <body>
-  <main class="page">
-    <h1>Bảng điều khiển quản trị</h1>
-    <p>Trang đang được xây dựng.</p>
+  <main id="main" class="page">
+    <div class="page-header">
+      <div>
+        <h1 class="page-header__title">Tổng quan hệ thống</h1>
+        <p class="page-header__subtitle" id="dash-updated">Đang tải dữ liệu…</p>
+      </div>
+      <div class="page-header__actions">
+        <button class="btn btn--outline" id="btn-export" type="button" disabled>Xuất báo cáo</button>
+        <button class="btn btn--primary" type="button" data-modal-open="#modal-add-user">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Thêm người dùng
+        </button>
+      </div>
+    </div>
+
+    <div class="alert alert--danger mb-4" id="dash-error" role="alert" hidden>
+      <span aria-hidden="true">⚠</span>
+      <div>
+        <p class="strong">Không tải được dữ liệu hệ thống</p>
+        <p class="caption" id="dash-error-text">Kiểm tra kết nối và thử lại.</p>
+      </div>
+      <button class="btn btn--outline btn--sm" id="btn-retry" type="button" style="margin-left: auto">Thử lại</button>
+    </div>
+
+    <p class="sr-only" id="dash-status" role="status" aria-live="polite">Đang tải dữ liệu…</p>
+
+    <section class="grid-12" id="dash-stats" aria-label="Số liệu tổng quan" aria-busy="true">
+      <div class="stat-card col-3">
+        <div class="stat-card__top">
+          <span class="stat-card__label">Tổng người dùng</span>
+          <span class="stat-card__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        </div>
+        <p class="stat-card__value" data-stat="users" aria-label="Đang tải">…</p>
+        <p class="stat-card__delta" data-stat-delta="users">Đang tải…</p>
+      </div>
+      <div class="stat-card col-3">
+        <div class="stat-card__top">
+          <span class="stat-card__label">Giảng viên</span>
+          <span class="stat-card__icon stat-card__icon--info" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></span>
+        </div>
+        <p class="stat-card__value" data-stat="teachers" aria-label="Đang tải">…</p>
+        <p class="stat-card__delta" data-stat-delta="teachers">Đang tải…</p>
+      </div>
+      <div class="stat-card col-3">
+        <div class="stat-card__top">
+          <span class="stat-card__label">Sinh viên</span>
+          <span class="stat-card__icon stat-card__icon--success" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        </div>
+        <p class="stat-card__value" data-stat="students" aria-label="Đang tải">…</p>
+        <p class="stat-card__delta" data-stat-delta="students">Đang tải…</p>
+      </div>
+      <div class="stat-card col-3">
+        <div class="stat-card__top">
+          <span class="stat-card__label">Đang hoạt động</span>
+          <span class="stat-card__icon stat-card__icon--warning" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+        </div>
+        <p class="stat-card__value" data-stat="active" aria-label="Đang tải">…</p>
+        <p class="stat-card__delta" data-stat-delta="active">Đang tải…</p>
+      </div>
+    </section>
+
+    <div class="grid-12 mt-4">
+      <section class="card col-8" aria-labelledby="accounts-title">
+        <div class="card__header">
+          <div>
+            <h2 class="card__title" id="accounts-title">Quản lý tài khoản</h2>
+            <p class="card__subtitle">Vai trò, trạng thái và tài khoản mới nhất</p>
+          </div>
+          <div class="cluster">
+            <label class="sr-only" for="role-filter">Lọc theo vai trò</label>
+            <select class="form-control" id="role-filter" style="min-height: 36px; width: auto">
+              <option value="">Tất cả vai trò</option>
+              <option value="teacher">Giảng viên</option>
+              <option value="student">Sinh viên</option>
+              <option value="admin">Quản trị</option>
+            </select>
+            <button class="btn btn--outline btn--sm" id="btn-filter" type="button">Lọc</button>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="table">
+            <caption class="sr-only">Danh sách tài khoản người dùng</caption>
+            <thead>
+              <tr>
+                <th scope="col">Người dùng</th>
+                <th scope="col">Email</th>
+                <th scope="col">Vai trò</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col">Ngày tạo</th>
+                <th scope="col" class="table__cell--actions">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="accounts-body">
+              <tr><td colspan="6"><span class="spinner" aria-hidden="true"></span> Đang tải tài khoản…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <nav class="pagination" id="accounts-pagination" aria-label="Phân trang người dùng" hidden>
+          <span id="accounts-range"></span>
+          <div class="pagination__list" id="accounts-pages"></div>
+        </nav>
+      </section>
+
+      <section class="card col-4" aria-labelledby="health-title">
+        <div class="card__header">
+          <h2 class="card__title" id="health-title">Sức khỏe hệ thống</h2>
+          <span class="badge badge--success" id="health-badge">Đang kiểm tra</span>
+        </div>
+        <div class="card__body" id="health-body">
+          <p class="muted"><span class="spinner" aria-hidden="true"></span> Đang tải số liệu…</p>
+        </div>
+      </section>
+
+      <section class="card col-8" aria-labelledby="growth-title">
+        <div class="card__header">
+          <div>
+            <h2 class="card__title" id="growth-title">Tăng trưởng người dùng</h2>
+            <p class="card__subtitle">Số tài khoản mới theo tháng · 7 tháng gần nhất</p>
+          </div>
+          <span class="badge badge--info">Thống kê hệ thống</span>
+        </div>
+        <div class="card__body" id="growth-body">
+          <p class="muted"><span class="spinner" aria-hidden="true"></span> Đang tải biểu đồ…</p>
+        </div>
+      </section>
+
+      <section class="card col-4" aria-labelledby="activity-title">
+        <div class="card__header">
+          <h2 class="card__title" id="activity-title">Hoạt động gần đây</h2>
+        </div>
+        <div class="card__body" id="activity-body">
+          <p class="muted"><span class="spinner" aria-hidden="true"></span> Đang tải hoạt động…</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="card mt-4" id="bao-cao" aria-labelledby="report-title">
+      <div class="card__header">
+        <div>
+          <h2 class="card__title" id="report-title">Báo cáo tổng quan</h2>
+          <p class="card__subtitle">Tình hình học tập và dữ liệu hệ thống</p>
+        </div>
+      </div>
+      <div class="card__body">
+        <div class="grid grid--4" id="report-grid"></div>
+      </div>
+    </section>
   </main>
+
+  <div class="modal" id="modal-add-user" role="dialog" aria-modal="true" aria-labelledby="modal-add-title" aria-hidden="true">
+    <div class="modal__overlay"></div>
+    <div class="modal__dialog">
+      <form class="modal__form" id="form-add-user" novalidate>
+        <div class="modal__header">
+          <div>
+            <h2 class="modal__title" id="modal-add-title">Thêm người dùng</h2>
+            <p class="modal__description">Tài khoản mới nhận mật khẩu tạm và có thể đăng nhập ngay.</p>
+          </div>
+          <button class="icon-btn" type="button" data-modal-close aria-label="Đóng">×</button>
+        </div>
+        <div class="modal__body">
+          <div class="alert alert--danger mb-4" id="form-add-error" role="alert" hidden></div>
+          <div class="form-group">
+            <label class="form-label" for="new-name">Họ và tên <span class="form-label__required" aria-hidden="true">*</span></label>
+            <input class="form-control" id="new-name" name="fullName" type="text" placeholder="Nguyễn Văn A" autocomplete="off" aria-describedby="new-name-error">
+            <p class="form-error" id="new-name-error" hidden></p>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="new-email">Email trường <span class="form-label__required" aria-hidden="true">*</span></label>
+            <input class="form-control" id="new-email" name="email" type="email" placeholder="ten.ho@netwiz.edu.vn" autocomplete="off" aria-describedby="new-email-help new-email-error">
+            <p class="form-help" id="new-email-help">Chỉ chấp nhận tên miền @netwiz.edu.vn.</p>
+            <p class="form-error" id="new-email-error" hidden></p>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="new-role">Vai trò</label>
+              <select class="form-control" id="new-role" name="role">
+                <option value="student">Sinh viên</option>
+                <option value="teacher">Giảng viên</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="new-code">Mã người dùng</label>
+              <input class="form-control" id="new-code" name="code" type="text" placeholder="SV006" autocomplete="off" aria-describedby="new-code-error">
+              <p class="form-error" id="new-code-error" hidden></p>
+            </div>
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label" for="new-password">Mật khẩu tạm <span class="form-label__required" aria-hidden="true">*</span></label>
+            <input class="form-control" id="new-password" name="password" type="password" autocomplete="new-password" aria-describedby="new-password-help new-password-error">
+            <p class="form-help" id="new-password-help">Tối thiểu 6 ký tự.</p>
+            <p class="form-error" id="new-password-error" hidden></p>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--outline" type="button" data-modal-close>Hủy</button>
+          <button class="btn btn--primary" type="submit" id="btn-create-user">Tạo tài khoản</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-edit-user" role="dialog" aria-modal="true" aria-labelledby="modal-edit-title" aria-hidden="true">
+    <div class="modal__overlay"></div>
+    <div class="modal__dialog">
+      <form class="modal__form" id="form-edit-user" novalidate>
+        <div class="modal__header">
+          <div>
+            <h2 class="modal__title" id="modal-edit-title">Sửa tài khoản</h2>
+            <p class="modal__description" id="edit-user-desc">Cập nhật vai trò và trạng thái tài khoản.</p>
+          </div>
+          <button class="icon-btn" type="button" data-modal-close aria-label="Đóng">×</button>
+        </div>
+        <div class="modal__body">
+          <div class="alert alert--danger mb-4" id="form-edit-error" role="alert" hidden></div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="edit-role">Vai trò</label>
+              <select class="form-control" id="edit-role" name="role">
+                <option value="student">Sinh viên</option>
+                <option value="teacher">Giảng viên</option>
+                <option value="admin">Quản trị</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-status">Trạng thái</label>
+              <select class="form-control" id="edit-status" name="status">
+                <option value="active">Hoạt động</option>
+                <option value="disabled">Đã khóa</option>
+              </select>
+            </div>
+          </div>
+          <div class="alert alert--info mb-0" id="edit-user-note">
+            <span aria-hidden="true">i</span>
+            <p>Tài khoản bị khóa sẽ không đăng nhập được nhưng dữ liệu bài nộp vẫn được giữ nguyên.</p>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--outline" type="button" data-modal-close>Hủy</button>
+          <button class="btn btn--primary" type="submit" id="btn-save-user">Lưu thay đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../../js/api.js"></script>
   <script src="../../js/main.js" defer></script>
-
   <script src="../../js/ui.js" defer></script>
-
+  <script src="../../js/modules/admin-dashboard.js" defer></script>
 </body>
 </html>
