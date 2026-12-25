@@ -180,6 +180,10 @@
   margin: 0;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
@@ -814,6 +818,19 @@ samp {
   color: var(--color-text-muted);
 }
 
+.health-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-14);
+}
+
+.health-row:last-child {
+  margin-bottom: 0;
+}
+
 /* ==========================================================================
    6. BADGES
    ========================================================================== */
@@ -1212,6 +1229,10 @@ select.form-control {
   max-width: 720px;
 }
 
+.modal__form {
+  display: contents;
+}
+
 .modal__header {
   display: flex;
   align-items: flex-start;
@@ -1480,6 +1501,18 @@ select.form-control {
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+.spinner--sm {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  margin-right: var(--space-1);
+}
+
+.table .empty-state {
+  padding: var(--space-8) var(--space-4);
 }
 
 .divider {
