@@ -25,3 +25,7 @@
 ## 5. Cách kiểm chứng
 
 -
+
+## SV2 (25/12/2026)
+- Công cụ: Claude.
+- Việc đã làm: ghép 5 màn giảng viên/tài khoản vào repo; tạo mã cho 3 màn sinh viên và dữ liệu thẻ giao thức.

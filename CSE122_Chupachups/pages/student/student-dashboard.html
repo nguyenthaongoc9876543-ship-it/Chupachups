@@ -7,12 +7,15 @@
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/responsive.css">
 </head>
-<body>
+<body data-page="student-dashboard" data-title="Bảng điều khiển sinh viên">
   <main class="page">
-    <h1>Bảng điều khiển sinh viên</h1>
-    <p>Trang đang được xây dựng.</p>
+    <div id="status" class="alert alert--info" role="status">Đang tải dữ liệu…</div>
+    <div class="grid grid--3" id="stats"></div>
+    <div class="card mt-4"><div class="card__header"><h2 class="card__title">Bài tập đang mở</h2></div><div class="card__body" id="tasks"></div></div>
   </main>
-  <script src="../../js/main.js" defer></script>
-
+  <script src="../../js/modules/sv2/student-shell.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/modules/sv2/student-dashboard.js"></script>
 </body>
 </html>

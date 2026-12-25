@@ -7,12 +7,20 @@
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/responsive.css">
 </head>
-<body>
+<body data-page="network-calculation" data-title="Tính toán subnet">
   <main class="page">
-    <h1>Tính toán subnet</h1>
-    <p>Trang đang được xây dựng.</p>
+    <div class="card"><div class="card__body">
+      <form id="form" novalidate>
+        <div class="form-group"><label class="form-label" for="ip">Địa chỉ IPv4</label><input class="form-control" id="ip" value="192.168.1.10"></div>
+        <div class="form-group"><label class="form-label" for="prefix">Tiền tố (0–32)</label><input class="form-control" id="prefix" type="number" min="0" max="32" value="24"></div>
+        <p class="form-error" id="error" role="alert"></p>
+        <button class="btn btn--primary" type="submit">Tính subnet</button>
+      </form>
+    </div></div>
+    <div class="table-wrapper mt-4"><table class="table"><tbody id="result"></tbody></table></div>
   </main>
-  <script src="../../js/main.js" defer></script>
-
+  <script src="../../js/modules/sv2/student-shell.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/modules/sv2/network-calculation.js"></script>
 </body>
 </html>
