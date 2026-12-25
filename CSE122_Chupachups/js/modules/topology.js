@@ -1,25 +1,100 @@
-/* NetWiz – topology-editor.js*/
+/* NetWiz – topology-editor.js (Chạy độc lập với mock data, localStorage & icon SVG nội tuyến) */
 (() => {
   const $ = id => document.getElementById(id);
   const TYPES = ['PC', 'Laptop', 'Switch', 'Router', 'Server', 'Hub'];
   const labId = new URLSearchParams(location.search).get('lab') || 'lab-03';
+  const STORAGE_KEY = `netwiz-topology-${labId}`;
 
-  const service = {
-    load: () => window.api.getTopology(labId),
-    save: (data, draft) => window.api.saveTopology(labId, data, { draft })
+  /* ---------- Sidebar toggle (dự phòng khi không có ui.js) ---------- */
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.querySelector('.sidebar-overlay');
+  const toggleBtn = document.querySelector('[data-sidebar-toggle]');
+  if (toggleBtn && sidebar) {
+    toggleBtn.onclick = () => {
+      if (window.innerWidth <= 768) {
+        sidebar.classList.toggle('is-open');
+        overlay?.classList.toggle('is-visible');
+      } else {
+        sidebar.classList.toggle('is-collapsed');
+      }
+    };
+    overlay?.addEventListener('click', () => {
+      sidebar.classList.remove('is-open');
+      overlay.classList.remove('is-visible');
+    });
+  }
+
+  /* ---------- Dữ liệu sơ đồ mẫu Lab 03 ---------- */
+  const DEFAULT_TOPOLOGY = {
+    name: 'Lab 03 - Mạng văn phòng 2 VLAN',
+    nodes: [
+      { id: 'pc1', type: 'PC', name: 'PC1', ip: '192.168.10.10', mask: '255.255.255.0', ifs: {}, x: 110, y: 160 },
+      { id: 'pc2', type: 'Laptop', name: 'Laptop1', ip: '192.168.20.10', mask: '255.255.255.0', ifs: {}, x: 110, y: 340 },
+      { id: 'sw1', type: 'Switch', name: 'Switch1', ip: '', mask: '', ifs: {}, x: 290, y: 250 },
+      {
+        id: 'r1', type: 'Router', name: 'Router1', ip: '', mask: '',
+        ifs: {
+          'GigabitEthernet0/0': { ip: '192.168.10.1', mask: '255.255.255.0' },
+          'GigabitEthernet0/1': { ip: '10.0.0.1', mask: '255.255.255.0' }
+        },
+        x: 450, y: 250
+      },
+      { id: 'srv1', type: 'Server', name: 'Server1', ip: '10.0.0.50', mask: '255.255.255.0', ifs: {}, x: 600, y: 250 }
+    ],
+    links: [
+      ['pc1', 'sw1', {}],
+      ['pc2', 'sw1', {}],
+      ['sw1', 'r1', { r1: 'GigabitEthernet0/0' }],
+      ['r1', 'srv1', { r1: 'GigabitEthernet0/1' }]
+    ]
   };
 
+  /* ---------- Toast dự phòng khi không có ui.js ---------- */
+  const ensureToastStack = () => {
+    let stack = document.querySelector('.toast-stack');
+    if (!stack) {
+      stack = document.createElement('div');
+      stack.className = 'toast-stack';
+      document.body.append(stack);
+    }
+    return stack;
+  };
   const notify = (type, title, message) => {
     if (window.NetWizUI && typeof window.NetWizUI.showToast === 'function') {
       window.NetWizUI.showToast(type, title, message);
+      return;
+    }
+    const stack = ensureToastStack();
+    const toast = document.createElement('div');
+    toast.className = `toast toast--${type} is-visible`;
+    const iconText = type === 'success' ? '✓' : type === 'error' ? '!' : 'i';
+    toast.innerHTML = `<span class="toast__icon">${iconText}</span><div class="toast__content"><div class="toast__title">${title}</div><div class="toast__message">${message}</div></div><button class="toast__close" type="button" aria-label="Đóng">×</button>`;
+    toast.querySelector('.toast__close').onclick = () => toast.remove();
+    stack.append(toast);
+    setTimeout(() => toast.remove(), 3200);
+  };
+
+  const service = {
+    load: async () => {
+      if (window.api && typeof window.api.getTopology === 'function') {
+        return await window.api.getTopology(labId);
+      }
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+      return structuredClone(DEFAULT_TOPOLOGY);
+    },
+    save: async (data, draft) => {
+      if (window.api && typeof window.api.saveTopology === 'function') {
+        return await window.api.saveTopology(labId, data, { draft });
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...data, name: $('labName').textContent }));
     }
   };
 
   const PORTS = ['GigabitEthernet0/0', 'GigabitEthernet0/1', 'GigabitEthernet0/2'];
-  const icon = type => `../../assets/icons/${type.toLowerCase()}.svg`;
   const short = p => p.replace('GigabitEthernet', 'Gi');
   const addresses = n => n.type === 'Router' ? Object.entries(n.ifs || {}).map(([port, v]) => ({ port, ...v })) : [{ ip: n.ip, mask: n.mask }];
-  const prefix = mask => mask.split('.').map(o => (+o).toString(2)).join('').replace(/0/g, '').length;
+  const prefix = mask => mask ? mask.split('.').map(o => (+o).toString(2)).join('').replace(/0/g, '').length : 0;
   const network = (ip, mask) => ip.split('.').map((o, i) => o & mask.split('.')[i]).join('.') + '/' + prefix(mask);
 
   let zoom = 1;
@@ -30,11 +105,51 @@
   const snapshot = () => { history.push(JSON.stringify(state)); };
   const changed = () => { status('Chưa lưu'); $('results').replaceChildren(); };
 
-  function el(tag, attrs, text) {
+  function el(tag, attrs = {}, text) {
     const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
     Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
-    if (text) e.textContent = text;
+    if (text !== undefined) e.textContent = text;
     return e;
+  }
+
+  /* Icon SVG nội tuyến cho thiết bị (không phụ thuộc ../../assets/icons/*.svg) */
+  function appendDeviceIcon(parent, type, stroke = '#0f172a') {
+    if (type === 'PC') {
+      parent.append(
+        el('rect', { x: -11, y: -9, width: 22, height: 14, rx: 2, fill: 'none', stroke, 'stroke-width': '1.8' }),
+        el('line', { x1: -6, y1: 9, x2: 6, y2: 9, stroke, 'stroke-width': '1.8' }),
+        el('line', { x1: 0, y1: 5, x2: 0, y2: 9, stroke, 'stroke-width': '1.8' })
+      );
+    } else if (type === 'Laptop') {
+      parent.append(
+        el('rect', { x: -10, y: -8, width: 20, height: 13, rx: 2, fill: 'none', stroke, 'stroke-width': '1.8' }),
+        el('line', { x1: -13, y1: 7, x2: 13, y2: 7, stroke, 'stroke-width': '2' })
+      );
+    } else if (type === 'Switch' || type === 'Hub') {
+      parent.append(el('rect', { x: -13, y: -6, width: 26, height: 12, rx: 2, fill: 'none', stroke, 'stroke-width': '1.8' }));
+      [-7, -2, 3, 8].forEach(cx => {
+        parent.append(el('circle', { cx, cy: 0, r: 1.4, fill: type === 'Switch' ? '#2563eb' : '#f59e0b' }));
+      });
+    } else if (type === 'Router') {
+      parent.append(
+        el('circle', { cx: 0, cy: 0, r: 11, fill: 'none', stroke, 'stroke-width': '1.8' }),
+        el('line', { x1: -6, y1: -6, x2: 6, y2: 6, stroke, 'stroke-width': '1.6' }),
+        el('line', { x1: 6, y1: -6, x2: -6, y2: 6, stroke, 'stroke-width': '1.6' })
+      );
+    } else {
+      parent.append(
+        el('rect', { x: -9, y: -11, width: 18, height: 22, rx: 2, fill: 'none', stroke, 'stroke-width': '1.8' }),
+        el('line', { x1: -5, y1: -5, x2: 5, y2: -5, stroke: '#2563eb', 'stroke-width': '1.6' }),
+        el('line', { x1: -5, y1: 0, x2: 5, y2: 0, stroke, 'stroke-width': '1.6' }),
+        el('circle', { cx: 0, cy: 6, r: 1.5, fill: '#16a34a' })
+      );
+    }
+  }
+
+  function makeMiniIcon(type) {
+    const s = el('svg', { viewBox: '-16 -16 32 32', width: 20, height: 20 });
+    appendDeviceIcon(s, type, '#1e293b');
+    return s;
   }
 
   function render(focusId) {
@@ -53,9 +168,9 @@
         'data-id': n.id,
         'aria-label': `${n.type} ${n.name} ${n.ip}`
       });
+      g.append(el('rect', { x: -28, y: -28, width: 56, height: 56, rx: 10 }));
+      appendDeviceIcon(g, n.type, n.id === selected ? '#2563eb' : '#0f172a');
       g.append(
-        el('rect', { x: -28, y: -28, width: 56, height: 56, rx: 10 }),
-        el('image', { href: icon(n.type), x: -13, y: -13, width: 26, height: 26 }),
         el('text', { y: 44 }, n.name),
         el('text', { y: 58 }, n.type === 'Router' ? '' : n.ip)
       );
@@ -68,7 +183,7 @@
       svg.append(el('text', {
         class: 'port',
         x: r.x + (o.x - r.x) * 0.45,
-        y: r.y + (o.y - r.y) * 0.45
+        y: r.y + (o.y - r.y) * 0.45 - 8
       }, short(port) + (v?.ip ? ` · ${v.ip}/${prefix(v.mask)}` : '')));
     }));
 
@@ -110,14 +225,14 @@
     while (state.nodes.some(n => n.name === type + i)) i++;
     const c = state.nodes.length;
     const node = {
-      id: crypto.randomUUID(),
+      id: (crypto.randomUUID ? crypto.randomUUID() : 'n-' + Date.now() + '-' + Math.random().toString(16).slice(2)),
       type,
       name: type + i,
       ip: '',
       mask: '',
       ifs: {},
       x: x ?? 70 + (c % 5) * 120,
-      y: y ?? 60 + (Math.floor(c / 5) % 5) * 110
+      y: y ?? 80 + (Math.floor(c / 5) % 5) * 110
     };
     state.nodes.push(node);
     changed(); select(node.id); render(node.id);
@@ -211,7 +326,7 @@
     try {
       const data = await service.load();
       state = { nodes: data?.nodes ?? [], links: data?.links ?? [] };
-      $('labName').textContent = data?.name ?? '';
+      $('labName').textContent = data?.name ?? DEFAULT_TOPOLOGY.name;
       history = [];
       $('editor').hidden = false;
       ['draft', 'save', 'check'].forEach(id => { $(id).disabled = false; });
@@ -225,15 +340,12 @@
 
   const point = e => {
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform($('canvas').getScreenCTM().inverse());
-    return { x: Math.min(600, Math.max(40, p.x)), y: Math.min(550, Math.max(30, p.y)) };
+    return { x: Math.min(620, Math.max(40, p.x)), y: Math.min(540, Math.max(40, p.y)) };
   };
 
   TYPES.forEach(type => {
     const b = document.createElement('button');
-    const img = new Image(16, 16);
-    img.src = icon(type);
-    img.alt = '';
-    b.append(img, type);
+    b.append(makeMiniIcon(type), type);
     b.draggable = true;
     b.onclick = () => add(type);
     b.ondragstart = e => e.dataTransfer.setData('text/plain', type);
