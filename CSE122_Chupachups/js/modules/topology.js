@@ -1,4 +1,4 @@
-/* NetWiz – topology-editor.js */
+/* NetWiz – topology-editor.js*/
 (() => {
   const $ = id => document.getElementById(id);
   const TYPES = ['PC', 'Laptop', 'Switch', 'Router', 'Server', 'Hub'];
