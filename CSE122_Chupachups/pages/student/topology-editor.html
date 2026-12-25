@@ -16,11 +16,11 @@
     </div>
     <div class="nav-section">Sinh viên</div>
     <ul class="nav-list">
-      <li class="nav-item"><a href="#"><span>Tổng quan</span></a></li>
-      <li class="nav-item"><a href="#" class="active"><span>Xây tô pô</span></a></li>
-      <li class="nav-item"><a href="#"><span>Mô phỏng gói tin</span></a></li>
-      <li class="nav-item"><a href="#"><span>Bài tập tính toán</span></a></li>
-      <li class="nav-item"><a href="#"><span>Thẻ giao thức</span></a></li>
+      <li class="nav-item"><a href="student-dashboard.html"><span>Tổng quan</span></a></li>
+      <li class="nav-item"><a href="topology-editor.html" class="active"><span>Xây tô pô</span></a></li>
+      <li class="nav-item"><a href="packet-sim.html"><span>Mô phỏng gói tin</span></a></li>
+      <li class="nav-item"><a href="network-calculation.html"><span>Bài tập tính toán</span></a></li>
+      <li class="nav-item"><a href="student-dashboard.html"><span>Thẻ giao thức</span></a></li>
     </ul>
     <div class="nav-section">Hệ thống</div>
     <ul class="nav-list">
@@ -75,15 +75,15 @@
         </div>
         <div class="action-buttons">
           <button class="btn" type="button" id="undo" disabled>Hoàn tác</button>
-          <button class="btn" type="button" id="draft" disabled>Lưu nháp</button>
-          <button class="btn" type="button" id="save" disabled>Lưu sơ đồ</button>
-          <button class="btn btn-primary" type="button" id="check" disabled>Chạy kiểm tra</button>
+          <button class="btn" type="button" id="draft">Lưu nháp</button>
+          <button class="btn" type="button" id="save">Lưu sơ đồ</button>
+          <button class="btn btn-primary" type="button" id="check">Chạy kiểm tra</button>
         </div>
       </div>
 
       <div class="loading-card" id="loading" hidden>Đang tải dữ liệu sơ đồ mạng…</div>
 
-      <section class="editor-grid" id="editor" hidden>
+      <section class="editor-grid" id="editor">
         <aside class="card palette-panel">
           <div class="panel-title">Thiết bị</div>
           <div id="palette"></div>
@@ -155,8 +155,7 @@
     </main>
   </div>
 
-  <script src="../../js/api.js"></script>
-  <script src="../../js/ui.js"></script>
-  <script src="../../js/modules/topology-editor.js"></script>
+  <!-- Trỏ trực tiếp cùng thư mục, đã tích hợp mock data & icon SVG nội tuyến -->
+  <script src="topology-editor.js"></script>
 </body>
 </html>
