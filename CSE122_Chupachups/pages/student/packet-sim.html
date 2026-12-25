@@ -1,18 +1,122 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mô phỏng gói tin | NetWiz</title>
-  <link rel="stylesheet" href="../../css/style.css">
-  <link rel="stylesheet" href="../../css/responsive.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng gói tin - NetWiz | CSE122</title>
+  <link rel="stylesheet" href="packet-sim.css" />
 </head>
 <body>
-  <main class="page">
-    <h1>Mô phỏng gói tin</h1>
-    <p>Trang đang được xây dựng.</p>
-  </main>
-  <script src="../../js/main.js" defer></script>
-  <script src="../../js/modules/packet-sim.js" defer></script>
-</body>
-</html>
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-badge">NW</div>
+      <span>NetWiz</span>
+    </div>
+    <div class="nav-section">Sinh viên</div>
+    <ul class="nav-list">
+      <li class="nav-item"><a href="dashboard.html"><span>Tổng quan</span></a></li>
+      <li class="nav-item"><a href="topology-editor.html"><span>Xây tô pô</span></a></li>
+      <li class="nav-item"><a href="packet-sim.html" class="active"><span>Mô phỏng gói tin</span></a></li>
+      <li class="nav-item"><a href="#"><span>Bài tập tính toán</span></a></li>
+      <li class="nav-item"><a href="#"><span>Thẻ giao thức</span></a></li>
+    </ul>
+    <div class="nav-section">Hệ thống</div>
+    <ul class="nav-list">
+      <li class="nav-item"><a href="#"><span>Cài đặt</span></a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-text">NetWiz v1.0 · CSE122</div>
+      <a href="#" class="logout-btn"><span>Đăng xuất</span></a>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="true" aria-label="Đóng/mở menu">☰</button>
+        <div class="topbar-title">
+          <h2>Mô phỏng gói tin</h2>
+          <p>Sinh viên: Nguyễn Minh Anh (MA) · Học kỳ 2, 2026-2027</p>
+        </div>
+      </div>
+      <div class="search-box">
+        <input type="search" placeholder="Tìm kiếm bài học, giao thức, bài tập..." />
+      </div>
+      <div class="topbar-right">
+        <button class="notif-btn" type="button" aria-label="Thông báo">🔔<span class="notif-dot"></span></button>
+        <div class="user-chip">
+          <div class="avatar">MA</div>
+          <span>Nguyễn Minh Anh</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="error-banner" id="loadError" role="alert" hidden>
+      <div>
+        <strong>Không tải được dữ liệu mô phỏng.</strong>
+        <span> Kiểm tra kết nối rồi thử lại để tiếp tục mô phỏng.</span>
+      </div>
+      <button class="btn btn-danger-outline" type="button" id="retry">Thử lại</button>
+    </div>
+
+    <main class="content">
+      <div class="action-bar">
+        <div class="sim-info">
+          <strong id="simTitle">Gói tin ICMP · PC-A → Server</strong>
+          <span class="step-pill" id="stepBadge" aria-live="polite">Bước 1/7</span>
+        </div>
+        <div class="action-buttons">
+          <button class="btn" type="button" id="resetBtn">Đặt lại</button>
+          <button class="btn btn-primary" type="button" id="runBtn">Chạy mô phỏng</button>
+        </div>
+      </div>
+
+      <!-- Trạng thái Đang tải (Skeleton) -->
+      <section class="sim-grid" id="loadingView" hidden aria-label="Đang tải mô phỏng">
+        <div class="sim-left">
+          <div class="card stage-skeleton">
+            <div class="skel-bar" style="width:140px;height:14px;"></div>
+            <div class="skel-nodes">
+              <div class="skel-box"></div>
+              <div class="skel-box"></div>
+              <div class="skel-box"></div>
+              <div class="skel-box"></div>
+            </div>
+            <div class="skel-player"></div>
+          </div>
+          <div class="card log-skeleton">
+            <div class="skel-bar" style="width:120px;height:14px;margin-bottom:14px;"></div>
+            <div class="skel-bar" style="width:100%;height:12px;margin-bottom:10px;"></div>
+            <div class="skel-bar" style="width:92%;height:12px;margin-bottom:10px;"></div>
+            <div class="skel-bar" style="width:86%;height:12px;"></div>
+          </div>
+        </div>
+        <div class="card detail-skeleton">
+          <div class="skel-bar" style="width:160px;height:16px;margin-bottom:18px;"></div>
+          <div class="skel-card"></div>
+          <div class="skel-card"></div>
+          <div class="skel-card"></div>
+        </div>
+      </section>
+
+      <!-- Trạng thái Lỗi -->
+      <section class="error-state" id="errorView" hidden>
+        <div class="error-icon">!</div>
+        <p>Đã xảy ra sự cố kết nối khi tải kịch bản gói tin.<br />Vui lòng kiểm tra đường truyền và thử lại.</p>
+      </section>
+
+      <!-- Trạng thái Rỗng -->
+      <section class="sim-left" id="emptyView" hidden>
+        <div class="card stage-dark empty-stage">
+          <div class="empty-card">
+            <div class="empty-icon">⧉</div>
+            <h3>Chưa có luồng gói tin</h3>
+            <p>Nạp một kịch bản mẫu để bắt đầu theo dõi hành trình của gói tin.</p>
+            <button class="btn btn-primary" type="button" id="loadSampleBtn">Nạp gói tin mẫu</button>
+          </div>
+        </div>
+        <div class="card log-card">
+          <div class="card-header">
+            <h3>
