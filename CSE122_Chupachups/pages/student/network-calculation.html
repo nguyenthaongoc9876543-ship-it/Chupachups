@@ -1,18 +1,84 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tính toán subnet | NetWiz</title>
-  <link rel="stylesheet" href="../../css/style.css">
-  <link rel="stylesheet" href="../../css/responsive.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài tập tính toán - NetWiz | CSE122</title>
+  <link rel="stylesheet" href="network-calculation.css" />
 </head>
 <body>
-  <main class="page">
-    <h1>Tính toán subnet</h1>
-    <p>Trang đang được xây dựng.</p>
-  </main>
-  <script src="../../js/main.js" defer></script>
+  <div class="sidebar-overlay"></div>
 
-</body>
-</html>
+  <!-- Sidebar dùng chung -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-badge">NW</div>
+      <span>NetWiz</span>
+    </div>
+    <div class="nav-section">Sinh viên</div>
+    <ul class="nav-list">
+      <li class="nav-item"><a href="student-dashboard.html"><span>Tổng quan</span></a></li>
+      <li class="nav-item"><a href="topology-editor.html"><span>Xây tô pô</span></a></li>
+      <li class="nav-item"><a href="packet-sim.html"><span>Mô phỏng gói tin</span></a></li>
+      <li class="nav-item"><a href="network-calculation.html" class="active"><span>Bài tập tính toán</span></a></li>
+      <li class="nav-item"><a href="student-dashboard.html"><span>Thẻ giao thức</span></a></li>
+    </ul>
+    <div class="nav-section">Hệ thống</div>
+    <ul class="nav-list">
+      <li class="nav-item"><a href="#"><span>Cài đặt</span></a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-text">NetWiz v1.0 · CSE122</div>
+      <a href="#" class="logout-btn"><span>Đăng xuất</span></a>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <!-- Topbar dùng chung -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="true" aria-label="Đóng/mở menu">☰</button>
+        <div class="topbar-title">
+          <h2>Bài tập tính toán</h2>
+          <p>Sinh viên: Nguyễn Minh Anh (MA) · Học kỳ 2, 2026-2027</p>
+        </div>
+      </div>
+      <div class="search-box">
+        <input type="search" id="searchInput" placeholder="Tìm kiếm bài học, giao thức, bài tập..." />
+      </div>
+      <div class="topbar-right">
+        <button class="notif-btn" type="button" aria-label="Thông báo">🔔<span class="notif-dot"></span></button>
+        <div class="user-chip">
+          <div class="avatar">MA</div>
+          <span>Nguyễn Minh Anh</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Banner lỗi tải dữ liệu -->
+    <div class="error-banner" id="loadError" role="alert" hidden>
+      <div>
+        <strong>Không xem được bài tập</strong>
+        <span>Máy chủ bài tập đang bận. Hãy thử lại hoặc chọn dạng bài khác.</span>
+      </div>
+      <button class="btn btn-danger-outline" type="button" id="retryBtn">Thử lại</button>
+    </div>
+
+    <main class="content">
+      <!-- ==================== CHẾ ĐỘ LÀM BÀI TẬP ==================== -->
+      <div id="practiceContainer">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Bài tập tính toán</h1>
+            <p class="page-subtitle">Luyện chia subnet, đổi IP sang nhị phân và nhận diện số cổng.</p>
+          </div>
+        </div>
+
+        <!-- Thanh tab chọn dạng bài + nút Bài đã nộp & điểm -->
+        <div class="toolbar-row" id="practiceToolbar">
+          <div class="pill-tabs" role="tablist" aria-label="Dạng bài tập">
+            <button type="button" role="tab" class="pill-tab active" data-mode="subnet" aria-selected="true">Chia subnet</button>
+            <button type="button" role="tab" class="pill-tab" data-mode="binary" aria-selected="false">Đổi IP/Binary</button>
+            <button type="button" role="tab" class="pill-tab" data-mode="port" aria-selected="false">Số cổng Port</button>
+          </div>
+          <button class="btn
