@@ -15,13 +15,11 @@
         <div class="brand-badge">NW</div>
         <span>NetWiz</span>
       </a>
-
       <nav class="nav-links" aria-label="Điều hướng chính">
         <a href="index.html" class="active">Trang chủ</a>
         <a href="packet-sim.html">Mô phỏng mẫu</a>
         <a href="#topics">Góp ý chủ đề</a>
       </nav>
-
       <div class="nav-actions">
         <a href="student-dashboard.html" class="btn btn-primary">Đăng nhập</a>
       </div>
@@ -56,18 +54,9 @@
             <a href="topology-editor.html" class="btn btn-outline-light">Xem mô phỏng mẫu</a>
           </div>
           <div class="hero-stats">
-            <div class="stat">
-              <strong>40+</strong>
-              <span>mô phỏng mẫu</span>
-            </div>
-            <div class="stat">
-              <strong>120</strong>
-              <span>bài tập tính toán</span>
-            </div>
-            <div class="stat">
-              <strong>12</strong>
-              <span>giao thức chính</span>
-            </div>
+            <div class="stat"><strong>40+</strong><span>mô phỏng mẫu</span></div>
+            <div class="stat"><strong>120</strong><span>bài tập tính toán</span></div>
+            <div class="stat"><strong>12</strong><span>giao thức chính</span></div>
           </div>
         </div>
 
@@ -76,69 +65,23 @@
             <span class="preview-title">Mô phỏng gói tin</span>
             <span class="status-pill">Đang chạy</span>
           </div>
-
           <div class="preview-canvas">
             <svg viewBox="0 0 460 220" width="100%" height="100%" aria-label="Minh họa luồng gói tin ICMP từ PC-A đến Server">
               <line x1="72" y1="62" x2="180" y2="112" stroke="#475569" stroke-width="2" />
               <line x1="72" y1="162" x2="180" y2="112" stroke="#475569" stroke-width="2" />
               <line x1="205" y1="112" x2="305" y2="112" stroke="#3b82f6" stroke-width="2" />
               <line x1="330" y1="112" x2="405" y2="112" stroke="#475569" stroke-width="2" />
-
               <circle class="packet-dot" cx="245" cy="112" r="6" fill="#3b82f6">
                 <animate attributeName="cx" values="195;305;405" dur="3.2s" repeatCount="indefinite" />
               </circle>
-
               <g transform="translate(115, 58)">
                 <rect width="270" height="24" rx="6" fill="#ffffff" />
                 <text x="135" y="16" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700" font-family="ui-monospace, monospace">
                   ICMP Echo · 192.168.10.10 → 10.0.0.10
                 </text>
               </g>
-
-              <g transform="translate(36, 36)">
-                <rect width="48" height="44" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
-                <rect x="13" y="11" width="22" height="15" rx="2" fill="none" stroke="#e2e8f0" stroke-width="1.6" />
-                <line x1="19" y1="31" x2="29" y2="31" stroke="#e2e8f0" stroke-width="1.6" />
-                <text x="24" y="60" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">PC-A</text>
-                <text x="24" y="73" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">192.168.10.10</text>
-              </g>
-
-              <g transform="translate(36, 134)">
-                <rect width="48" height="44" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
-                <rect x="13" y="11" width="22" height="15" rx="2" fill="none" stroke="#e2e8f0" stroke-width="1.6" />
-                <line x1="19" y1="31" x2="29" y2="31" stroke="#e2e8f0" stroke-width="1.6" />
-                <text x="24" y="60" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">PC-B</text>
-                <text x="24" y="73" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">192.168.10.11</text>
-              </g>
-
-              <g transform="translate(166, 90)">
-                <rect width="48" height="44" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5" />
-                <rect x="12" y="17" width="24" height="10" rx="2" fill="none" stroke="#bfdbfe" stroke-width="1.5" />
-                <line x1="16" y1="22" x2="22" y2="22" stroke="#bfdbfe" stroke-width="1.5" />
-                <line x1="26" y1="22" x2="32" y2="22" stroke="#bfdbfe" stroke-width="1.5" />
-                <text x="24" y="60" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">SW1</text>
-                <text x="24" y="73" text-anchor="middle" fill="#94a3b8" font-size="9.5">L2 Switch</text>
-              </g>
-
-              <g transform="translate(288, 90)">
-                <rect width="48" height="44" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5" />
-                <circle cx="24" cy="22" r="10" fill="none" stroke="#bfdbfe" stroke-width="1.5" />
-                <line x1="17" y1="22" x2="31" y2="22" stroke="#bfdbfe" stroke-width="1.5" />
-                <line x1="24" y1="15" x2="24" y2="29" stroke="#bfdbfe" stroke-width="1.5" />
-                <text x="24" y="60" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">R1</text>
-                <text x="24" y="73" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">10.0.0.1</text>
-              </g>
-
-              <g transform="translate(390, 90)">
-                <rect width="48" height="44" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
-                <rect x="14" y="12" width="20" height="8" rx="1.5" fill="none" stroke="#e2e8f0" stroke-width="1.5" />
-                <rect x="14" y="24" width="20" height="8" rx="1.5" fill="none" stroke="#e2e8f0" stroke-width="1.5" />
-                <text x="24" y="60" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">Server</text>
-                <text x="24" y="73" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">10.0.0.10</text>
-              </g>
             </svg>
           </div>
-
           <div class="preview-log">[12:04:31] SW1 chuyển tiếp frame ra cổng Fa0/2</div>
         </div>
       </div>
@@ -158,9 +101,7 @@
 
       <section class="section section-topics" id="topics">
         <div class="container">
-          <div class="section-head">
-            <h2>Chủ đề phổ biến</h2>
-          </div>
+          <div class="section-head"><h2>Chủ đề phổ biến</h2></div>
           <div class="topics-grid" id="topicsGrid"></div>
           <div class="topics-grid" id="topicsSkeleton" hidden></div>
           <div class="empty-box" id="topicsEmpty" hidden>
@@ -207,234 +148,3 @@
   <script src="index.js"></script>
 </body>
 </html>
-```[cite: 21]
-
-### 2. `visitor-packet-preview.html`
-```html
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Xem mô phỏng mẫu - NetWiz | CSE122</title>
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/responsive.css" />
-  <link rel="stylesheet" href="visitor-packet-preview.css" />
-</head>
-<body>
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="index.html" class="brand">
-        <div class="brand-badge">NW</div>
-        <span>NetWiz</span>
-      </a>
-      <nav class="nav-links" aria-label="Điều hướng chính">
-        <a href="index.html">Trang chủ</a>
-        <a href="visitor-packet-preview.html" class="active">Mô phỏng mẫu</a>
-        <a href="index.html#topics">Góp ý chủ đề</a>
-      </nav>
-      <div class="nav-actions">
-        <a href="student-dashboard.html" class="btn btn-primary">Đăng nhập</a>
-      </div>
-    </div>
-  </header>
-
-  <div class="error-banner" id="errorBanner" role="alert" hidden>
-    <div class="container error-banner-inner">
-      <div class="error-banner-left">
-        <span class="error-icon" aria-hidden="true">⚠</span>
-        <div>
-          <strong>Không tải được kịch bản mô phỏng</strong>
-          <span>Kiểm tra kết nối mạng rồi thử lại. Kịch bản có thể chưa phải phiên bản mới nhất.</span>
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger-outline" id="retryBtn">Thử lại</button>
-    </div>
-  </div>
-
-  <main class="page-main">
-    <div class="container">
-      <div class="page-head">
-        <h1>Xem mô phỏng mẫu</h1>
-        <p>Chọn một kịch bản để xem gói tin đi qua 4 tầng TCP/IP.</p>
-      </div>
-
-      <div class="scenario-tabs" id="scenarioTabs" role="tablist" aria-label="Kịch bản mô phỏng">
-        <button type="button" role="tab" class="tab-btn active" data-scenario="http" aria-selected="true">HTTP Request</button>
-        <button type="button" role="tab" class="tab-btn" data-scenario="tcp" aria-selected="false">TCP 3-Way Handshake</button>
-        <button type="button" role="tab" class="tab-btn" data-scenario="dns" aria-selected="false">DNS Lookup</button>
-      </div>
-
-      <section class="card empty-card" id="emptyState" hidden>
-        <div class="empty-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 12h14" /><path d="M13 6l6 6-6 6" /><line x1="19" y1="5" x2="19" y2="19" />
-          </svg>
-        </div>
-        <h2>Chưa có kịch bản mô phỏng</h2>
-        <p>Hiện chưa có kịch bản mẫu nào để xem. Đăng nhập để tự tạo sơ đồ và chạy mô phỏng của riêng bạn.</p>
-        <a href="student-dashboard.html" class="btn btn-primary">Đăng nhập để tự tạo sơ đồ</a>
-      </section>
-
-      <section class="preview-grid" id="loadingState" hidden aria-label="Đang tải kịch bản mô phỏng">
-        <div class="stage-card is-skeleton"></div>
-        <aside class="guide-card is-skeleton"></aside>
-      </section>
-
-      <section class="preview-grid" id="normalState">
-        <div class="stage-card">
-          <div class="stage-header">
-            <strong class="stage-title" id="stageTitle">HTTP Request · GET /index.html</strong>
-            <span class="step-pill" id="stepBadge">Bước 2/4</span>
-          </div>
-          <div class="layers-stack" id="layersStack" role="list"></div>
-          <div class="player-bar">
-            <button type="button" class="btn btn-primary player-play" id="playBtn">Phát</button>
-            <button type="button" class="btn btn-dark-ghost" id="nextBtn">Bước tiếp</button>
-            <div class="progress-wrap">
-              <div class="progress-track" aria-hidden="true">
-                <div class="progress-fill" id="progressFill" style="width: 50%;"></div>
-              </div>
-              <span class="progress-label" id="progressLabel">2/4</span>
-            </div>
-          </div>
-        </div>
-
-        <aside class="guide-card">
-          <h2 class="guide-title">Giải thích từng tầng</h2>
-          <ol class="guide-list" id="guideList"></ol>
-          <a href="student-dashboard.html" class="btn btn-primary guide-cta">Đăng nhập để tự tạo sơ đồ</a>
-        </aside>
-      </section>
-    </div>
-  </main>
-
-  <div class="demo-bar" aria-label="Chuyển trạng thái xem trước">
-    <span>Trạng thái:</span>
-    <button type="button" data-state="normal" class="active">Thường</button>
-    <button type="button" data-state="loading">Đang tải</button>
-    <button type="button" data-state="empty">Rỗng</button>
-    <button type="button" data-state="error">Lỗi</button>
-  </div>
-
-  <script src="js/api.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="visitor-packet-preview.js"></script>
-</body>
-</html>
-```[cite: 20]
-
-### 3. `visitor-topic-back.html`
-```html
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Góp ý chủ đề - NetWiz | CSE122</title>
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/responsive.css" />
-  <link rel="stylesheet" href="visitor-topic-back.css" />
-</head>
-<body>
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="index.html" class="brand">
-        <div class="brand-badge">NW</div>
-        <span>NetWiz</span>
-      </a>
-      <nav class="nav-links" aria-label="Điều hướng chính">
-        <a href="index.html">Trang chủ</a>
-        <a href="visitor-packet-preview.html">Mô phỏng mẫu</a>
-        <a href="visitor-topic-back.html" class="active">Góp ý chủ đề</a>
-      </nav>
-      <div class="nav-actions">
-        <a href="student-dashboard.html" class="btn btn-primary">Đăng nhập</a>
-      </div>
-    </div>
-  </header>
-
-  <div class="error-banner" id="errorBanner" role="alert" hidden>
-    <div class="container error-banner-inner">
-      <div class="error-banner-left">
-        <span class="error-icon" aria-hidden="true">⚠</span>
-        <div>
-          <strong>Không thể gửi hoặc tải danh sách góp ý</strong>
-          <span>Máy chủ tạm thời không phản hồi. Nội dung bạn nhập vẫn được giữ lại, hãy thử lại sau ít phút.</span>
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger-outline" id="retryBtn">Thử lại</button>
-    </div>
-  </div>
-
-  <main class="page-main">
-    <div class="container">
-      <div class="page-head">
-        <h1>Góp ý chủ đề</h1>
-        <p>Đề xuất chủ đề hoặc giao thức bạn muốn NetWiz bổ sung. Giảng viên xem xét mỗi tuần.</p>
-      </div>
-
-      <section class="card empty-card" id="emptyState" hidden>
-        <h2>Chưa có chủ đề nào được góp ý</h2>
-        <p>Hãy là người đầu tiên đề xuất chủ đề hoặc giao thức bạn muốn NetWiz bổ sung.</p>
-        <button type="button" class="btn btn-primary" id="firstProposalBtn">Gửi đề xuất đầu tiên</button>
-      </section>
-
-      <section class="topic-grid" id="loadingState" hidden aria-label="Đang tải danh sách góp ý">
-        <div class="card form-card is-skeleton"></div>
-        <div class="card list-card is-skeleton"></div>
-      </section>
-
-      <section class="topic-grid" id="normalState">
-        <div class="card form-card">
-          <h2>Đề xuất chủ đề mới</h2>
-          <form id="proposalForm" novalidate>
-            <div class="field">
-              <label for="topicTitle">Tên chủ đề / giao thức</label>
-              <input type="text" id="topicTitle" name="topicTitle" placeholder="Ví dụ: BGP, IPv6, QUIC" required />
-            </div>
-            <div class="field">
-              <label for="topicCategory">Phân loại</label>
-              <select id="topicCategory" name="topicCategory" required>
-                <option value="" selected disabled>Chọn phân loại</option>
-                <option value="Định tuyến">Định tuyến</option>
-                <option value="Địa chỉ & IP">Địa chỉ & IP</option>
-                <option value="Giao thức tầng ứng dụng">Giao thức tầng ứng dụng</option>
-                <option value="Chuyển mạch & VLAN">Chuyển mạch & VLAN</option>
-                <option value="Bảo mật mạng">Bảo mật mạng</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="topicDesc">Mô tả chi tiết</label>
-              <textarea id="topicDesc" name="topicDesc" rows="4" placeholder="Bạn muốn học điều gì về chủ đề này?"></textarea>
-            </div>
-            <div class="form-feedback" id="formFeedback" role="status" aria-live="polite" hidden></div>
-            <button type="submit" class="btn btn-primary submit-btn" id="submitBtn">Gửi đề xuất</button>
-          </form>
-        </div>
-
-        <aside class="card list-card">
-          <div class="list-header">
-            <h2>Chủ đề đã góp ý</h2>
-            <span class="topic-count" id="topicCount">5 chủ đề</span>
-          </div>
-          <ul class="topic-list" id="topicList"></ul>
-        </aside>
-      </section>
-    </div>
-  </main>
-
-  <div class="demo-bar" aria-label="Chuyển trạng thái xem trước">
-    <span>Trạng thái:</span>
-    <button type="button" data-state="normal" class="active">Thường</button>
-    <button type="button" data-state="loading">Đang tải</button>
-    <button type="button" data-state="empty">Rỗng</button>
-    <button type="button" data-state="error">Lỗi</button>
-  </div>
-
-  <script src="js/api.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="visitor-topic-back.js"></script>
-</body>
-</html>
-
