@@ -1,4 +1,4 @@
-var STUDENT = "Nguyễn Minh Anh"; // tạm cố định, chờ màn đăng nhập
+var STUDENT = "Trần Thị Bình"; // tạm cố định, chờ màn đăng nhập
 function esc(v) { var d = document.createElement("div"); d.textContent = v == null ? "" : v; return d.innerHTML; }
 function stat(label, value) { return '<div class="stat-card"><span class="stat-card__label">' + label + '</span><p class="stat-card__value">' + value + '</p></div>'; }
 var box = document.getElementById("status");
@@ -15,5 +15,5 @@ Promise.all([api.get("assignments"), api.get("submissions")]).then(function (r) 
   }).join("") + "</ul>" : '<p class="muted">Bạn không còn bài nào cần làm.</p>';
 }).catch(function () {
   box.className = "alert alert--danger";
-  box.textContent = "Không tải được dữ liệu. Hãy chạy json-server ở cổng 3001 rồi tải lại trang.";
+  box.textContent = "Không tải được dữ liệu. Hãy chạy json-server ở cổng 3000 rồi tải lại trang.";
 });

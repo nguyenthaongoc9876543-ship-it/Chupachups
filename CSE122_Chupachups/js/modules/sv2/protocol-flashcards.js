@@ -20,5 +20,5 @@ api.get("protocols").then(function (data) {
   el("status").remove(); show();
 }).catch(function () {
   el("status").className = "alert alert--danger";
-  el("status").textContent = "Không tải được thẻ. Hãy chạy json-server ở cổng 3001 rồi tải lại trang.";
+  el("status").textContent = "Không tải được thẻ. Hãy chạy json-server ở cổng 3000 rồi tải lại trang.";
 });
