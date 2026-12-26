@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập | NetWiz</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="../../css/auth.css">
+</head>
+<body class="auth-page" data-auth-page="login">
+  <header class="auth-topbar">
+    <div class="auth-topbar__inner">
+      <a class="auth-brand" href="../visitor/index.html">
+        <span class="auth-brand__badge" aria-hidden="true">NW</span>
+        <span class="auth-brand__name">NetWiz</span>
+      </a>
+      <nav class="auth-topbar__nav" aria-label="Điều hướng">
+        <a class="auth-topbar__link" href="../visitor/index.html">Giới thiệu</a>
+        <a class="auth-topbar__pill" href="login.html">Đăng nhập</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card" aria-labelledby="login-title">
+      <h1 class="auth-title" id="login-title">Đăng nhập</h1>
+      <p class="auth-subtitle">Dùng tài khoản sinh viên NetWiz để vào IdP học phần.</p>
+
+      <div class="auth-alert auth-alert--danger" id="login-alert" role="alert" hidden>
+        <p class="auth-alert__title" id="login-alert-title">Đăng nhập không thành công</p>
+        <p class="auth-alert__message" id="login-alert-message"></p>
+      </div>
+
+      <form class="auth-form" id="login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="login-email">Email sinh viên</label>
+          <input class="form-control" type="email" id="login-email" name="email" autocomplete="email"
+            placeholder="ten@truong.edu.vn" aria-describedby="login-email-error">
+          <p class="form-error" id="login-email-error" hidden></p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-password">Mật khẩu</label>
+          <div class="auth-password">
+            <input class="form-control" type="password" id="login-password" name="password"
+              autocomplete="current-password" placeholder="Nhập mật khẩu" aria-describedby="login-password-error">
+            <button class="auth-password__toggle" type="button" data-password-toggle="login-password"
+              aria-controls="login-password" aria-pressed="false">Hiện</button>
+          </div>
+          <p class="form-error" id="login-password-error" hidden></p>
+        </div>
+
+        <div class="auth-form__row">
+          <a class="auth-link" href="forgot-password.html">Quên mật khẩu?</a>
+        </div>
+
+        <button class="auth-submit" type="submit">Đăng nhập</button>
+      </form>
+
+      <p class="auth-footer">Chưa có tài khoản? <a class="auth-link" href="register.html">Đăng ký</a></p>
+    </section>
+  </main>
+
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js" defer></script>
+  <script src="../../js/ui.js" defer></script>
+  <script src="../../js/modules/auth.js" defer></script>
+</body>
+</html>
