@@ -4,30 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Xem mô phỏng mẫu - NetWiz | CSE122</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
   <link rel="stylesheet" href="visitor-packet-preview.css" />
 </head>
 <body>
-  <!-- Header / Navbar (đồng bộ index.html) -->
   <header class="navbar">
     <div class="container nav-inner">
       <a href="index.html" class="brand">
         <div class="brand-badge">NW</div>
         <span>NetWiz</span>
       </a>
-
       <nav class="nav-links" aria-label="Điều hướng chính">
         <a href="index.html">Trang chủ</a>
         <a href="visitor-packet-preview.html" class="active">Mô phỏng mẫu</a>
         <a href="index.html#topics">Góp ý chủ đề</a>
       </nav>
-
       <div class="nav-actions">
         <a href="student-dashboard.html" class="btn btn-primary">Đăng nhập</a>
       </div>
     </div>
   </header>
 
-  <!-- Banner lỗi (chỉ hiện ở trạng thái Lỗi) -->
   <div class="error-banner" id="errorBanner" role="alert" hidden>
     <div class="container error-banner-inner">
       <div class="error-banner-left">
@@ -47,96 +45,30 @@
         <h1>Xem mô phỏng mẫu</h1>
         <p>Chọn một kịch bản để xem gói tin đi qua 4 tầng TCP/IP.</p>
       </div>
-
-      <!-- Tabs chọn kịch bản -->
       <div class="scenario-tabs" id="scenarioTabs" role="tablist" aria-label="Kịch bản mô phỏng">
         <button type="button" role="tab" class="tab-btn active" data-scenario="http" aria-selected="true">HTTP Request</button>
         <button type="button" role="tab" class="tab-btn" data-scenario="tcp" aria-selected="false">TCP 3-Way Handshake</button>
         <button type="button" role="tab" class="tab-btn" data-scenario="dns" aria-selected="false">DNS Lookup</button>
       </div>
 
-      <!-- 1. Trạng thái Rỗng -->
       <section class="card empty-card" id="emptyState" hidden>
-        <div class="empty-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 12h14" />
-            <path d="M13 6l6 6-6 6" />
-            <line x1="19" y1="5" x2="19" y2="19" />
-          </svg>
-        </div>
         <h2>Chưa có kịch bản mô phỏng</h2>
         <p>Hiện chưa có kịch bản mẫu nào để xem. Đăng nhập để tự tạo sơ đồ và chạy mô phỏng của riêng bạn.</p>
         <a href="student-dashboard.html" class="btn btn-primary">Đăng nhập để tự tạo sơ đồ</a>
       </section>
 
-      <!-- 2. Trạng thái Đang tải (Skeleton) -->
       <section class="preview-grid" id="loadingState" hidden aria-label="Đang tải kịch bản mô phỏng">
-        <div class="stage-card is-skeleton">
-          <div class="stage-top-skel">
-            <div class="skel-dark-bar" style="width: 190px; height: 14px;"></div>
-            <div class="skel-dark-pill"></div>
-          </div>
-          <div class="layer-skel-list">
-            <div class="layer-skel-row"></div>
-            <div class="layer-skel-row is-active">
-              <div class="skel-dark-pill-sm"></div>
-            </div>
-            <div class="layer-skel-row"></div>
-            <div class="layer-skel-row"></div>
-          </div>
-          <div class="player-skel">
-            <div class="skel-dark-btn"></div>
-            <div class="skel-dark-btn is-muted"></div>
-            <div class="skel-dark-track"></div>
-            <div class="skel-dark-sq"></div>
-          </div>
-        </div>
-
-        <aside class="guide-card is-skeleton">
-          <div class="skel-light-bar" style="width: 130px; height: 15px; margin-bottom: 18px;"></div>
-          <div class="guide-skel-item">
-            <span class="skel-circle"></span>
-            <div class="guide-skel-lines">
-              <div class="skel-light-bar" style="width: 48%; height: 11px;"></div>
-              <div class="skel-light-bar" style="width: 92%; height: 10px;"></div>
-            </div>
-          </div>
-          <div class="guide-skel-item is-active">
-            <span class="skel-circle"></span>
-            <div class="guide-skel-lines">
-              <div class="skel-light-bar" style="width: 44%; height: 11px;"></div>
-              <div class="skel-light-bar" style="width: 95%; height: 10px;"></div>
-            </div>
-          </div>
-          <div class="guide-skel-item">
-            <span class="skel-circle"></span>
-            <div class="guide-skel-lines">
-              <div class="skel-light-bar" style="width: 42%; height: 11px;"></div>
-              <div class="skel-light-bar" style="width: 88%; height: 10px;"></div>
-            </div>
-          </div>
-          <div class="guide-skel-item">
-            <span class="skel-circle"></span>
-            <div class="guide-skel-lines">
-              <div class="skel-light-bar" style="width: 62%; height: 11px;"></div>
-              <div class="skel-light-bar" style="width: 90%; height: 10px;"></div>
-            </div>
-          </div>
-          <div class="guide-skel-btn"></div>
-        </aside>
+        <div class="stage-card is-skeleton"></div>
+        <aside class="guide-card is-skeleton"></aside>
       </section>
 
-      <!-- 3. Trạng thái Thường & Lỗi (dùng chung khung, trạng thái Lỗi làm mờ/ẩn nội dung chi tiết) -->
       <section class="preview-grid" id="normalState">
-        <!-- Cột trái: Stage mô phỏng 4 tầng -->
         <div class="stage-card">
           <div class="stage-header">
             <strong class="stage-title" id="stageTitle">HTTP Request · GET /index.html</strong>
             <span class="step-pill" id="stepBadge">Bước 2/4</span>
           </div>
-
           <div class="layers-stack" id="layersStack" role="list"></div>
-
           <div class="player-bar">
             <button type="button" class="btn btn-primary player-play" id="playBtn">Phát</button>
             <button type="button" class="btn btn-dark-ghost" id="nextBtn">Bước tiếp</button>
@@ -148,8 +80,6 @@
             </div>
           </div>
         </div>
-
-        <!-- Cột phải: Giải thích từng tầng -->
         <aside class="guide-card">
           <h2 class="guide-title">Giải thích từng tầng</h2>
           <ol class="guide-list" id="guideList"></ol>
@@ -159,7 +89,6 @@
     </div>
   </main>
 
-  <!-- Thanh chuyển trạng thái demo -->
   <div class="demo-bar" aria-label="Chuyển trạng thái xem trước">
     <span>Trạng thái:</span>
     <button type="button" data-state="normal" class="active">Thường</button>
@@ -168,6 +97,8 @@
     <button type="button" data-state="error">Lỗi</button>
   </div>
 
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
   <script src="visitor-packet-preview.js"></script>
 </body>
 </html>
