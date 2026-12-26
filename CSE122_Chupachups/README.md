@@ -90,3 +90,12 @@ Quy trình mỗi màn hình: mockup → HTML → CSS responsive → JS → dữ 
 | 7 | 23/12 | Test xong, merge hết vào dev |
 | 8 | 25/12 | Video, README, merge main xong |
 | – | 26/12 | Hạn nộp |
+
+## Màn hình SV2
+
+| Thẻ | Trang | Video OBS |
+|---|---|---|
+| T-15 | pages/teacher/teacher-exercise-build.html | SV2-15-xay-bai-tap.mp4 |
+| T-16 | pages/teacher/teacher-topology-builder.html | SV2-16-xay-to-po.mp4 |
+| T-17 | pages/teacher/teacher-grading.html | SV2-17-cham-bai.mp4 |
+| T-18 | pages/common/profile.html, settings.html | SV2-18-ho-so-cai-dat.mp4 |
