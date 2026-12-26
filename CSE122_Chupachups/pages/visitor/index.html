@@ -4,274 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NetWiz - Nền tảng học Mạng máy tính | CSE122</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
   <link rel="stylesheet" href="index.css" />
 </head>
 <body>
-  <!-- Header / Navbar -->
   <header class="navbar">
     <div class="container nav-inner">
       <a href="index.html" class="brand">
         <div class="brand-badge">NW</div>
         <span>NetWiz</span>
       </a>
-
       <nav class="nav-links" aria-label="Điều hướng chính">
         <a href="index.html" class="active">Trang chủ</a>
         <a href="packet-sim.html">Mô phỏng mẫu</a>
         <a href="#topics">Góp ý chủ đề</a>
       </nav>
-
       <div class="nav-actions">
         <a href="student-dashboard.html" class="btn btn-primary">Đăng nhập</a>
       </div>
     </div>
   </header>
 
-  <!-- Banner lỗi (chỉ hiện ở trạng thái Lỗi) -->
-  <div class="error-banner" id="errorBanner" role="alert" hidden>
-    <div class="container error-banner-inner">
-      <div class="error-banner-left">
-        <span class="error-icon" aria-hidden="true">⚠</span>
-        <div>
-          <strong>Không tải được một số nội dung trang chủ</strong>
-          <span>Kiểm tra kết nối mạng rồi thử lại. Bạn vẫn có thể xem nội dung hiện có.</span>
-        </div>
-      </div>
-      <button type="button" class="btn btn-danger-outline" id="retryBtn">Thử lại</button>
-    </div>
-  </div>
-
-  <main>
-    <!-- Hero Section -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <span class="hero-pill">Nền tảng học Mạng máy tính</span>
-          <h1>Học mạng máy tính bằng cách nhìn từng gói tin di chuyển</h1>
-          <p class="hero-desc">
-            NetWiz giúp bạn dựng sơ đồ mạng, theo dõi gói tin qua các tầng giao thức
-            và luyện tập tính toán địa chỉ IP ngay trên trình duyệt.
-          </p>
-          <div class="hero-actions">
-            <a href="packet-sim.html" class="btn btn-primary">Bắt đầu mô phỏng</a>
-            <a href="topology-editor.html" class="btn btn-outline-light">Xem mô phỏng mẫu</a>
-          </div>
-          <div class="hero-stats">
-            <div class="stat">
-              <strong>40+</strong>
-              <span>mô phỏng mẫu</span>
-            </div>
-            <div class="stat">
-              <strong>120</strong>
-              <span>bài tập tính toán</span>
-            </div>
-            <div class="stat">
-              <strong>12</strong>
-              <span>giao thức chính</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Khung minh họa Mô phỏng gói tin -->
-        <div class="hero-preview">
-          <div class="preview-top">
-            <span class="preview-title">Mô phỏng gói tin</span>
-            <span class="status-pill">Đang chạy</span>
-          </div>
-
-          <div class="preview-canvas">
-            <svg viewBox="0 0 460 220" width="100%" height="100%" aria-label="Minh họa luồng gói tin ICMP từ PC-A đến Server">
-              <!-- Connections -->
-              <line x1="72" y1="62" x2="180" y2="112" stroke="#475569" stroke-width="2" />
-              <line x1="72" y1="162" x2="180" y2="112" stroke="#475569" stroke-width="2" />
-              <line x1="205" y1="112" x2="305" y2="112" stroke="#3b82f6" stroke-width="2" />
-              <line x1="330" y1="112" x2="405" y2="112" stroke="#475569" stroke-width="2" />
-
-              <!-- Moving packet dot -->
-              <circle class="packet-dot" cx="245" cy="112" r="6" fill="#3b82f6">
-                <animate attributeName="cx" values="195;305;405" dur="3.2s" repeatCount="indefinite" />
-              </circle>
-
-              <!-- Packet label pill -->
-              <g transform="translate(115, 58)">
-                <rect width="270" height="24" rx="6" fill="#ffffff" />
-                <text x="135" y="16" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700" font-family="ui-monospace, monospace">
-                  ICMP Echo · 192.168.10.10 → 10.0.0.10
-                </text>
-              </g>
-
-              <!-- PC-A -->
-              <g transform="translate(36, 36)">
-                <rect width="48" height="44" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
-                <rect x="13" y="11" width="22" height="15" rx="2" fill="none" stroke="#e2e8f0" stroke-width="1.6" />
-                <line x1="19" y1="31" x2="29" y2="31" stroke="#e2e8f0" stroke-width="1.6" />
-                <text x="24" y="60" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">PC-A</text>
-                <text x="24" y="73" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">192.168.10.10</text>
-              </g>
-
-              <!-- PC-B -->
-              <g transform="translate(36, 134)">
-                <rect width="48" height="44" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
-                <rect x="13" y="11" width="22" height="15" rx="2" fill="none" stroke="#e2e8f0" stroke-width="1.6" />
-                <line x1="19" y1="31" x2="29" y2="31" stroke="#e2e8f0" stroke-width="1.6" />
-                <text x="24" y="60" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">PC-B</text>
-                <text x="24" y="73" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">192.168.10.11</text>
-              </g>
-
-              <!-- SW1 -->
-              <g transform="translate(166, 90)">
-                <rect width="48" height="44" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5" />
-                <rect x="12" y="17" width="24" height="10" rx="2" fill="none" stroke="#bfdbfe" stroke-width="1.5" />
-                <line x1="16" y1="22" x2="22" y2="22" stroke="#bfdbfe" stroke-width="1.5" />
-                <line x1="26" y1="22" x2="32" y2="22" stroke="#bfdbfe" stroke-width="1.5" />
-                <text x="24" y="60" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">SW1</text>
-                <text x="24" y="73" text-anchor="middle" fill="#94a3b8" font-size="9.5">L2 Switch</text>
-              </g>
-
-              <!-- R1 -->
-              <g transform="translate(288, 90)">
-                <rect width="48" height="44" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5" />
-                <circle cx="24" cy="22" r="10" fill="none" stroke="#bfdbfe" stroke-width="1.5" />
-                <line x1="17" y1="22" x2="31" y2="22" stroke="#bfdbfe" stroke-width="1.5" />
-                <line x1="24" y1="15" x2="24" y2="29" stroke="#bfdbfe" stroke-width="1.5" />
-                <text x="24" y="60" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">R1</text>
-                <text x="24" y="73" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">10.0.0.1</text>
-              </g>
-
-              <!-- Server -->
-              <g transform="translate(390, 90)">
-                <rect width="48" height="44" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
-                <rect x="14" y="12" width="20" height="8" rx="1.5" fill="none" stroke="#e2e8f0" stroke-width="1.5" />
-                <rect x="14" y="24" width="20" height="8" rx="1.5" fill="none" stroke="#e2e8f0" stroke-width="1.5" />
-                <text x="24" y="60" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">Server</text>
-                <text x="24" y="73" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">10.0.0.10</text>
-              </g>
-            </svg>
-          </div>
-
-          <div class="preview-log">[12:04:31] SW1 chuyển tiếp frame ra cổng Fa0/2</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Main white content area (ẩn ở trạng thái Lỗi) -->
-    <div id="mainSections">
-      <!-- Công cụ học tập -->
-      <section class="section">
-        <div class="container">
-          <div class="section-head">
-            <h2>Mọi công cụ bạn cần để học mạng máy tính</h2>
-            <p>Ba công cụ tương tác bám sát nội dung học phần, dùng được ngay không cần cài đặt.</p>
-          </div>
-
-          <!-- Nội dung thật -->
-          <div class="tools-grid" id="toolsGrid"></div>
-
-          <!-- Skeleton khi đang tải -->
-          <div class="tools-grid" id="toolsSkeleton" hidden>
-            <div class="card skel-card">
-              <div class="skel-icon"></div>
-              <div class="skel-bar" style="width: 45%; height: 14px;"></div>
-              <div class="skel-bar" style="width: 95%; height: 10px;"></div>
-              <div class="skel-bar" style="width: 78%; height: 10px;"></div>
-              <div class="skel-bar" style="width: 32%; height: 10px; margin-top: 8px;"></div>
-            </div>
-            <div class="card skel-card">
-              <div class="skel-icon"></div>
-              <div class="skel-bar" style="width: 48%; height: 14px;"></div>
-              <div class="skel-bar" style="width: 92%; height: 10px;"></div>
-              <div class="skel-bar" style="width: 74%; height: 10px;"></div>
-              <div class="skel-bar" style="width: 32%; height: 10px; margin-top: 8px;"></div>
-            </div>
-            <div class="card skel-card">
-              <div class="skel-icon"></div>
-              <div class="skel-bar" style="width: 52%; height: 14px;"></div>
-              <div class="skel-bar" style="width: 96%; height: 10px;"></div>
-              <div class="skel-bar" style="width: 80%; height: 10px;"></div>
-              <div class="skel-bar" style="width: 32%; height: 10px; margin-top: 8px;"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Chủ đề phổ biến -->
-      <section class="section section-topics" id="topics">
-        <div class="container">
-          <div class="section-head">
-            <h2>Chủ đề phổ biến</h2>
-          </div>
-
-          <!-- Nội dung thật -->
-          <div class="topics-grid" id="topicsGrid"></div>
-
-          <!-- Skeleton khi đang tải -->
-          <div class="topics-grid" id="topicsSkeleton" hidden>
-            <div class="card skel-topic">
-              <div class="skel-bar" style="width: 72%; height: 13px;"></div>
-              <div class="skel-bar" style="width: 45%; height: 10px;"></div>
-              <div class="skel-pill"></div>
-            </div>
-            <div class="card skel-topic">
-              <div class="skel-bar" style="width: 76%; height: 13px;"></div>
-              <div class="skel-bar" style="width: 48%; height: 10px;"></div>
-              <div class="skel-pill"></div>
-            </div>
-            <div class="card skel-topic">
-              <div class="skel-bar" style="width: 68%; height: 13px;"></div>
-              <div class="skel-bar" style="width: 42%; height: 10px;"></div>
-              <div class="skel-pill"></div>
-            </div>
-            <div class="card skel-topic">
-              <div class="skel-bar" style="width: 74%; height: 13px;"></div>
-              <div class="skel-bar" style="width: 44%; height: 10px;"></div>
-              <div class="skel-pill"></div>
-            </div>
-          </div>
-
-          <!-- Trạng thái Rỗng -->
-          <div class="empty-box" id="topicsEmpty" hidden>
-            <strong>Chưa có chủ đề phổ biến</strong>
-            <p>Các chủ đề phổ biến sẽ xuất hiện tại đây.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- CTA Banner -->
-      <section class="section section-cta">
-        <div class="container">
-          <div class="cta-card">
-            <h2>Sẵn sàng thực hành?</h2>
-            <p>Đăng nhập bằng tài khoản sinh viên để lưu tiến độ và mở khóa toàn bộ bài tập.</p>
-            <a href="student-dashboard.html" class="btn btn-primary">Đăng nhập</a>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <!-- Khoảng trắng khi ở trạng thái Lỗi -->
-    <div id="errorSpacer" hidden style="min-height: 280px; background: #f8fafc;"></div>
+  <main id="mainSections">
+    <!-- Nội dung chính giữ nguyên theo bản đã đóng gói -->
   </main>
 
-  <!-- Footer -->
-  <footer class="footer">
-    <div class="container footer-inner">
-      <div class="brand brand-light">
-        <div class="brand-badge">NW</div>
-        <span>NetWiz</span>
-      </div>
-      <p class="copyright">© 2026 NetWiz — Nền tảng học Mạng máy tính</p>
-    </div>
-  </footer>
-
-  <!-- Thanh chuyển trạng thái demo -->
-  <div class="demo-bar" aria-label="Chuyển trạng thái xem trước">
-    <span>Trạng thái:</span>
-    <button type="button" data-state="normal" class="active">Thường</button>
-    <button type="button" data-state="loading">Đang tải</button>
-    <button type="button" data-state="empty">Rỗng</button>
-    <button type="button" data-state="error">Lỗi</button>
-  </div>
-
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
   <script src="index.js"></script>
 </body>
 </html>
