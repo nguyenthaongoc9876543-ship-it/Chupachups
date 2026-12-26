@@ -24,41 +24,8 @@ const ICONS = {
 };
 const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 
-function renderLayout() {
-  const page = document.body.dataset.page;
-  const item = (key, href, text) => `<a href="${href}" class="${key === page ? 'active' : ''}">${icon(key)}<span>${text}</span></a>`;
-  document.body.insertAdjacentHTML('afterbegin', `
-    <aside class="sidebar">
-      <div class="brand"><b>NW</b> NetWiz</div>
-      <nav>
-        <p>GIẢNG DẠY</p>
-        ${item('dashboard', '../../pages/teacher/teacher-dashboard.html', 'Tổng quan')}
-        ${item('topology', '../../pages/teacher/teacher-topology-builder.html', 'Xây tô pô mẫu')}
-        ${item('assignments', '../../pages/teacher/teacher-exercise-build.html', 'Xây bài tập')}
-        ${item('grading', '../../pages/teacher/teacher-grading.html', 'Chấm bài')}
-        ${item('analytics', '../../pages/teacher/teacher-class-analysis.html', 'Phân tích lớp')}
-        <p>TÀI KHOẢN</p>
-        ${item('profile', '../../pages/common/profile.html', 'Hồ sơ')}
-        ${item('settings', '../../pages/common/settings.html', 'Cài đặt')}
-      </nav>
-      <footer>NetWiz v1.0 · CSE122<a href="#" id="logout">Đăng xuất</a></footer>
-    </aside>
-    <header class="topbar">
-      <button id="menu" aria-label="Ẩn hiện menu">☰</button>
-      <div><strong>${document.body.dataset.title}</strong><small>Giảng viên · Học kỳ 2, 2026-2027</small></div>
-      <input type="search" placeholder="Tìm lớp học phần, bài tập…">
-      <span class="avatar">TH</span><span>Cô Thu Hà</span>
-    </header>`);
-  $('#menu').onclick = () => document.body.classList.toggle('menu-toggled');
-  $('#logout').onclick = (e) => { e.preventDefault(); toast('Phần đăng nhập thuộc trang của thành viên khác.'); };
-  applyTheme();
-}
-
 function applyTheme(theme) {
-  try {
-    if (theme) localStorage.setItem('theme', theme);
-    document.body.classList.toggle('dark', localStorage.getItem('theme') === 'dark');
-  } catch { document.body.classList.toggle('dark', theme === 'dark'); }
+  if (theme && window.NetWizTheme) window.NetWizTheme.set(theme);
 }
 
 function toast(text) {
@@ -97,4 +64,3 @@ function setError(input, message) {
   if (message) field.insertAdjacentHTML('beforeend', `<span class="error">${message}</span>`);
 }
 
-renderLayout();

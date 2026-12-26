@@ -45,15 +45,20 @@ function draw(p) {
       toast('Đã lưu hồ sơ');
     } catch { toast('Không lưu được, hãy thử lại.'); }
   };
-  pass.onsubmit = (e) => {
+  pass.onsubmit = async (e) => {
     e.preventDefault();
     const { old, next, again } = pass.elements;
     setError(old, old.value ? '' : 'Vui lòng nhập mật khẩu hiện tại');
     setError(next, next.value.length >= 8 ? '' : 'Mật khẩu mới tối thiểu 8 ký tự');
     setError(again, again.value === next.value ? '' : 'Mật khẩu nhập lại không khớp');
     if (!old.value || next.value.length < 8 || again.value !== next.value) return;
-    // Không lưu mật khẩu vào db.json: đây chỉ là giao diện
-    pass.reset();
-    toast('Đã kiểm tra hợp lệ (bản mô phỏng, chưa đổi mật khẩu thật)');
+    try {
+      await api.password(old.value, next.value);
+      pass.reset();
+      toast('Đã đổi mật khẩu');
+    } catch (err) {
+      if (err.code === 'INVALID_CREDENTIALS') setError(old, err.message);
+      else toast('Không đổi được mật khẩu, hãy thử lại.');
+    }
   };
 }

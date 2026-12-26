@@ -1,7 +1,6 @@
-// Lớp chuyển đổi: các trang SV2 đọc/ghi db.json CHUNG của nhóm (json-server cổng 3000)
+// Lớp chuyển đổi: các trang SV2 đọc/ghi dữ liệu chung của nhóm qua js/api.js
 const api = (function () {
-  const BASE = 'http://localhost:3000/';
-  const TEACHER = 'u3'; // tạm cố định, chờ màn đăng nhập
+  const me = () => { const id = ((window.NetWizAuth && window.NetWizAuth.getSession()) || {}).id; return /^u\d+$/.test(id) ? id : 'u3'; }; // phiên demo dùng giảng viên u3
   const TYPE = { subnet: 'Chia subnet', port: 'Số cổng (Port)', 'packet-flow': 'Mô phỏng gói tin', binary: 'Đổi IP–Binary' };
   const DEV = { pc: 'PC', switch: 'Switch', router: 'Router', hub: 'Hub', server: 'Server' };
   const GRADE = { passed: 'pass', failed: 'fail', pending: 'pending' };
@@ -11,10 +10,14 @@ const api = (function () {
   const pick = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
   const now = () => new Date().toISOString();
 
+  // Dùng api.js chung của nhóm
+  NetWizAPI.config.dbUrl = '../../db.json';
   async function http(path, method = 'GET', body) {
-    const res = await fetch(BASE + path, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    return res.json();
+    const [table, id] = path.split('/');
+    await NetWizAPI.init();
+    if (method === 'POST') return NetWizAPI.create(table, body);
+    if (method === 'PATCH') return NetWizAPI.update(table, id, body);
+    return id ? NetWizAPI.get(table, id) : NetWizAPI.list(table);
   }
 
   const topologies = {
@@ -29,7 +32,7 @@ const api = (function () {
       nodes: b.devices && b.devices.map((d) => ({ ...d, type: flip(DEV, d.type), x: Math.round(d.x * 6), y: Math.round(d.y * 4) })),
       links: b.links && b.links.map(([from, to], i) => ({ id: 'k' + (i + 1), from, to }))
     }),
-    defaults: () => ({ type: 'template', ownerId: TEACHER, createdAt: now() })
+    defaults: () => ({ type: 'template', ownerId: me(), createdAt: now() })
   };
 
   const assignments = {
@@ -47,7 +50,7 @@ const api = (function () {
       status: b.active === undefined ? undefined : b.active ? 'active' : 'disabled',
       topologyId: b.topology === undefined ? undefined : (ctx.topologies.find((t) => t.title === b.topology) || {}).id || null
     }),
-    defaults: () => ({ createdBy: TEACHER, createdAt: now() })
+    defaults: () => ({ createdBy: me(), createdAt: now() })
   };
 
   const submissions = {
@@ -63,7 +66,7 @@ const api = (function () {
           : [{ label: 'Câu trả lời', student: text(s.answer), correct: text(right) }]
       };
     },
-    to: (b) => ({ score: b.score, status: flip(GRADE, b.status), feedback: b.comment, gradedBy: TEACHER, gradedAt: now() })
+    to: (b) => ({ score: b.score, status: flip(GRADE, b.status), feedback: b.comment, gradedBy: me(), gradedAt: now() })
   };
 
   const protocols = { table: 'protocols', from: (p) => ({ ...p, desc: p.description }) };
@@ -76,19 +79,20 @@ const api = (function () {
 
   // Hồ sơ và Cài đặt nằm trong bản ghi users
   async function account(name, body) {
-    let u = await http('users/' + TEACHER);
+    let u = await http('users/' + me());
     const s = u.settings || {};
     if (body) {
       const change = name === 'profile' ? pick({ fullName: body.name, email: body.email, code: body.code })
         : { settings: { ...s, ...pick({ notifyEmail: body.email, notifyInApp: body.app, remind: body.remind, twoFactor: body.twoFactor, lang: body.lang, theme: body.theme }) } };
-      u = await http('users/' + TEACHER, 'PATCH', change);
+      u = await http('users/' + me(), 'PATCH', change);
     }
     const c = u.settings || {};
-    return name === 'profile' ? { name: u.fullName, email: u.email, code: u.code, role: 'Giảng viên' }
+    return name === 'profile' ? { name: u.fullName, email: u.email, code: u.code, role: window.NetWizAuth ? window.NetWizAuth.roleLabel(u.role) : u.role }
       : { email: c.notifyEmail, app: c.notifyInApp, remind: !!c.remind, theme: c.theme || 'light', lang: c.lang || 'vi', twoFactor: !!c.twoFactor };
   }
 
   return {
+    async password(old, next) { await NetWizAPI.init(); return NetWizAPI.changePassword(me(), old, next); },
     async get(name) {
       if (name === 'profile' || name === 'settings') return account(name);
       const m = MAP[name];

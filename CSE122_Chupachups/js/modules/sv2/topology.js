@@ -62,6 +62,16 @@ function draw() {
   $('#hint').innerHTML = topo.devices.length ? '' : '<div class="canvas-hint"><b>Kéo thiết bị vào đây để bắt đầu</b><br>Chọn thiết bị ở khung bên trái</div>';
   $$('[data-link]').forEach((l) => (l.onclick = () => { if (confirm('Xóa dây nối này?')) { topo.links.splice(l.dataset.link, 1); draw(); } }));
   $$('[data-node]').forEach((el) => (el.onpointerdown = (e) => drag(e, el, at(el.dataset.node))));
+  $$('[data-node]').forEach((el) => (el.onkeydown = (e) => {
+    const step = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3] }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const d = at(el.dataset.node);
+    d.x = Math.min(95, Math.max(5, d.x + step[0]));
+    d.y = Math.min(92, Math.max(8, d.y + step[1]));
+    draw();
+    $(`[data-node="${d.id}"]`).focus();
+  }));
 }
 
 function drag(e, el, d) {

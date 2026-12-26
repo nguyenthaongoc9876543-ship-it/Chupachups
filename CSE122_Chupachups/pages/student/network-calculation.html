@@ -1,26 +1,177 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tính toán subnet | NetWiz</title>
-  <link rel="stylesheet" href="../../css/style.css">
-  <link rel="stylesheet" href="../../css/responsive.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài tập tính toán - NetWiz | CSE122</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="network-calculation.css" />
 </head>
-<body data-page="network-calculation" data-title="Tính toán subnet">
-  <main class="page">
-    <div class="card"><div class="card__body">
-      <form id="form" novalidate>
-        <div class="form-group"><label class="form-label" for="ip">Địa chỉ IPv4</label><input class="form-control" id="ip" value="192.168.1.10"></div>
-        <div class="form-group"><label class="form-label" for="prefix">Tiền tố (0–32)</label><input class="form-control" id="prefix" type="number" min="0" max="32" value="24"></div>
-        <p class="form-error" id="error" role="alert"></p>
-        <button class="btn btn--primary" type="submit">Tính subnet</button>
-      </form>
-    </div></div>
-    <div class="table-wrapper mt-4"><table class="table"><tbody id="result"></tbody></table></div>
-  </main>
-  <script src="../../js/modules/sv2/student-shell.js"></script>
+<body>
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-badge">NW</div>
+      <span>NetWiz</span>
+    </div>
+    <div class="nav-section">Sinh viên</div>
+    <ul class="nav-list">
+      <li class="nav-item"><a href="student-dashboard.html"><span>Tổng quan</span></a></li>
+      <li class="nav-item"><a href="topology-editor.html"><span>Xây tô pô</span></a></li>
+      <li class="nav-item"><a href="packet-sim.html"><span>Mô phỏng gói tin</span></a></li>
+      <li class="nav-item"><a href="network-calculation.html" class="active"><span>Bài tập tính toán</span></a></li>
+      <li class="nav-item"><a href="protocol-flashcards.html"><span>Thẻ giao thức</span></a></li>
+    </ul>
+    <div class="nav-section">Hệ thống</div>
+    <ul class="nav-list">
+      <li class="nav-item"><a href="#"><span>Cài đặt</span></a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-text">NetWiz v1.0 · CSE122</div>
+      <a href="#" class="logout-btn"><span>Đăng xuất</span></a>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" type="button" data-sidebar-toggle aria-expanded="true" aria-label="Đóng/mở menu">☰</button>
+        <div class="topbar-title">
+          <h2>Bài tập tính toán</h2>
+          <p>Sinh viên: Nguyễn Minh Anh (MA) · Học kỳ 2, 2026-2027</p>
+        </div>
+      </div>
+      <div class="search-box">
+        <input type="search" id="searchInput" placeholder="Tìm kiếm bài học, giao thức, bài tập..." />
+      </div>
+      <div class="topbar-right">
+        <button class="notif-btn" type="button" aria-label="Thông báo">🔔<span class="notif-dot"></span></button>
+        <div class="user-chip">
+          <div class="avatar">MA</div>
+          <span>Nguyễn Minh Anh</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="error-banner" id="loadError" role="alert" hidden>
+      <div>
+        <strong>Không xem được bài tập</strong>
+        <span>Máy chủ bài tập đang bận. Hãy thử lại hoặc chọn dạng bài khác.</span>
+      </div>
+      <button class="btn btn-danger-outline" type="button" id="retryBtn">Thử lại</button>
+    </div>
+
+    <main class="content">
+      <div id="practiceContainer">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Bài tập tính toán</h1>
+            <p class="page-subtitle">Luyện chia subnet, đổi IP sang nhị phân và nhận diện số cổng.</p>
+          </div>
+        </div>
+
+        <div class="toolbar-row" id="practiceToolbar">
+          <div class="pill-tabs" role="tablist" aria-label="Dạng bài tập">
+            <button type="button" role="tab" class="pill-tab active" data-mode="subnet" aria-selected="true">Chia subnet</button>
+            <button type="button" role="tab" class="pill-tab" data-mode="binary" aria-selected="false">Đổi IP/Binary</button>
+            <button type="button" role="tab" class="pill-tab" data-mode="port" aria-selected="false">Số cổng Port</button>
+          </div>
+          <button class="btn btn-outline-primary" type="button" id="openHistoryBtn">Bài đã nộp & điểm (<span id="submittedCount">5</span>)</button>
+        </div>
+
+        <section class="two-col" id="subnetView">
+          <div class="card work-card">
+            <div class="card-head">
+              <h3>Đề bài · Chia subnet</h3>
+              <span class="diff-badge warn">Trung cấp</span>
+            </div>
+            <div class="field-group"><label for="subnetHostInput">Địa chỉ host</label><input type="text" id="subnetHostInput" value="192.168.10.77/26" /></div>
+            <div class="field-group"><label for="subnetNetInput">Địa chỉ mạng</label><input type="text" id="subnetNetInput" value="192.168.10.64" /></div>
+            <div class="field-group"><label for="subnetBcastInput">Địa chỉ broadcast</label><input type="text" id="subnetBcastInput" value="192.168.10.127" /></div>
+            <div class="field-group"><label for="subnetHostsInput">Số host khả dụng</label><input type="text" id="subnetHostsInput" value="62" /></div>
+            <div class="bit-strip-wrap">
+              <div class="bit-strip-label" id="bitStripTitle">Dải 32 bit của 192.168.10.77/26</div>
+              <div class="bit-strip" id="bitStrip"></div>
+              <div class="bit-octets" id="bitOctets"></div>
+            </div>
+            <div class="feedback-msg" id="subnetFeedback" hidden aria-live="polite"></div>
+            <div class="card-actions">
+              <button class="btn btn-outline-primary" type="button" id="subnetCheckBtn">Kiểm tra đáp án</button>
+              <button class="btn btn-primary" type="button" id="subnetSubmitBtn">Nộp bài</button>
+            </div>
+          </div>
+          <div class="card guide-card">
+            <h3 class="guide-title">Lời giải chi tiết từng bước</h3>
+            <ol class="steps-list" id="subnetSteps"></ol>
+          </div>
+        </section>
+
+        <section class="two-col" id="binaryView" hidden>
+          <div class="card work-card">
+            <div class="card-head">
+              <h3>Đề bài · Đổi IP/Binary</h3>
+              <span class="diff-badge ok">Cơ bản</span>
+            </div>
+            <div class="field-group"><label for="binIpInput">Địa chỉ IPv4</label><input type="text" id="binIpInput" value="192.168.10.77" /></div>
+            <div id="binOctetInputs"></div>
+            <div class="feedback-msg" id="binFeedback" hidden aria-live="polite"></div>
+            <div class="card-actions">
+              <button class="btn btn-outline-primary" type="button" id="binCheckBtn">Kiểm tra đáp án</button>
+              <button class="btn btn-primary" type="button" id="binSubmitBtn">Nộp bài</button>
+            </div>
+          </div>
+          <div class="card guide-card">
+            <h3 class="guide-title">Bảng trọng số bit (128 → 1)</h3>
+            <table class="data-table bit-table"><tbody id="bitWeightBody"></tbody></table>
+            <ol class="steps-list compact" id="binSteps"></ol>
+          </div>
+        </section>
+
+        <section class="two-col" id="portView" hidden>
+          <div class="card work-card">
+            <div class="card-head">
+              <h3>Đề bài · Số cổng Port</h3>
+              <span class="diff-badge ok">Cơ bản</span>
+            </div>
+            <div class="field-group"><label for="portServiceSelect">Dịch vụ</label><select id="portServiceSelect"></select></div>
+            <div class="field-group"><label for="portNumberInput">Số cổng mặc định</label><input type="text" id="portNumberInput" value="443" /></div>
+            <div class="field-group"><label for="portProtoInput">Giao thức Transport</label><input type="text" id="portProtoInput" value="TCP" /></div>
+            <div class="feedback-msg" id="portFeedback" hidden aria-live="polite"></div>
+            <div class="card-actions">
+              <button class="btn btn-outline-primary" type="button" id="portCheckBtn">Kiểm tra đáp án</button>
+              <button class="btn btn-primary" type="button" id="portSubmitBtn">Nộp bài</button>
+            </div>
+          </div>
+          <div class="card guide-card">
+            <h3 class="guide-title">Bảng cổng phổ biến</h3>
+            <table class="data-table port-table"><tbody id="commonPortsBody"></tbody></table>
+            <ol class="steps-list compact" id="portSteps"></ol>
+          </div>
+        </section>
+      </div>
+
+      <section id="historyView" hidden>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Bài đã nộp & điểm</h1>
+            <p class="page-subtitle">Kết quả các bài tập tính toán bạn đã nộp.</p>
+          </div>
+          <button class="btn btn-primary" type="button" id="newPracticeBtn">Làm bài mới</button>
+        </div>
+        <div class="card table-card">
+          <table class="data-table history-table">
+            <thead><tr><th>Bài</th><th>Loại</th><th>Thời gian nộp</th><th>Điểm</th><th>Kết quả</th><th></th></tr></thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
   <script src="../../js/ui.js"></script>
-  <script src="../../js/modules/sv2/network-calculation.js"></script>
+   <script src="network-calculation.js"></script>
 </body>
 </html>
