@@ -22,10 +22,11 @@ const api = (function () {
 
   const topologies = {
     table: 'topologies',
+    keep: (t) => t.type === 'template', // không hiện bài làm của sinh viên
     from: (t) => ({
       id: t.id, name: t.title, description: t.description, status: t.status, date: (t.updatedAt || t.createdAt || '').slice(0, 10),
-      devices: (t.nodes || []).map((n) => ({ ...n, type: DEV[n.type] || n.type, x: n.x / 6, y: n.y / 4 })),
-      links: (t.links || []).map((l) => [l.from, l.to])
+      devices: (t.nodes || []).map((n) => ({ ...n, type: DEV[n.type] || n.type, ip: n.ip || '', mask: n.mask || '', x: Math.min(95, Math.max(5, n.x / 6 || 50)), y: Math.min(92, Math.max(8, n.y / 4 || 50)) })),
+      links: (t.links || []).filter((l) => [l.from, l.to].every((id) => (t.nodes || []).some((n) => n.id === id))).map((l) => [l.from, l.to])
     }),
     to: (b) => pick({
       title: b.name, description: b.description, status: b.status, updatedAt: now(),
@@ -97,7 +98,7 @@ const api = (function () {
       if (name === 'profile' || name === 'settings') return account(name);
       const m = MAP[name];
       const [rows, ctx] = await Promise.all([http(m.table), context()]);
-      return rows.map((r) => m.from(r, ctx));
+      return rows.filter(m.keep || (() => true)).map((r) => m.from(r, ctx));
     },
     async create(name, body) {
       const m = MAP[name], ctx = await context();
