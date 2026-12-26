@@ -4,30 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Góp ý chủ đề - NetWiz | CSE122</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
   <link rel="stylesheet" href="visitor-topic-back.css" />
 </head>
 <body>
-  <!-- Header / Navbar (đồng bộ index.html & visitor-packet-preview.html) -->
   <header class="navbar">
     <div class="container nav-inner">
       <a href="index.html" class="brand">
         <div class="brand-badge">NW</div>
         <span>NetWiz</span>
       </a>
-
       <nav class="nav-links" aria-label="Điều hướng chính">
         <a href="index.html">Trang chủ</a>
         <a href="visitor-packet-preview.html">Mô phỏng mẫu</a>
         <a href="visitor-topic-back.html" class="active">Góp ý chủ đề</a>
       </nav>
-
       <div class="nav-actions">
         <a href="student-dashboard.html" class="btn btn-primary">Đăng nhập</a>
       </div>
     </div>
   </header>
 
-  <!-- Banner lỗi (chỉ hiện ở trạng thái Lỗi) -->
   <div class="error-banner" id="errorBanner" role="alert" hidden>
     <div class="container error-banner-inner">
       <div class="error-banner-left">
@@ -48,79 +46,25 @@
         <p>Đề xuất chủ đề hoặc giao thức bạn muốn NetWiz bổ sung. Giảng viên xem xét mỗi tuần.</p>
       </div>
 
-      <!-- Trạng thái Rỗng -->
       <section class="card empty-card" id="emptyState" hidden>
-        <div class="empty-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-          </svg>
-        </div>
         <h2>Chưa có chủ đề nào được góp ý</h2>
         <p>Hãy là người đầu tiên đề xuất chủ đề hoặc giao thức bạn muốn NetWiz bổ sung.</p>
         <button type="button" class="btn btn-primary" id="firstProposalBtn">Gửi đề xuất đầu tiên</button>
       </section>
 
-      <!-- Trạng thái Đang tải (Skeleton) -->
       <section class="topic-grid" id="loadingState" hidden aria-label="Đang tải danh sách góp ý">
-        <div class="card form-card is-skeleton">
-          <div class="skel-bar" style="width: 150px; height: 16px; margin-bottom: 18px;"></div>
-          <div class="skel-bar" style="width: 130px; height: 12px; margin-bottom: 8px;"></div>
-          <div class="skel-input" style="margin-bottom: 16px;"></div>
-          <div class="skel-bar" style="width: 72px; height: 12px; margin-bottom: 8px;"></div>
-          <div class="skel-input" style="margin-bottom: 16px;"></div>
-          <div class="skel-bar" style="width: 96px; height: 12px; margin-bottom: 8px;"></div>
-          <div class="skel-textarea"></div>
-          <div class="skel-btn"></div>
-        </div>
-
-        <div class="card list-card is-skeleton">
-          <div class="skel-row-top">
-            <div class="skel-bar" style="width: 140px; height: 16px;"></div>
-            <div class="skel-bar" style="width: 56px; height: 12px;"></div>
-          </div>
-          <div class="skel-list">
-            <div class="skel-item">
-              <div class="skel-lines"><div class="skel-bar" style="width: 82%;"></div><div class="skel-bar" style="width: 76%;"></div></div>
-              <div class="skel-pill"></div>
-            </div>
-            <div class="skel-item">
-              <div class="skel-lines"><div class="skel-bar" style="width: 84%;"></div><div class="skel-bar" style="width: 78%;"></div></div>
-              <div class="skel-pill"></div>
-            </div>
-            <div class="skel-item">
-              <div class="skel-lines"><div class="skel-bar" style="width: 80%;"></div><div class="skel-bar" style="width: 74%;"></div></div>
-              <div class="skel-pill"></div>
-            </div>
-            <div class="skel-item">
-              <div class="skel-lines"><div class="skel-bar" style="width: 83%;"></div><div class="skel-bar" style="width: 77%;"></div></div>
-              <div class="skel-pill"></div>
-            </div>
-            <div class="skel-item">
-              <div class="skel-lines"><div class="skel-bar" style="width: 81%;"></div><div class="skel-bar" style="width: 75%;"></div></div>
-              <div class="skel-pill"></div>
-            </div>
-          </div>
-        </div>
+        <div class="card form-card is-skeleton"></div>
+        <div class="card list-card is-skeleton"></div>
       </section>
 
-      <!-- Trạng thái Thường & Lỗi -->
       <section class="topic-grid" id="normalState">
-        <!-- Form đề xuất chủ đề mới -->
         <div class="card form-card">
           <h2>Đề xuất chủ đề mới</h2>
-
           <form id="proposalForm" novalidate>
             <div class="field">
               <label for="topicTitle">Tên chủ đề / giao thức</label>
-              <input
-                type="text"
-                id="topicTitle"
-                name="topicTitle"
-                placeholder="Ví dụ: BGP, IPv6, QUIC"
-                required
-              />
+              <input type="text" id="topicTitle" name="topicTitle" placeholder="Ví dụ: BGP, IPv6, QUIC" required />
             </div>
-
             <div class="field">
               <label for="topicCategory">Phân loại</label>
               <select id="topicCategory" name="topicCategory" required>
@@ -132,37 +76,26 @@
                 <option value="Bảo mật mạng">Bảo mật mạng</option>
               </select>
             </div>
-
             <div class="field">
               <label for="topicDesc">Mô tả chi tiết</label>
-              <textarea
-                id="topicDesc"
-                name="topicDesc"
-                rows="4"
-                placeholder="Bạn muốn học điều gì về chủ đề này?"
-              ></textarea>
+              <textarea id="topicDesc" name="topicDesc" rows="4" placeholder="Bạn muốn học điều gì về chủ đề này?"></textarea>
             </div>
-
             <div class="form-feedback" id="formFeedback" role="status" aria-live="polite" hidden></div>
-
             <button type="submit" class="btn btn-primary submit-btn" id="submitBtn">Gửi đề xuất</button>
           </form>
         </div>
 
-        <!-- Danh sách chủ đề đã góp ý -->
         <aside class="card list-card">
           <div class="list-header">
             <h2>Chủ đề đã góp ý</h2>
             <span class="topic-count" id="topicCount">5 chủ đề</span>
           </div>
-
           <ul class="topic-list" id="topicList"></ul>
         </aside>
       </section>
     </div>
   </main>
 
-  <!-- Thanh chuyển trạng thái demo -->
   <div class="demo-bar" aria-label="Chuyển trạng thái xem trước">
     <span>Trạng thái:</span>
     <button type="button" data-state="normal" class="active">Thường</button>
@@ -171,6 +104,8 @@
     <button type="button" data-state="error">Lỗi</button>
   </div>
 
+  <script src="../../js/main.js"></script>
+  <script src="../../js/ui.js"></script>
   <script src="visitor-topic-back.js"></script>
 </body>
 </html>
