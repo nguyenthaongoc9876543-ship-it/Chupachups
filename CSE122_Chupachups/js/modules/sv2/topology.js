@@ -58,6 +58,16 @@ function draw() {
   const at = (id) => topo.devices.find((d) => d.id === id);
   $('#stage').innerHTML = `<svg class="wires">${topo.links.map(([a, b], i) => `<line data-link="${i}" x1="${at(a).x}%" y1="${at(a).y}%" x2="${at(b).x}%" y2="${at(b).y}%"/>`).join('')}</svg>
     ${topo.devices.map((d) => `<button class="node ${d.id === selected ? 'on' : ''}" data-node="${d.id}" style="left:${d.x}%;top:${d.y}%"><span>${icon(d.type)}</span>${esc(d.name)}</button>`).join('')}`;
+  $$('[data-link]').forEach((l) => {
+    l.setAttribute('tabindex', '0');
+    l.setAttribute('role', 'button');
+    l.setAttribute('aria-label', 'Dây nối ' + (Number(l.dataset.link) + 1) + ', nhấn Delete để xóa');
+    l.onkeydown = (e) => {
+      if (!['Delete', 'Enter'].includes(e.key)) return;
+      e.preventDefault();
+      if (confirm('Xóa dây nối này?')) { topo.links.splice(l.dataset.link, 1); draw(); }
+    };
+  });
   $('#count').textContent = `${topo.devices.length} thiết bị`;
   $('#hint').innerHTML = topo.devices.length ? '' : '<div class="canvas-hint"><b>Kéo thiết bị vào đây để bắt đầu</b><br>Chọn thiết bị ở khung bên trái</div>';
   $$('[data-link]').forEach((l) => (l.onclick = () => { if (confirm('Xóa dây nối này?')) { topo.links.splice(l.dataset.link, 1); draw(); } }));

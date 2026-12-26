@@ -12,7 +12,7 @@ load(head, () => api.get('profile'), (p) => {
 function draw(p) {
   $('#content').innerHTML = head + `
     <form class="card" id="info" novalidate style="margin-bottom:24px"><h2>Thông tin cá nhân</h2>
-      <div class="row" style="margin-bottom:16px"><span class="avatar" id="photo" style="width:56px;height:56px;background-size:cover">TH</span><button type="button" id="change">Đổi ảnh</button><input type="file" id="file" accept="image/*" hidden></div>
+      <div class="row" style="margin-bottom:16px"><span class="avatar" id="photo" style="width:56px;height:56px;background-size:cover">TH</span><button type="button" id="change">Đổi ảnh</button><input aria-label="Chọn ảnh đại diện" type="file" id="file" accept="image/*" hidden></div>
       <div class="grid g2" style="margin:0">
         <label>Họ tên<input name="name"></label><label>Email<input name="email" type="email"></label>
         <label>Mã số / Lớp<input name="code"></label><label>Vai trò<input name="role" disabled></label></div>

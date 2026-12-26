@@ -8,7 +8,7 @@ load(head, () => Promise.all([api.get('assignments'), api.get('topologies')]), (
   $('#content').innerHTML = head + `
     <div class="split"><section>
       <div class="toolbar">
-        <input id="q" type="search" placeholder="Tìm theo tiêu đề...">
+        <input aria-label="Tìm bài tập theo tiêu đề" id="q" type="search" placeholder="Tìm theo tiêu đề...">
         <select id="ftype" aria-label="Loại bài">${options(TYPES, 'Loại bài')}</select>
         <select id="fstatus" aria-label="Trạng thái">${options(['Hoạt động', 'Vô hiệu hóa'], 'Trạng thái')}</select>
         <button class="primary" id="new">Tạo bài tập</button>
