@@ -79,6 +79,9 @@ Các màn đã dựng xong theo thẻ Trello (cập nhật dần khi từng th�
 | Quản lý tài khoản | `pages/admin/admin-user-management.html` | `?demo=admin` | Thêm/sửa tài khoản, phân quyền, khóa/mở khóa, tìm kiếm, lọc vai trò + trạng thái, phân trang, xuất CSV |
 | Thông báo | `pages/common/notifications.html` | mọi vai trò | Lọc tất cả/chưa đọc/đã đọc, đánh dấu đã đọc |
 | 403 / 404 | `pages/common/403.html`, `pages/common/404.html` | mọi vai trò | Báo không có quyền / không tìm thấy trang, có link về trang chủ theo vai trò |
+| Bảng điều khiển giảng viên | `pages/teacher/teacher-dashboard.html` | `?demo=teacher` | Số liệu lớp đang dạy, bài chờ chấm, học phần phụ trách, bài tập đã giao, thông báo |
+| Phân tích lớp | `pages/teacher/teacher-class-analysis.html` | `?demo=teacher` | Điểm trung bình, phân bố điểm, tỉ lệ đạt theo bài tập và theo học viên, lọc theo bài tập, xuất CSV |
+| Cấu hình thiết bị mẫu | `pages/admin/admin-device-config.html` | `?demo=admin` | Thêm/sửa/bật-tắt thiết bị mẫu, tìm kiếm + lọc, chương trình học, nhật ký thao tác, xuất CSV |
 
 Các trang dùng chung cho mọi màn: `css/style.css`, `css/responsive.css`, `js/api.js`, `js/main.js`, `js/ui.js`.
 
