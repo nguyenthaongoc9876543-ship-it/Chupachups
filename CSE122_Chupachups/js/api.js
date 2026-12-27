@@ -42,7 +42,7 @@
   var ID_PREFIX = {
     users: 'u', courses: 'c', chapters: 'ch', lessons: 'l', topologies: 't',
     devices: 'd', protocols: 'p', exercises: 'e', submissions: 's',
-    aiTutorLogs: 'a', feedbacks: 'f', notifications: 'nt'
+    aiTutorLogs: 'a', feedbacks: 'f', notifications: 'nt', adminLogs: 'al'
   };
 
   // ---------- Kho lưu trữ (localStorage, tự lùi về bộ nhớ nếu không có) ----------
@@ -346,6 +346,8 @@
       if (!u || u.password !== password) { var e = new Error('Email hoặc mật khẩu không đúng'); e.code = 'INVALID_CREDENTIALS'; throw e; }
       if (u.status === 'disabled') { var d = new Error('Tài khoản đã bị vô hiệu hóa'); d.code = 'ACCOUNT_DISABLED'; throw d; }
       store('session').setItem(config.sessionKey, u.id);
+      u.lastLoginAt = now();
+      persist();
       return { user: safe('users', u), redirect: HOME_BY_ROLE[u.role] || 'index.html' };
     });
   }

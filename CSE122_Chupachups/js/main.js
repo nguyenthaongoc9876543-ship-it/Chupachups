@@ -417,6 +417,9 @@
 
     if (PUBLIC_FILES.indexOf(file) !== -1) return;
 
+    // Trang lỗi được máy chủ trả về tại đường dẫn không tồn tại: không cần đăng nhập, không kiểm tra vai trò
+    if (document.body.getAttribute("data-error-code")) return;
+
     if (seedDemo()) return;
 
     var session = getSession();
@@ -428,7 +431,7 @@
 
     var required = dir === "admin" ? "admin" : dir === "teacher" ? "teacher" : dir === "student" ? "student" : "";
     if (required && session.role !== "admin" && session.role !== required) {
-      window.location.replace(toRoot("common/403.html"));
+      window.location.replace(toRoot("common/403.html") + "?from=" + encodeURIComponent(dir + "/" + file));
       return;
     }
 

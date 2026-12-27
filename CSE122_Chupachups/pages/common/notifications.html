@@ -6,15 +6,56 @@
   <title>Thông báo | NetWiz</title>
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="../../css/notifications.css">
 </head>
 <body>
-  <main class="page">
-    <h1>Thông báo</h1>
-    <p>Trang đang được xây dựng.</p>
+  <main id="main" class="page">
+    <div class="page-header">
+      <div>
+        <h1 class="page-header__title">Thông báo</h1>
+        <p class="page-header__subtitle" id="notif-subtitle">Đang tải thông báo…</p>
+      </div>
+      <div class="page-header__actions">
+        <button class="btn btn--outline" id="btn-mark-all" type="button" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Đánh dấu tất cả đã đọc
+        </button>
+      </div>
+    </div>
+
+    <div class="alert alert--danger mb-4" id="notif-error" role="alert" hidden>
+      <div>
+        <p class="strong mb-0">Không tải được thông báo</p>
+        <p class="caption mb-0" id="notif-error-text">Kiểm tra kết nối và thử lại.</p>
+      </div>
+      <button class="btn btn--outline btn--sm" id="btn-retry" type="button">Thử lại</button>
+    </div>
+
+    <p class="sr-only" id="notif-status" role="status" aria-live="polite">Đang tải thông báo…</p>
+
+    <section class="card" aria-labelledby="notif-list-title">
+      <div class="card__header notif-card__header">
+        <div>
+          <h2 class="card__title" id="notif-list-title">Hộp thư thông báo</h2>
+          <p class="card__subtitle" id="notif-owner">Đang xác định tài khoản…</p>
+        </div>
+        <div class="notif-filters" id="notif-filters" role="group" aria-label="Lọc thông báo theo trạng thái đọc">
+          <button class="notif-filter is-active" type="button" data-filter="all" aria-pressed="true">Tất cả <span class="notif-filter__count" data-count="all">0</span></button>
+          <button class="notif-filter" type="button" data-filter="unread" aria-pressed="false">Chưa đọc <span class="notif-filter__count" data-count="unread">0</span></button>
+          <button class="notif-filter" type="button" data-filter="read" aria-pressed="false">Đã đọc <span class="notif-filter__count" data-count="read">0</span></button>
+        </div>
+      </div>
+      <div class="card__body card__body--flush" id="notif-panel" aria-busy="true">
+        <ul class="list notif-list" id="notif-list">
+          <li class="list__item notif-loading" role="status"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải thông báo…</li>
+        </ul>
+      </div>
+    </section>
   </main>
+
+  <script src="../../js/api.js"></script>
   <script src="../../js/main.js" defer></script>
-
   <script src="../../js/ui.js" defer></script>
-
+  <script src="../../js/modules/notifications.js" defer></script>
 </body>
 </html>

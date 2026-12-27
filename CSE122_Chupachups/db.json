@@ -1,21 +1,21 @@
 {
   "users": [
-    { "id": "u1", "fullName": "Nguyễn Quản Trị", "email": "admin@netwiz.edu.vn", "password": "123456", "role": "admin", "status": "active", "code": "AD001", "phone": "0900000001", "avatar": "", "settings": { "theme": "light", "notifyEmail": true, "notifyInApp": true }, "createdAt": "2026-09-01T08:00:00Z" },
-    { "id": "u2", "fullName": "Nguyễn Văn An", "email": "an.nguyen@netwiz.edu.vn", "password": "123456", "role": "teacher", "status": "active", "code": "GV001", "phone": "0900000002", "avatar": "", "settings": { "theme": "light", "notifyEmail": true, "notifyInApp": true }, "createdAt": "2026-09-01T08:05:00Z" },
-    { "id": "u3", "fullName": "Trần Thu Hà", "email": "ha.tran@netwiz.edu.vn", "password": "123456", "role": "teacher", "status": "active", "code": "GV002", "phone": "0900000003", "avatar": "", "settings": { "theme": "dark", "notifyEmail": false, "notifyInApp": true }, "createdAt": "2026-09-01T08:10:00Z" },
-    { "id": "u4", "fullName": "Trần Thị Bình", "email": "binh.tran@netwiz.edu.vn", "password": "123456", "role": "student", "status": "active", "code": "SV001", "phone": "0900000004", "avatar": "", "settings": { "theme": "light", "notifyEmail": true, "notifyInApp": true }, "createdAt": "2026-09-05T09:00:00Z" },
-    { "id": "u5", "fullName": "Lê Minh Châu", "email": "chau.le@netwiz.edu.vn", "password": "123456", "role": "student", "status": "active", "code": "SV002", "phone": "0900000005", "avatar": "", "settings": { "theme": "dark", "notifyEmail": true, "notifyInApp": false }, "createdAt": "2026-09-05T09:05:00Z" },
-    { "id": "u6", "fullName": "Phạm Quốc Dũng", "email": "dung.pham@netwiz.edu.vn", "password": "123456", "role": "student", "status": "active", "code": "SV003", "phone": "0900000006", "avatar": "", "settings": { "theme": "light", "notifyEmail": true, "notifyInApp": true }, "createdAt": "2026-09-05T09:10:00Z" },
-    { "id": "u7", "fullName": "Hoàng Gia Hân", "email": "han.hoang@netwiz.edu.vn", "password": "123456", "role": "student", "status": "active", "code": "SV004", "phone": "0900000007", "avatar": "", "settings": { "theme": "light", "notifyEmail": false, "notifyInApp": true }, "createdAt": "2026-09-06T10:00:00Z" },
-    { "id": "u8", "fullName": "Võ Thanh Khoa", "email": "khoa.vo@netwiz.edu.vn", "password": "123456", "role": "student", "status": "disabled", "code": "SV005", "phone": "0900000008", "avatar": "", "settings": { "theme": "light", "notifyEmail": true, "notifyInApp": true }, "createdAt": "2026-09-06T10:05:00Z" }
+    { "id": "u1", "fullName": "Nguyễn Quản Trị", "email": "admin@netwiz.edu.vn", "password": "123456", "role": "admin", "status": "active", "code": "AD001", "phone": "0900000001", "avatar": "", "settings": { "theme": "light", "notifyEmail": true, "notifyInApp": true }, "createdAt": "2026-09-01T08:00:00Z", "lastLoginAt": "2026-12-26T18:20:00Z" },
+    { "id": "u2", "fullName": "Nguyễn Văn An", "email": "an.nguyen@netwiz.edu.vn", "password": "123456", "role": "teacher", "status": "active", "code": "GV001", "phone": "0900000002", "avatar": "", "settings": { "theme": "light", "notifyEmail": true, "notifyInApp": true }, "createdAt": "2026-09-01T08:05:00Z", "lastLoginAt": "2026-12-26T09:40:00Z" },
+    { "id": "u3", "fullName": "Trần Thu Hà", "email": "ha.tran@netwiz.edu.vn", "password": "123456", "role": "teacher", "status": "active", "code": "GV002", "phone": "0900000003", "avatar": "", "settings": { "theme": "dark", "notifyEmail": false, "notifyInApp": true }, "createdAt": "2026-09-01T08:10:00Z", "lastLoginAt": "2026-12-25T02:15:00Z" },
+    { "id": "u4", "fullName": "Trần Thị Bình", "email": "binh.tran@netwiz.edu.vn", "password": "123456", "role": "student", "status": "active", "code": "SV001", "phone": "0900000004", "avatar": "", "settings": { "theme": "light", "notifyEmail": true, "notifyInApp": true }, "createdAt": "2026-09-05T09:00:00Z", "lastLoginAt": "2026-12-26T17:55:00Z" },
+    { "id": "u5", "fullName": "Lê Minh Châu", "email": "chau.le@netwiz.edu.vn", "password": "123456", "role": "student", "status": "active", "code": "SV002", "phone": "0900000005", "avatar": "", "settings": { "theme": "dark", "notifyEmail": true, "notifyInApp": false }, "createdAt": "2026-09-05T09:05:00Z", "lastLoginAt": "2026-12-24T02:05:00Z" },
+    { "id": "u6", "fullName": "Phạm Quốc Dũng", "email": "dung.pham@netwiz.edu.vn", "password": "123456", "role": "student", "status": "active", "code": "SV003", "phone": "0900000006", "avatar": "", "settings": { "theme": "light", "notifyEmail": true, "notifyInApp": true }, "createdAt": "2026-09-05T09:10:00Z", "lastLoginAt": "2026-12-20T07:30:00Z" },
+    { "id": "u7", "fullName": "Hoàng Gia Hân", "email": "han.hoang@netwiz.edu.vn", "password": "123456", "role": "student", "status": "active", "code": "SV004", "phone": "0900000007", "avatar": "", "settings": { "theme": "light", "notifyEmail": false, "notifyInApp": true }, "createdAt": "2026-09-06T10:00:00Z", "lastLoginAt": null },
+    { "id": "u8", "fullName": "Võ Thanh Khoa", "email": "khoa.vo@netwiz.edu.vn", "password": "123456", "role": "student", "status": "disabled", "code": "SV005", "phone": "0900000008", "avatar": "", "settings": { "theme": "light", "notifyEmail": true, "notifyInApp": true }, "createdAt": "2026-09-06T10:05:00Z", "lastLoginAt": "2026-11-02T03:05:00Z" }
   ],
 
   "courses": [
-    { "id": "c1", "code": "CSE122", "title": "Mạng máy tính cơ bản", "description": "Nền tảng về mô hình TCP/IP, địa chỉ IP, subnet và các giao thức ứng dụng.", "teacherId": "u2", "level": "Cơ bản", "status": "active", "createdAt": "2026-09-01T09:00:00Z" },
-    { "id": "c2", "code": "CSE122-LAB", "title": "Thực hành thiết kế mạng LAN", "description": "Dựng sơ đồ tô pô, cấu hình IP cho PC, switch, router.", "teacherId": "u2", "level": "Cơ bản", "status": "active", "createdAt": "2026-09-02T09:00:00Z" },
-    { "id": "c3", "code": "CSE230", "title": "Định tuyến và chuyển mạch", "description": "Định tuyến tĩnh, định tuyến động, VLAN và chuyển mạch lớp 2.", "teacherId": "u3", "level": "Trung cấp", "status": "active", "createdAt": "2026-09-03T09:00:00Z" },
-    { "id": "c4", "code": "CSE240", "title": "An toàn mạng", "description": "Các nguyên lý bảo mật, tường lửa và mã hóa trong mạng.", "teacherId": "u3", "level": "Nâng cao", "status": "draft", "createdAt": "2026-09-04T09:00:00Z" },
-    { "id": "c5", "code": "CSE099", "title": "Nhập môn Internet", "description": "Khóa cũ, đã ngừng mở lớp.", "teacherId": "u2", "level": "Cơ bản", "status": "disabled", "createdAt": "2026-08-01T09:00:00Z" }
+    { "id": "c1", "code": "CSE122", "title": "Mạng máy tính cơ bản", "description": "Nền tảng về mô hình TCP/IP, địa chỉ IP, subnet và các giao thức ứng dụng.", "teacherId": "u2", "level": "Cơ bản", "classes": 2, "status": "active", "createdAt": "2026-09-01T09:00:00Z" },
+    { "id": "c2", "code": "CSE122-LAB", "title": "Thực hành thiết kế mạng LAN", "description": "Dựng sơ đồ tô pô, cấu hình IP cho PC, switch, router.", "teacherId": "u2", "level": "Cơ bản", "classes": 1, "status": "active", "createdAt": "2026-09-02T09:00:00Z" },
+    { "id": "c3", "code": "CSE230", "title": "Định tuyến và chuyển mạch", "description": "Định tuyến tĩnh, định tuyến động, VLAN và chuyển mạch lớp 2.", "teacherId": "u3", "level": "Trung cấp", "classes": 2, "status": "active", "createdAt": "2026-09-03T09:00:00Z" },
+    { "id": "c4", "code": "CSE240", "title": "An toàn mạng", "description": "Các nguyên lý bảo mật, tường lửa và mã hóa trong mạng.", "teacherId": "u3", "level": "Nâng cao", "classes": 0, "status": "draft", "createdAt": "2026-09-04T09:00:00Z" },
+    { "id": "c5", "code": "CSE099", "title": "Nhập môn Internet", "description": "Khóa cũ, đã ngừng mở lớp.", "teacherId": "u2", "level": "Cơ bản", "classes": 0, "status": "disabled", "createdAt": "2026-08-01T09:00:00Z" }
   ],
 
   "chapters": [
@@ -37,7 +37,9 @@
     { "id": "l5", "chapterId": "ch3", "order": 2, "title": "Ôn thẻ giao thức", "type": "practice", "module": "protocol", "durationMin": 20, "content": "Ôn cổng và giao vận của các giao thức thông dụng bằng flashcard.", "status": "active" },
     { "id": "l6", "chapterId": "ch4", "order": 1, "title": "Mô phỏng gói tin qua các lớp", "type": "practice", "module": "packet", "durationMin": 35, "content": "Theo dõi header được thêm ở mỗi lớp từ máy gửi tới máy nhận.", "status": "active" },
     { "id": "l7", "chapterId": "ch6", "order": 1, "title": "Dựng sơ đồ hình sao", "type": "practice", "module": "topology", "durationMin": 45, "content": "Kéo thả PC, switch, router và nối dây, gán IP cho từng thiết bị.", "status": "active" },
-    { "id": "l8", "chapterId": "ch7", "order": 1, "title": "Cấu hình route tĩnh", "type": "theory", "module": "topology", "durationMin": 30, "content": "Thêm route tĩnh giữa hai mạng qua router.", "status": "disabled" }
+    { "id": "l8", "chapterId": "ch7", "order": 1, "title": "Cấu hình route tĩnh", "type": "theory", "module": "topology", "durationMin": 30, "content": "Thêm route tĩnh giữa hai mạng qua router.", "status": "disabled" },
+    { "id": "l9", "chapterId": "ch5", "order": 1, "title": "Phân loại thiết bị mạng", "type": "theory", "module": "protocol", "durationMin": 20, "content": "Chức năng của PC, hub, switch và router trong một mạng LAN.", "status": "active" },
+    { "id": "l10", "chapterId": "ch8", "order": 1, "title": "Cấu hình VLAN cơ bản", "type": "practice", "module": "topology", "durationMin": 35, "content": "Gán cổng switch vào VLAN và kiểm tra miền quảng bá.", "status": "active" }
   ],
 
   "topologies": [
@@ -114,12 +116,35 @@
   ],
 
   "devices": [
-    { "id": "d1", "type": "pc", "name": "PC", "icon": "💻", "ports": 1, "needsIp": true, "description": "Máy tính đầu cuối, cần gán địa chỉ IP và mặt nạ mạng.", "status": "active" },
-    { "id": "d2", "type": "switch", "name": "Switch", "icon": "🔀", "ports": 24, "needsIp": false, "description": "Chuyển khung theo địa chỉ MAC, mỗi cổng là một miền xung đột riêng.", "status": "active" },
-    { "id": "d3", "type": "router", "name": "Router", "icon": "📡", "ports": 4, "needsIp": true, "description": "Định tuyến gói tin giữa các mạng khác nhau, mỗi cổng có một IP.", "status": "active" },
-    { "id": "d4", "type": "hub", "name": "Hub", "icon": "🔌", "ports": 8, "needsIp": false, "description": "Thiết bị lớp 1, phát lại tín hiệu ra mọi cổng.", "status": "active" },
-    { "id": "d5", "type": "server", "name": "Server", "icon": "🗄️", "ports": 2, "needsIp": true, "description": "Máy chủ cung cấp dịch vụ như web, DNS, DHCP.", "status": "active" },
-    { "id": "d6", "type": "accesspoint", "name": "Access Point", "icon": "📶", "ports": 1, "needsIp": false, "description": "Điểm truy cập không dây, chưa dùng trong chương trình học kỳ này.", "status": "disabled" }
+    { "id": "d1", "type": "pc", "code": "PC-01", "name": "Máy trạm sinh viên", "icon": "💻", "ports": 1, "needsIp": true, "description": "Mẫu máy trạm cho bài thực hành gán địa chỉ IP và kiểm tra kết nối.", "status": "disabled", "interfaces": [
+      { "name": "Eth0", "ip": "192.168.10.10/24", "vlan": 10, "status": "on" }
+    ] },
+    { "id": "d2", "type": "switch", "code": "SW-01", "name": "Switch phòng lab", "icon": "🔀", "ports": 24, "needsIp": false, "description": "Mẫu switch lớp 2 chia VLAN cho bài thực hành chuyển mạch.", "status": "active", "interfaces": [
+      { "name": "Gi0/1", "ip": "", "vlan": 10, "status": "on" },
+      { "name": "Gi0/2", "ip": "", "vlan": 10, "status": "on" },
+      { "name": "Gi0/3", "ip": "", "vlan": 20, "status": "on" },
+      { "name": "Gi0/4", "ip": "", "vlan": 20, "status": "on" },
+      { "name": "Gi0/5", "ip": "", "vlan": null, "status": "off" }
+    ] },
+    { "id": "d3", "type": "router", "code": "RTR-01", "name": "Router chi nhánh", "icon": "📡", "ports": 4, "needsIp": true, "description": "Mẫu router cho bài thực hành định tuyến liên VLAN.", "status": "active", "interfaces": [
+      { "name": "Gi0/0.10", "ip": "192.168.10.1/24", "vlan": 10, "status": "on" },
+      { "name": "Gi0/0.20", "ip": "192.168.20.1/24", "vlan": 20, "status": "on" },
+      { "name": "Gi0/1", "ip": "10.0.0.1/30", "vlan": null, "status": "on" },
+      { "name": "Gi0/2", "ip": "", "vlan": null, "status": "off" }
+    ] },
+    { "id": "d4", "type": "hub", "code": "HUB-01", "name": "Hub phòng lab", "icon": "🔌", "ports": 8, "needsIp": false, "description": "Mẫu hub lớp 1 để so sánh với switch trong bài thực hành.", "status": "active", "interfaces": [
+      { "name": "Fa0/1", "ip": "", "vlan": null, "status": "on" },
+      { "name": "Fa0/2", "ip": "", "vlan": null, "status": "on" },
+      { "name": "Fa0/3", "ip": "", "vlan": null, "status": "on" },
+      { "name": "Fa0/4", "ip": "", "vlan": null, "status": "off" }
+    ] },
+    { "id": "d5", "type": "server", "code": "SRV-01", "name": "Máy chủ nội bộ", "icon": "🗄️", "ports": 2, "needsIp": true, "description": "Mẫu máy chủ cung cấp dịch vụ web, DNS và DHCP cho phòng lab.", "status": "active", "interfaces": [
+      { "name": "Eth0", "ip": "192.168.10.2/24", "vlan": 10, "status": "on" },
+      { "name": "Eth1", "ip": "10.0.0.2/30", "vlan": null, "status": "on" }
+    ] },
+    { "id": "d6", "type": "accesspoint", "code": "AP-01", "name": "Access Point hành lang", "icon": "📶", "ports": 1, "needsIp": false, "description": "Điểm truy cập không dây, chưa dùng trong chương trình học kỳ này.", "status": "disabled", "interfaces": [
+      { "name": "Wlan0", "ip": "192.168.20.2/24", "vlan": 20, "status": "off" }
+    ] }
   ],
 
   "protocols": [
@@ -178,5 +203,15 @@
     { "id": "nt4", "userId": "u2", "title": "Có bài nộp mới", "message": "Hoàng Gia Hân vừa nộp bài \"Subnet /25\".", "read": false, "createdAt": "2026-12-10T21:00:00Z" },
     { "id": "nt5", "userId": "u3", "title": "Có bài nộp mới", "message": "Lê Minh Châu vừa nộp bài \"Subnet /20\".", "read": true, "createdAt": "2026-12-08T20:00:00Z" },
     { "id": "nt6", "userId": "u1", "title": "Tài khoản bị vô hiệu hóa", "message": "Tài khoản SV005 đã bị vô hiệu hóa.", "read": false, "createdAt": "2026-12-05T08:00:00Z" }
+  ],
+
+  "adminLogs": [
+    { "id": "al1", "type": "device", "action": "update", "title": "Cập nhật thiết bị", "detail": "Thay đổi số cổng thành 4", "targetId": "d3", "targetName": "Router chi nhánh", "actorName": "Nguyễn Quản Trị", "createdAt": "2026-12-26T09:05:00Z" },
+    { "id": "al2", "type": "device", "action": "disable", "title": "Tắt thiết bị mẫu", "detail": "Tắt thiết bị Access Point", "targetId": "d6", "targetName": "Access Point hành lang", "actorName": "Nguyễn Quản Trị", "createdAt": "2026-12-25T15:42:00Z" },
+    { "id": "al3", "type": "device", "action": "enable", "title": "Bật thiết bị mẫu", "detail": "Bật thiết bị Switch", "targetId": "d2", "targetName": "Switch phòng lab", "actorName": "Nguyễn Quản Trị", "createdAt": "2026-12-24T10:15:00Z" },
+    { "id": "al4", "type": "device", "action": "create", "title": "Thêm thiết bị mẫu", "detail": "Thêm thiết bị Hub", "targetId": "d4", "targetName": "Hub phòng lab", "actorName": "Nguyễn Quản Trị", "createdAt": "2026-12-23T14:30:00Z" },
+    { "id": "al5", "type": "curriculum", "action": "create", "title": "Thêm bài học", "detail": "Thêm bài học “Phân loại thiết bị mạng” vào chương Các thiết bị mạng (CSE122-LAB)", "targetId": "l9", "targetName": "Phân loại thiết bị mạng", "actorName": "Nguyễn Quản Trị", "createdAt": "2026-12-22T09:10:00Z" },
+    { "id": "al6", "type": "curriculum", "action": "create", "title": "Thêm bài học", "detail": "Thêm bài học “Cấu hình VLAN cơ bản” vào chương VLAN cơ bản (CSE230)", "targetId": "l10", "targetName": "Cấu hình VLAN cơ bản", "actorName": "Nguyễn Quản Trị", "createdAt": "2026-12-22T09:05:00Z" },
+    { "id": "al7", "type": "curriculum", "action": "update", "title": "Cập nhật học phần", "detail": "Thay đổi số lớp của học phần CSE122 thành 2", "targetId": "c1", "targetName": "CSE122", "actorName": "Nguyễn Quản Trị", "createdAt": "2026-12-21T16:00:00Z" }
   ]
 }
