@@ -224,7 +224,7 @@
     });
     el.curriculumBody.innerHTML = state.courses.map(function (c) {
       return "<tr>" +
-        '<td><span class="dev-name__main">' + esc(c.code || c.id) + '</span><span class="dev-name__meta">' + esc(c.title || "") + "</span></td>" +
+        '<td><div class="dev-name__text"><span class="dev-name__main">' + esc(c.code || c.id) + '</span><span class="dev-name__meta">' + esc(c.title || "") + "</span></div></td>" +
         "<td>" + esc(teacherName[c.teacherId] || "—") + "</td>" +
         '<td class="table__cell--number">' + fmtNumber(chaptersByCourse[c.id] || 0) + "</td>" +
         '<td class="table__cell--number">' + fmtNumber(lessonsByCourse[c.id] || 0) + "</td>" +
