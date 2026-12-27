@@ -59,7 +59,7 @@
     addBtn: $("btn-add-device"), modal: $("modal-device"), modalTitle: $("modal-device-title"),
     form: $("form-device"), formError: $("form-device-error"),
     id: $("dev-id"), name: $("dev-name"), code: $("dev-code"), type: $("dev-type"), ports: $("dev-ports"),
-    statusField: $("dev-status"), desc: $("dev-desc"), needsIp: $("dev-needsip"), saveBtn: $("btn-save-device")
+    statusField: $("dev-status-field"), desc: $("dev-desc"), needsIp: $("dev-needsip"), saveBtn: $("btn-save-device")
   };
   if (!el.tbody || !el.stats) return;
 
