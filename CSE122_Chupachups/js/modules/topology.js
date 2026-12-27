@@ -5,25 +5,6 @@
   const labId = new URLSearchParams(location.search).get('lab') || 'lab-03';
   const STORAGE_KEY = `netwiz-topology-${labId}`;
 
-  /* ---------- Sidebar toggle (dự phòng khi không có ui.js) ---------- */
-  const sidebar = document.querySelector('.sidebar');
-  const overlay = document.querySelector('.sidebar-overlay');
-  const toggleBtn = document.querySelector('[data-sidebar-toggle]');
-  if (toggleBtn && sidebar) {
-    toggleBtn.onclick = () => {
-      if (window.innerWidth <= 768) {
-        sidebar.classList.toggle('is-open');
-        overlay?.classList.toggle('is-visible');
-      } else {
-        sidebar.classList.toggle('is-collapsed');
-      }
-    };
-    overlay?.addEventListener('click', () => {
-      sidebar.classList.remove('is-open');
-      overlay.classList.remove('is-visible');
-    });
-  }
-
   /* ---------- Dữ liệu sơ đồ mẫu Lab 03 ---------- */
   const DEFAULT_TOPOLOGY = {
     name: 'Lab 03 - Mạng văn phòng 2 VLAN',

@@ -2,25 +2,6 @@
 (() => {
   const $ = id => document.getElementById(id);
 
-  /* ---------- Sidebar toggle (dự phòng khi không có ui.js) ---------- */
-  const sidebar = document.querySelector('.sidebar');
-  const overlay = document.querySelector('.sidebar-overlay');
-  const toggleBtn = document.querySelector('[data-sidebar-toggle]');
-  if (toggleBtn && sidebar) {
-    toggleBtn.onclick = () => {
-      if (window.innerWidth <= 768) {
-        sidebar.classList.toggle('is-open');
-        overlay?.classList.toggle('is-visible');
-      } else {
-        sidebar.classList.toggle('is-collapsed');
-      }
-    };
-    overlay?.addEventListener('click', () => {
-      sidebar.classList.remove('is-open');
-      overlay.classList.remove('is-visible');
-    });
-  }
-
   /* ---------- Dữ liệu mô phỏng ICMP 7 bước (dự phòng khi không có api.js) ---------- */
   const MOCK_PACKET_SIM = {
     title: 'Gói tin ICMP · PC-A → Server',
