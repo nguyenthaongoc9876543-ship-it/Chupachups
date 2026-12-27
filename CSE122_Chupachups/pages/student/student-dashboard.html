@@ -7,20 +7,29 @@
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/responsive.css">
   <link rel="stylesheet" href="../../css/sv2.css">
+  <link rel="stylesheet" href="../../css/sv2-dashboard.css">
 </head>
 <body data-page="student-dashboard">
   <main class="page" id="main">
     <div id="content">
-    <h1>Bảng điều khiển sinh viên</h1>
-    <div id="status" class="alert alert--info" role="status">Đang tải dữ liệu…</div>
-    <div class="grid grid--3" id="stats"></div>
-    <div class="card mt-4"><div class="card__header"><h2 class="card__title">Bài tập đang mở</h2></div><div class="card__body" id="tasks"></div></div>
+      <h1>Bảng điều khiển sinh viên</h1>
+      <div id="state" class="alert alert--info" role="status">Đang tải dữ liệu…</div>
+      <button class="btn btn--outline" id="retry" type="button" hidden>Thử lại</button>
+      <div id="app" hidden>
+        <div class="grid grid--3" id="stats"></div>
+        <section class="card mt-4"><div class="card__body"><h2>Tiến độ 3 module</h2><div id="modules"></div></div></section>
+        <section class="card mt-4"><div class="card__body"><h2>Biểu đồ điểm (thang 10)</h2><div id="chart"></div></div></section>
+        <section class="card mt-4"><div class="card__body"><h2>Bài đã nộp</h2>
+          <label class="form-label" for="filter">Lọc theo trạng thái</label>
+          <select class="form-control" id="filter"><option value="">Tất cả</option><option value="pending">Đang chờ</option><option value="passed">Đạt</option><option value="failed">Chưa đạt</option></select>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Bảng bài đã nộp"><table class="table"><thead><tr><th>Bài tập</th><th>Ngày nộp</th><th>Trạng thái</th><th>Điểm</th></tr></thead><tbody id="rows"></tbody></table></div>
+        </div></section>
+      </div>
     </div>
   </main>
   <script src="../../js/api.js"></script>
   <script src="../../js/main.js"></script>
   <script src="../../js/ui.js"></script>
-  <script src="../../js/modules/sv2/api.js"></script>
   <script src="../../js/modules/sv2/student-dashboard.js"></script>
 </body>
 </html>
