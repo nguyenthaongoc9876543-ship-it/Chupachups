@@ -1,0 +1,89 @@
+/* ==========================================================================
+   NetWiz – device-config.css: Cấu hình thiết bị mẫu (pages/admin/admin-device-config.html)
+   Dựa trên token và thành phần của style.css, dùng được cả giao diện sáng/tối.
+   ========================================================================== */
+
+/* ---------- Bộ lọc ---------- */
+.dev-filters-body {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.dev-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.dev-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dev-field--search {
+  flex: 1 1 280px;
+}
+
+.dev-field--type,
+.dev-field--status {
+  flex: 0 1 200px;
+}
+
+.dev-field__label {
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text-muted);
+}
+
+/* ---------- Bảng thiết bị ---------- */
+.dev-table {
+  min-width: 860px;
+}
+
+.dev-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.dev-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary-50);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.dev-name__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dev-name__main {
+  font-weight: var(--fw-semibold);
+  color: var(--color-text);
+}
+
+.dev-name__meta {
+  font-size: var(--fs-12);
+  color: var(--color-text-muted);
+}
+
+.dev-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* ---------- Modal: khoảng cách ô checkbox ---------- */
+.dev-check {
+  margin-top: var(--space-1);
+}

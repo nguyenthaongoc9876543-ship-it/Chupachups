@@ -1,0 +1,49 @@
+/* ==========================================================================
+   NetWiz – teacher.css: Bảng điều khiển giảng viên & Phân tích lớp
+   Dựa trên token và thành phần của style.css, dùng được cả giao diện sáng/tối.
+   ========================================================================== */
+
+.teacher-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 120px;
+}
+
+.teacher-progress .progress {
+  flex: 1;
+  min-width: 64px;
+}
+
+.teacher-score {
+  font-variant-numeric: tabular-nums;
+}
+
+.teacher-progress__value {
+  font-size: var(--fs-12);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.teacher-name {
+  display: block;
+  font-weight: var(--fw-semibold);
+}
+
+.teacher-meta {
+  display: block;
+  font-size: var(--fs-12);
+  color: var(--color-text-muted);
+}
+
+.teacher-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.teacher-filter .form-group {
+  min-width: 220px;
+  margin-bottom: 0;
+}

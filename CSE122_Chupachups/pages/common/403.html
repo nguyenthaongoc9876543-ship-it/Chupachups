@@ -4,17 +4,47 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>403 – Không có quyền truy cập | NetWiz</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="../../css/error-page.css">
 </head>
-<body>
-  <main class="page">
-    <h1>403 – Không có quyền truy cập</h1>
-    <p>Trang đang được xây dựng.</p>
+<body class="error-page" data-error-code="403">
+  <header class="error-topbar">
+    <div class="error-topbar__inner">
+      <a class="error-brand" href="../visitor/index.html">
+        <span class="error-brand__badge" aria-hidden="true">NW</span>
+        <span class="error-brand__name">NetWiz</span>
+      </a>
+      <nav class="error-topbar__nav" aria-label="Điều hướng">
+        <a class="error-topbar__link" href="../visitor/index.html">Giới thiệu</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="error-main" id="main">
+    <section class="error-card" aria-labelledby="error-title">
+      <div class="error-badge" aria-hidden="true">
+        <span class="error-badge__code">403</span>
+      </div>
+      <p class="error-kicker">Lỗi truy cập</p>
+      <h1 class="error-title" id="error-title">Không có quyền truy cập</h1>
+      <p class="error-text" id="error-text">Tài khoản của bạn không được phép mở trang này. Hãy quay lại trang tổng quan của bạn hoặc đăng nhập bằng tài khoản có quyền phù hợp.</p>
+      <p class="error-context" id="error-context" hidden></p>
+
+      <div class="error-actions">
+        <a class="btn btn--primary btn--lg" id="error-home" href="../visitor/index.html">Về trang chủ</a>
+        <button class="btn btn--outline btn--lg" id="error-back" type="button">Quay lại trang trước</button>
+      </div>
+
+      <p class="error-foot" id="error-foot">Bạn đang đăng nhập với vai trò <strong id="error-role">Khách</strong> · <a class="error-link" href="login.html">Đăng nhập tài khoản khác</a></p>
+    </section>
   </main>
+
+  <footer class="error-footer">NetWiz v1.0 · CSE122</footer>
+
   <script src="../../js/main.js" defer></script>
-
   <script src="../../js/ui.js" defer></script>
-
+  <script src="../../js/modules/error-page.js" defer></script>
 </body>
 </html>

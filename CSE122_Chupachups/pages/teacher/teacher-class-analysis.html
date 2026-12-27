@@ -4,17 +4,167 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Phân tích lớp | NetWiz</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="../../css/teacher.css">
 </head>
 <body>
-  <main class="page">
-    <h1>Phân tích lớp</h1>
-    <p>Trang đang được xây dựng.</p>
+  <main id="main" class="page">
+    <div class="page-header">
+      <div>
+        <h1 class="page-header__title">Phân tích lớp</h1>
+        <p class="page-header__subtitle" id="ta-updated">Đang tải dữ liệu…</p>
+      </div>
+      <div class="page-header__actions">
+        <button class="btn btn--outline" id="ta-export" type="button" disabled>Xuất báo cáo</button>
+        <a class="btn btn--primary" href="teacher-grading.html">Chấm bài</a>
+      </div>
+    </div>
+
+    <div class="alert alert--danger mb-4" id="ta-error" role="alert" hidden>
+      <span aria-hidden="true">⚠</span>
+      <div>
+        <p class="strong">Không tải được dữ liệu phân tích</p>
+        <p class="caption" id="ta-error-text">Kiểm tra kết nối và thử lại.</p>
+      </div>
+      <button class="btn btn--outline btn--sm" id="ta-retry" type="button" style="margin-left: auto">Thử lại</button>
+    </div>
+
+    <p class="sr-only" id="ta-status" role="status" aria-live="polite">Đang tải dữ liệu…</p>
+
+    <section class="grid-12" id="ta-stats" aria-label="Số liệu bài nộp" aria-busy="true">
+      <div class="stat-card col-3">
+        <div class="stat-card__top">
+          <span class="stat-card__label">Bài nộp</span>
+          <span class="stat-card__icon stat-card__icon--info" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></span>
+        </div>
+        <p class="stat-card__value" data-stat="subs" aria-label="Đang tải">…</p>
+        <p class="stat-card__delta" data-stat-delta="subs">Đang tải…</p>
+      </div>
+      <div class="stat-card col-3">
+        <div class="stat-card__top">
+          <span class="stat-card__label">Đã chấm</span>
+          <span class="stat-card__icon stat-card__icon--success" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+        </div>
+        <p class="stat-card__value" data-stat="graded" aria-label="Đang tải">…</p>
+        <p class="stat-card__delta" data-stat-delta="graded">Đang tải…</p>
+      </div>
+      <div class="stat-card col-3">
+        <div class="stat-card__top">
+          <span class="stat-card__label">Chờ chấm</span>
+          <span class="stat-card__icon stat-card__icon--warning" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        </div>
+        <p class="stat-card__value" data-stat="pending" aria-label="Đang tải">…</p>
+        <p class="stat-card__delta" data-stat-delta="pending">Đang tải…</p>
+      </div>
+      <div class="stat-card col-3">
+        <div class="stat-card__top">
+          <span class="stat-card__label">Điểm trung bình</span>
+          <span class="stat-card__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></span>
+        </div>
+        <p class="stat-card__value" data-stat="avg" aria-label="Đang tải">…</p>
+        <p class="stat-card__delta" data-stat-delta="avg">Đang tải…</p>
+      </div>
+    </section>
+
+    <section class="card mt-4" aria-label="Bộ lọc phân tích">
+      <div class="card__body">
+        <form class="teacher-filter" id="ta-filter" role="search" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="ta-exercise">Lọc theo bài tập</label>
+            <select class="form-control" id="ta-exercise" name="exercise">
+              <option value="">Tất cả bài tập</option>
+            </select>
+          </div>
+          <button class="btn btn--outline btn--sm" id="ta-reset" type="button">Đặt lại</button>
+        </form>
+      </div>
+    </section>
+
+    <div class="grid-12 mt-4">
+      <section class="card col-8" aria-labelledby="ta-dist-title">
+        <div class="card__header">
+          <div>
+            <h2 class="card__title" id="ta-dist-title">Phân bố điểm</h2>
+            <p class="card__subtitle" id="ta-dist-sub">Số bài đã chấm theo khoảng điểm</p>
+          </div>
+          <span class="badge badge--info">Đã chấm</span>
+        </div>
+        <div class="card__body" id="ta-dist-body">
+          <p class="muted"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải biểu đồ…</p>
+        </div>
+      </section>
+
+      <section class="card col-4" aria-labelledby="ta-summary-title">
+        <div class="card__header">
+          <h2 class="card__title" id="ta-summary-title">Tổng quan kết quả</h2>
+        </div>
+        <div class="card__body" id="ta-summary-body">
+          <p class="muted"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải tóm tắt…</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="card mt-4" aria-labelledby="ta-byex-title">
+      <div class="card__header">
+        <div>
+          <h2 class="card__title" id="ta-byex-title">Theo bài tập</h2>
+          <p class="card__subtitle">Tỉ lệ đạt tính trên số bài đã chấm của từng bài tập</p>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table class="table">
+          <caption class="sr-only">Kết quả theo từng bài tập</caption>
+          <thead>
+            <tr>
+              <th scope="col">Bài tập</th>
+              <th scope="col">Loại</th>
+              <th scope="col" class="table__cell--number">Bài nộp</th>
+              <th scope="col" class="table__cell--number">Đã chấm</th>
+              <th scope="col" class="table__cell--number">Chờ chấm</th>
+              <th scope="col" class="table__cell--number">Điểm TB</th>
+              <th scope="col">Tỉ lệ đạt</th>
+            </tr>
+          </thead>
+          <tbody id="ta-byex-body">
+            <tr><td colspan="7"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải bài tập…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card mt-4" aria-labelledby="ta-bystu-title">
+      <div class="card__header">
+        <div>
+          <h2 class="card__title" id="ta-bystu-title">Theo học viên</h2>
+          <p class="card__subtitle" id="ta-bystu-sub">Điểm và tỉ lệ đạt của từng học viên</p>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table class="table">
+          <caption class="sr-only">Kết quả theo từng học viên</caption>
+          <thead>
+            <tr>
+              <th scope="col">Học viên</th>
+              <th scope="col" class="table__cell--number">Bài nộp</th>
+              <th scope="col" class="table__cell--number">Đã chấm</th>
+              <th scope="col" class="table__cell--number">Chờ chấm</th>
+              <th scope="col" class="table__cell--number">Điểm TB</th>
+              <th scope="col">Tỉ lệ đạt</th>
+            </tr>
+          </thead>
+          <tbody id="ta-bystu-body">
+            <tr><td colspan="6"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải học viên…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </main>
+
+  <script src="../../js/api.js"></script>
   <script src="../../js/main.js" defer></script>
-
   <script src="../../js/ui.js" defer></script>
-
+  <script src="../../js/modules/teacher-class-analysis.js" defer></script>
 </body>
 </html>

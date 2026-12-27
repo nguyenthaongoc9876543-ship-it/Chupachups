@@ -69,6 +69,22 @@ btl/
 
 Trách nhiệm chéo: SV1 phụ trách JS/DOM tô pô, packet-sim, responsive; SV2 phụ trách db.json/mock API và review PR; SV3 phụ trách design system, điều hướng, trạng thái, QA, phát hành.
 
+## Tiến độ màn hình
+
+Các màn đã dựng xong theo thẻ Trello (cập nhật dần khi từng thẻ hoàn thành):
+
+| Màn hình | Tệp | Xem thử | Nội dung chính |
+|---|---|---|---|
+| Tổng quan hệ thống | `pages/admin/admin-dashboard.html` | `?demo=admin` | Số liệu tổng quan toàn hệ thống |
+| Quản lý tài khoản | `pages/admin/admin-user-management.html` | `?demo=admin` | Thêm/sửa tài khoản, phân quyền, khóa/mở khóa, tìm kiếm, lọc vai trò + trạng thái, phân trang, xuất CSV |
+| Thông báo | `pages/common/notifications.html` | mọi vai trò | Lọc tất cả/chưa đọc/đã đọc, đánh dấu đã đọc |
+| 403 / 404 | `pages/common/403.html`, `pages/common/404.html` | mọi vai trò | Báo không có quyền / không tìm thấy trang, có link về trang chủ theo vai trò |
+| Bảng điều khiển giảng viên | `pages/teacher/teacher-dashboard.html` | `?demo=teacher` | Số liệu lớp đang dạy, bài chờ chấm, học phần phụ trách, bài tập đã giao, thông báo |
+| Phân tích lớp | `pages/teacher/teacher-class-analysis.html` | `?demo=teacher` | Điểm trung bình, phân bố điểm, tỉ lệ đạt theo bài tập và theo học viên, lọc theo bài tập, xuất CSV |
+| Cấu hình thiết bị mẫu | `pages/admin/admin-device-config.html` | `?demo=admin` | Thêm/sửa/bật-tắt thiết bị mẫu, tìm kiếm + lọc, chương trình học, nhật ký thao tác, xuất CSV |
+
+Các trang dùng chung cho mọi màn: `css/style.css`, `css/responsive.css`, `js/api.js`, `js/main.js`, `js/ui.js`.
+
 ## Nhánh Git
 
 - `main` – bản ổn định, chỉ merge từ `dev` khi phát hành
