@@ -21,7 +21,8 @@
         <a href="visitor-packet-preview.html" class="active">Mô phỏng mẫu</a>
         <a href="visitor-topic-feedback.html">Góp ý chủ đề</a>
       </nav>
-      <div class="nav-actions">
+      <div class="nav-actions" style="display:flex;gap:8px;align-items:center">
+        <a href="../common/register.html" class="btn">Đăng ký</a>
         <a href="../common/login.html" class="btn btn-primary">Đăng nhập</a>
       </div>
     </div>
@@ -66,8 +67,8 @@
       <section class="preview-grid" id="normalState">
         <div class="stage-card">
           <div class="stage-header">
-            <strong class="stage-title" id="stageTitle">HTTP Request · GET /index.html</strong>
-            <span class="step-pill" id="stepBadge">Bước 2/4</span>
+            <strong class="stage-title" id="stageTitle"></strong>
+            <span class="step-pill" id="stepBadge"></span>
           </div>
           <div class="layers-stack" id="layersStack" role="list"></div>
           <div class="player-bar">
@@ -75,9 +76,9 @@
             <button type="button" class="btn btn-dark-ghost" id="nextBtn">Bước tiếp</button>
             <div class="progress-wrap">
               <div class="progress-track" aria-hidden="true">
-                <div class="progress-fill" id="progressFill" style="width: 50%;"></div>
+                <div class="progress-fill" id="progressFill" style="width: 0;"></div>
               </div>
-              <span class="progress-label" id="progressLabel">2/4</span>
+              <span class="progress-label" id="progressLabel"></span>
             </div>
           </div>
         </div>
