@@ -8,20 +8,39 @@
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/responsive.css">
   <link rel="stylesheet" href="../../css/sv2.css">
+  <link rel="stylesheet" href="../../css/sv2-subnet.css">
 </head>
 <body data-page="network-calculation">
   <main class="page" id="main">
     <div id="content">
     <h1>Tính toán subnet</h1>
-    <div class="card"><div class="card__body">
+    <section class="card" aria-labelledby="h-calc"><div class="card__body">
+      <h2 id="h-calc">Máy tính subnet</h2>
       <form id="form" novalidate>
-        <div class="form-group"><label class="form-label" for="ip">Địa chỉ IPv4</label><input class="form-control" id="ip" value="192.168.1.10"></div>
-        <div class="form-group"><label class="form-label" for="prefix">Tiền tố (0–32)</label><input class="form-control" id="prefix" type="number" min="0" max="32" value="24"></div>
-        <p class="form-error" id="error" role="alert"></p>
+        <div class="form-group"><label class="form-label" for="ip">Địa chỉ IPv4</label><input class="form-control" id="ip" autocomplete="off" aria-describedby="ip-err" value="192.168.1.10"><p class="form-error" id="ip-err" role="alert"></p></div>
+        <div class="form-group"><label class="form-label" for="mask">Mask (ví dụ /24 hoặc 255.255.255.0)</label><input class="form-control" id="mask" autocomplete="off" aria-describedby="mask-err" value="/24"><p class="form-error" id="mask-err" role="alert"></p></div>
         <button class="btn btn--primary" type="submit">Tính subnet</button>
       </form>
-    </div></div>
-    <div class="table-wrapper mt-4"><table class="table"><tbody id="result"></tbody></table></div>
+    </div></section>
+    <section id="out" aria-live="polite" hidden>
+      <div class="table-wrapper mt-4"><table class="table"><tbody id="result"></tbody></table></div>
+      <div class="card mt-4"><div class="card__body"><h2>Bit mạng / bit host</h2><p id="legend"></p><div id="bits" class="bits"></div></div></div>
+      <div class="card mt-4"><div class="card__body"><h2>Giải thích từng bước</h2><ol id="steps"></ol></div></div>
+    </section>
+    <section class="card mt-4" aria-labelledby="h-sub"><div class="card__body">
+      <h2 id="h-sub">Nộp bài</h2>
+      <div id="state" class="alert alert--info" role="status">Đang tải bài tập…</div>
+      <button class="btn btn--outline" id="retry" type="button" hidden>Thử lại</button>
+      <form id="submit-form" novalidate hidden>
+        <div class="form-group"><label class="form-label" for="exercise">Bài tập</label><select class="form-control" id="exercise"></select></div>
+        <p id="question"></p><p id="status" role="status"></p>
+        <fieldset id="answers">
+          <legend>Câu trả lời của bạn</legend>
+          <div class="form-group"><label class="form-label" for="network">Địa chỉ mạng</label><input class="form-control" id="network" autocomplete="off" aria-describedby="network-err"><p class="form-error" id="network-err" role="alert"></p></div><div class="form-group"><label class="form-label" for="broadcast">Địa chỉ broadcast</label><input class="form-control" id="broadcast" autocomplete="off" aria-describedby="broadcast-err"><p class="form-error" id="broadcast-err" role="alert"></p></div><div class="form-group"><label class="form-label" for="hosts">Số host dùng được</label><input class="form-control" id="hosts" autocomplete="off" aria-describedby="hosts-err"><p class="form-error" id="hosts-err" role="alert"></p></div><div class="form-group"><label class="form-label" for="firstHost">Host đầu tiên</label><input class="form-control" id="firstHost" autocomplete="off" aria-describedby="firstHost-err"><p class="form-error" id="firstHost-err" role="alert"></p></div><div class="form-group"><label class="form-label" for="lastHost">Host cuối cùng</label><input class="form-control" id="lastHost" autocomplete="off" aria-describedby="lastHost-err"><p class="form-error" id="lastHost-err" role="alert"></p></div>
+          <button class="btn btn--primary" type="submit">Nộp bài</button>
+        </fieldset>
+      </form>
+    </div></section>
     </div>
   </main>
   <script src="../../js/api.js"></script>
