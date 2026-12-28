@@ -1,8 +1,0 @@
-node_modules/
-.DS_Store
-Thumbs.db
-*.log
-.vscode/
-
-# Báo cáo chạy fix-remote.mjs (sinh tự động)
-design/figma-bridge/reports/
