@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 13px/1.4 "Segoe UI", Arial, sans-serif; margin: 12px; display: flex; flex-direction: column; gap: 8px; height: calc(100vh - 24px); box-sizing: border-box; }
+  h3 { margin: 0; font-size: 15px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  button { font: inherit; padding: 7px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; }
+  button:hover { background: #f1f5f9; }
+  #scan { background: #2563eb; color: #fff; border-color: #2563eb; font-weight: 600; }
+  #scan:hover { background: #1d4ed8; }
+  #status { color: #475569; }
+  textarea { flex: 1; width: 100%; box-sizing: border-box; font: 12px/1.35 Consolas, monospace; resize: none; }
+</style>
+</head>
+<body>
+  <h3>NetWiz SV3 Fixer</h3>
+  <div class="row">
+    <button id="scan">① Quét file → xuất báo cáo</button>
+    <button id="colors">② Sửa màu tương phản (SV3-04)</button>
+    <button id="inspect">③ Xuất cấu trúc chi tiết</button>
+    <button id="rename">④ Đổi tên frame (SV3-01)</button>
+  </div>
+  <div class="row">
+    <button id="copy">Sao chép kết quả</button>
+    <span id="status">Chưa chạy.</span>
+  </div>
+  <div class="row"><span id="bridge">Cầu nối AI: đang kết nối…</span></div>
+  <textarea id="out" readonly spellcheck="false"></textarea>
+<script>
+  const out = document.getElementById('out');
+  const status = document.getElementById('status');
+  document.getElementById('scan').onclick = () => {
+    status.textContent = 'Đang quét file…';
+    parent.postMessage({ pluginMessage: { type: 'scan' } }, '*');
+  };
+  document.getElementById('colors').onclick = () => {
+    status.textContent = 'Đang sửa màu…';
+    parent.postMessage({ pluginMessage: { type: 'fix-colors' } }, '*');
+  };
+  document.getElementById('inspect').onclick = () => {
+    status.textContent = 'Đang đọc cấu trúc…';
+    parent.postMessage({ pluginMessage: { type: 'inspect' } }, '*');
+  };
+  document.getElementById('rename').onclick = () => {
+    status.textContent = 'Đang đổi tên frame…';
+    parent.postMessage({ pluginMessage: { type: 'rename-frames' } }, '*');
+  };
+  document.getElementById('copy').onclick = async () => {
+    out.focus();
+    out.select();
+    try {
+      await navigator.clipboard.writeText(out.value);
+      status.textContent = 'Đã sao chép.';
+    } catch (e) {
+      document.execCommand('copy');
+      status.textContent = 'Đã sao chép (execCommand).';
+    }
+  };
+  window.onmessage = (e) => {
+    const m = e.data && e.data.pluginMessage;
+    if (!m) return;
+    if (m.type === 'report') {
+      out.value = m.text;
+      status.textContent = m.title + ' (' + m.text.length + ' ký tự)';
+    } else if (m.type === 'exec-result') {
+      sendBack(m);
+    }
+  };
+
+  // --- Cầu nối AI cục bộ (ws://localhost:3055) ---
+  const bridgeEl = document.getElementById('bridge');
+  const CHANNEL = 'netwiz-sv3';
+  let sock = null;
+  function sendBack(m) {
+    if (!sock || sock.readyState !== 1) return;
+    const message = m.error ? { id: m.id, error: m.error, result: {} } : { id: m.id, result: m.result };
+    sock.send(JSON.stringify({ id: m.id, type: 'message', channel: CHANNEL, message }));
+  }
+  function connectBridge() {
+    try { sock = new WebSocket('ws://localhost:3055'); } catch (err) { setTimeout(connectBridge, 3000); return; }
+    sock.onopen = () => { sock.send(JSON.stringify({ type: 'join', channel: CHANNEL })); };
+    sock.onmessage = (ev) => {
+      let d;
+      try { d = JSON.parse(ev.data); } catch (err) { return; }
+      if (d.type === 'system' && d.channel === CHANNEL) {
+        bridgeEl.textContent = 'Cầu nối AI: đã kết nối (kênh ' + CHANNEL + ').';
+      } else if (d.type === 'broadcast' && d.message && d.message.command === 'exec') {
+        parent.postMessage({ pluginMessage: { type: 'exec', id: d.message.id, code: d.message.params.code } }, '*');
+      }
+    };
+    sock.onclose = () => {
+      bridgeEl.textContent = 'Cầu nối AI: mất kết nối, thử lại sau 3 giây…';
+      setTimeout(connectBridge, 3000);
+    };
+    sock.onerror = () => {};
+  }
+  connectBridge();
+</script>
+</body>
+</html>

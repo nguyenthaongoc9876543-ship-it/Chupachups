@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NetWiz Design System | Style Guide</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <style>
+    /* Chỉ dùng cho trang style guide – vẫn lấy giá trị từ token */
+    .ds-swatch { border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--color-border); background: var(--color-surface); }
+    .ds-swatch__color { height: 64px; }
+    .ds-swatch__info { padding: var(--space-2) var(--space-3); font-size: var(--fs-12); }
+    .ds-swatch__name { font-weight: var(--fw-semibold); color: var(--color-text); }
+    .ds-swatch__hex { font-family: var(--font-mono); color: var(--color-text-subtle); }
+    .ds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-3); }
+    .ds-anchor-nav { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .ds-anchor-nav a { padding: var(--space-1) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-full); font-size: var(--fs-12); color: var(--color-text-muted); }
+    .ds-anchor-nav a:hover { border-color: var(--color-primary-400); color: var(--color-primary-700); text-decoration: none; }
+    .ds-demo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+    .ds-state { display: inline-flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); font-size: var(--fs-12); color: var(--color-text-subtle); }
+    .ds-focus { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+    .ds-type-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
+    .ds-type-row:last-child { border-bottom: none; }
+    .ds-token-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-3); font-size: var(--fs-12); }
+    .ds-space-bar { height: 12px; border-radius: var(--radius-sm); background: var(--color-primary-200); }
+    .ds-mockup-link { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+    .ds-mockup-link:hover { border-color: var(--color-primary-300); text-decoration: none; background: var(--color-primary-50); }
+    .ds-modal-static { position: static; visibility: visible; opacity: 1; padding: 0; display: block; }
+    .ds-modal-static .modal__dialog { transform: none; max-width: 100%; box-shadow: var(--shadow-md); }
+    .ds-section { scroll-margin-top: calc(var(--header-height) + var(--space-4)); }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+
+  <header class="header">
+    <div class="cluster" style="gap: var(--space-3)">
+      <span class="sidebar__brand-logo" aria-hidden="true">NW</span>
+      <div>
+        <p class="header__title">NetWiz Design System</p>
+        <p class="header__breadcrumb">Style guide · v1.0 · SV3</p>
+      </div>
+    </div>
+    <div class="header__actions">
+      <a class="btn btn--ghost btn--sm" href="preview.html">Preview</a>
+      <a class="btn btn--outline btn--sm" href="figma-spec.md">Figma spec</a>
+      <a class="btn btn--primary btn--sm" href="mockups/sv3/teacher-dashboard.html">Mockup GV</a>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <div class="page-header">
+      <div>
+        <h1 class="page-header__title">Ngôn ngữ thiết kế NetWiz</h1>
+        <p class="page-header__subtitle">Học thuật hiện đại · sạch · tech/network · tiếng Việt · WCAG AA</p>
+      </div>
+      <div class="page-header__actions">
+        <a class="btn btn--outline" href="mockups/sv3/admin-dashboard.html">Mockup Admin</a>
+        <a class="btn btn--primary" href="mockups/sv3/mobile.html">Mockup mobile 375</a>
+      </div>
+    </div>
+
+    <nav class="card mb-6" aria-label="Mục lục">
+      <div class="card__body">
+        <div class="ds-anchor-nav">
+          <a href="#mau-sac">Màu sắc</a>
+          <a href="#chu">Kiểu chữ</a>
+          <a href="#khoang-cach">Khoảng cách &amp; bo góc</a>
+          <a href="#nut">Nút</a>
+          <a href="#bieu-mau">Biểu mẫu</a>
+          <a href="#bang">Bảng &amp; badge</a>
+          <a href="#the">Card &amp; thống kê</a>
+          <a href="#modal">Modal</a>
+          <a href="#toast">Toast</a>
+          <a href="#trang-thai">Trạng thái</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ================= MÀU SẮC ================= -->
+    <section id="mau-sac" class="ds-section mb-6">
+      <h2 class="section-title">1. Bảng màu &amp; token</h2>
+
+      <div class="card mb-4">
+        <div class="card__header">
+          <div>
+            <h3 class="card__title">Primary — Blue</h3>
+            <p class="card__subtitle">--color-primary-50 → --color-primary-900</p>
+          </div>
+          <span class="badge badge--primary badge--plain">--color-primary: #2563EB</span>
+        </div>
+        <div class="card__body">
+          <div class="ds-grid">
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-primary-50)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">primary-50</p><p class="ds-swatch__hex">#EEF4FF</p></div></div>
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-primary-100)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">primary-100</p><p class="ds-swatch__hex">#DBE7FE</p></div></div>
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-primary-200)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">primary-200</p><p class="ds-swatch__hex">#BFD4FE</p></div></div>
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-primary-300)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">primary-300</p><p class="ds-swatch__hex">#93B6FD</p></div></div>
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-primary-400)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">primary-400</p><p class="ds-swatch__hex">#6193FA</p></div></div>
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-primary-500)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">primary-500</p><p class="ds-swatch__hex">#3B76F6</p></div></div>
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-primary-600)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">primary-600 = primary</p><p class="ds-swatch__hex">#2563EB</p></div></div>
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-primary-700)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">primary-700</p><p class="ds-swatch__hex">#1D4ED8</p></div></div>
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-primary-800)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">primary-800</p><p class="ds-swatch__hex">#1E40AF</p></div></div>
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-primary-900)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">primary-900</p><p class="ds-swatch__hex">#1E3A8A</p></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid--2 mb-4">
+        <div class="card">
+          <div class="card__header"><div><h3 class="card__title">Secondary — Teal</h3><p class="card__subtitle">--color-secondary: #0F766E</p></div></div>
+          <div class="card__body">
+            <div class="ds-grid">
+              <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-secondary-50)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">secondary-50</p><p class="ds-swatch__hex">#F0FDFA</p></div></div>
+              <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-secondary-100)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">secondary-100</p><p class="ds-swatch__hex">#CCFBF1</p></div></div>
+              <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-secondary-500)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">secondary-500</p><p class="ds-swatch__hex">#14B8A6</p></div></div>
+              <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-secondary-700)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">secondary-700 = secondary</p><p class="ds-swatch__hex">#0F766E</p></div></div>
+              <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-secondary-900)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">secondary-900</p><p class="ds-swatch__hex">#134E4A</p></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__header"><div><h3 class="card__title">Neutral — Slate</h3><p class="card__subtitle">--color-neutral-50 → --color-neutral-900</p></div></div>
+          <div class="card__body">
+            <div class="ds-grid">
+              <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-neutral-50)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">neutral-50</p><p class="ds-swatch__hex">#F8FAFC</p></div></div>
+              <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-neutral-100)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">neutral-100</p><p class="ds-swatch__hex">#F1F5F9</p></div></div>
+              <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-neutral-200)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">neutral-200</p><p class="ds-swatch__hex">#E2E8F0</p></div></div>
+              <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-neutral-300)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">neutral-300</p><p class="ds-swatch__hex">#CBD5E1</p></div></div>
+              <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-neutral-400)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">neutral-400</p><p class="ds-swatch__hex">#94A3B8</p></div></div>
+              <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-neutral-500)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">neutral-500</p><p class="ds-swatch__hex">#64748B</p></div></div>
+              <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-neutral-600)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">neutral-600</p><p class="ds-swatch__hex">#475569</p></div></div>
+              <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-neutral-700)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">neutral-700</p><p class="ds-swatch__hex">#334155</p></div></div>
+              <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-neutral-800)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">neutral-800</p><p class="ds-swatch__hex">#1E293B</p></div></div>
+              <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-neutral-900)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">neutral-900</p><p class="ds-swatch__hex">#0F172A</p></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card__header"><div><h3 class="card__title">Màu ngữ nghĩa &amp; bề mặt</h3><p class="card__subtitle">Success · Warning · Danger · Info · nền · chữ · viền</p></div></div>
+        <div class="card__body">
+          <div class="ds-grid">
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-success)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">--color-success</p><p class="ds-swatch__hex">#15803D</p></div></div>
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-warning)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">--color-warning</p><p class="ds-swatch__hex">#B45309</p></div></div>
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-danger)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">--color-danger</p><p class="ds-swatch__hex">#B91C1C</p></div></div>
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-info)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">--color-info</p><p class="ds-swatch__hex">#0369A1</p></div></div>
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-bg)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">--color-bg</p><p class="ds-swatch__hex">#F4F7FB</p></div></div>
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-surface)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">--color-surface</p><p class="ds-swatch__hex">#FFFFFF</p></div></div>
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-text)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">--color-text</p><p class="ds-swatch__hex">#0F172A</p></div></div>
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-text-muted)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">--color-text-muted</p><p class="ds-swatch__hex">#475569</p></div></div>
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-border)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">--color-border</p><p class="ds-swatch__hex">#E2E8F0</p></div></div>
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-border-strong)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">--color-border-strong</p><p class="ds-swatch__hex">#CBD5E1</p></div></div>
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-sidebar-bg)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">--color-sidebar-bg</p><p class="ds-swatch__hex">#0E1B2E</p></div></div>
+            <div class="ds-swatch"><div class="ds-swatch__color" style="background: var(--color-sidebar-active)"></div><div class="ds-swatch__info"><p class="ds-swatch__name">--color-sidebar-active</p><p class="ds-swatch__hex">#1D4ED8</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= KIỂU CHỮ ================= -->
+    <section id="chu" class="ds-section mb-6">
+      <h2 class="section-title">2. Kiểu chữ</h2>
+      <div class="grid grid--2">
+        <div class="card">
+          <div class="card__header"><div><h3 class="card__title">Inter — giao diện</h3><p class="card__subtitle">--font-sans · hỗ trợ tiếng Việt</p></div></div>
+          <div class="card__body">
+            <div class="ds-type-row"><div><p style="font-size: var(--fs-36); font-weight: var(--fw-bold); line-height: var(--lh-tight)">Mạng máy tính</p><p class="caption subtle">H1 · --fs-36 · 36px · 700 · lh 1.25</p></div></div>
+            <div class="ds-type-row"><div><p style="font-size: var(--fs-30); font-weight: var(--fw-bold); line-height: var(--lh-tight)">Chương 3: Tầng vận chuyển</p><p class="caption subtle">--fs-30 · 30px · 700</p></div></div>
+            <div class="ds-type-row"><div><p style="font-size: var(--fs-24); font-weight: var(--fw-semibold)">Tiến độ học tập</p><p class="caption subtle">H2 · --fs-24 · 24px · 600</p></div></div>
+            <div class="ds-type-row"><div><p style="font-size: var(--fs-20); font-weight: var(--fw-semibold)">Bài tập cần chấm</p><p class="caption subtle">H3 · --fs-20 · 20px · 600</p></div></div>
+            <div class="ds-type-row"><div><p style="font-size: var(--fs-18); font-weight: var(--fw-semibold)">Lớp CSE122.Q11</p><p class="caption subtle">H4 · --fs-18 · 18px · 600</p></div></div>
+            <div class="ds-type-row"><div><p style="font-size: var(--fs-16)">Nội dung chính trong trang, đoạn văn dài cần dễ đọc.</p><p class="caption subtle">Body · --fs-16 · 16px · 400 · lh 1.6</p></div></div>
+            <div class="ds-type-row"><div><p style="font-size: var(--fs-14)">Chú thích phụ, mô tả trường nhập liệu.</p><p class="caption subtle">Body S · --fs-14 · 14px · 400</p></div></div>
+            <div class="ds-type-row"><div><p style="font-size: var(--fs-12)">Nhãn nhỏ, caption, metadata.</p><p class="caption subtle">Caption · --fs-12 · 12px · 400</p></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__header"><div><h3 class="card__title">JetBrains Mono — IP, lệnh, code</h3><p class="card__subtitle">--font-mono</p></div></div>
+          <div class="card__body stack">
+            <div>
+              <p class="caption subtle mb-2">Địa chỉ IP &amp; subnet</p>
+              <p class="mono" style="font-size: var(--fs-18)">192.168.1.0/24</p>
+              <p class="mono muted" style="font-size: var(--fs-14)">255.255.255.0 · fe80::1</p>
+            </div>
+            <div>
+              <p class="caption subtle mb-2">Lệnh</p>
+              <p class="mono" style="font-size: var(--fs-14); padding: var(--space-3); background: var(--color-neutral-900); color: var(--color-neutral-100); border-radius: var(--radius-md)">ping 8.8.8.8 -c 4</p>
+            </div>
+            <div>
+              <p class="caption subtle mb-2">Code block</p>
+              <pre class="mono" style="font-size: var(--fs-12); padding: var(--space-4); background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow-x: auto"><code>const packet = {
+  src: "10.0.0.2",
+  dst: "10.0.0.9",
+  ttl: 64
+};</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= KHOẢNG CÁCH / BO GÓC / ĐỔ BÓNG ================= -->
+    <section id="khoang-cach" class="ds-section mb-6">
+      <h2 class="section-title">3. Khoảng cách, bo góc, đổ bóng</h2>
+      <div class="grid grid--2">
+        <div class="card">
+          <div class="card__header"><div><h3 class="card__title">Thang khoảng cách 4px</h3><p class="card__subtitle">--space-1 → --space-16</p></div></div>
+          <div class="card__body">
+            <div class="ds-token-list">
+              <div><p class="mono">--space-1 · 4px</p><div class="ds-space-bar" style="width: 4px"></div></div>
+              <div><p class="mono">--space-2 · 8px</p><div class="ds-space-bar" style="width: 8px"></div></div>
+              <div><p class="mono">--space-3 · 12px</p><div class="ds-space-bar" style="width: 12px"></div></div>
+              <div><p class="mono">--space-4 · 16px</p><div class="ds-space-bar" style="width: 16px"></div></div>
+              <div><p class="mono">--space-5 · 20px</p><div class="ds-space-bar" style="width: 20px"></div></div>
+              <div><p class="mono">--space-6 · 24px</p><div class="ds-space-bar" style="width: 24px"></div></div>
+              <div><p class="mono">--space-7 · 28px</p><div class="ds-space-bar" style="width: 28px"></div></div>
+              <div><p class="mono">--space-8 · 32px</p><div class="ds-space-bar" style="width: 32px"></div></div>
+              <div><p class="mono">--space-10 · 40px</p><div class="ds-space-bar" style="width: 40px"></div></div>
+              <div><p class="mono">--space-12 · 48px</p><div class="ds-space-bar" style="width: 48px"></div></div>
+              <div><p class="mono">--space-16 · 64px</p><div class="ds-space-bar" style="width: 64px"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card__header"><div><h3 class="card__title">Bo góc</h3><p class="card__subtitle">--radius-sm 6 · md 10 · lg 16 · full</p></div></div>
+            <div class="card__body ds-demo">
+              <div style="width: 64px; height: 48px; background: var(--color-primary-100); border: 1px solid var(--color-primary-300); border-radius: var(--radius-sm)"></div>
+              <div style="width: 64px; height: 48px; background: var(--color-primary-100); border: 1px solid var(--color-primary-300); border-radius: var(--radius-md)"></div>
+              <div style="width: 64px; height: 48px; background: var(--color-primary-100); border: 1px solid var(--color-primary-300); border-radius: var(--radius-lg)"></div>
+              <div style="width: 48px; height: 48px; background: var(--color-primary-100); border: 1px solid var(--color-primary-300); border-radius: var(--radius-full)"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card__header"><div><h3 class="card__title">Đổ bóng</h3><p class="card__subtitle">--shadow-sm · md · lg</p></div></div>
+            <div class="card__body ds-demo">
+              <div style="width: 120px; height: 64px; background: var(--color-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-sm)"></div>
+              <div style="width: 120px; height: 64px; background: var(--color-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-md)"></div>
+              <div style="width: 120px; height: 64px; background: var(--color-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-lg)"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= NÚT ================= -->
+    <section id="nut" class="ds-section mb-6">
+      <h2 class="section-title">4. Nút</h2>
+
+      <div class="card mb-4">
+        <div class="card__header">
+          <div>
+            <h3 class="card__title">Biến thể</h3>
+            <p class="card__subtitle">.btn--primary · --secondary · --outline · --ghost · --danger</p>
+          </div>
+          <span class="badge badge--info badge--plain">default / hover / focus / disabled</span>
+        </div>
+        <div class="card__body">
+          <div class="ds-demo mb-4">
+            <button class="btn btn--primary" type="button">Lưu thay đổi</button>
+            <button class="btn btn--secondary" type="button">Xuất báo cáo</button>
+            <button class="btn btn--outline" type="button">Hủy</button>
+            <button class="btn btn--ghost" type="button">Xem thêm</button>
+            <button class="btn btn--danger" type="button">Xóa tài khoản</button>
+          </div>
+          <div class="ds-demo">
+            <span class="ds-state"><button class="btn btn--primary" type="button">Hover</button><span>hover: primary-700</span></span>
+            <span class="ds-state"><button class="btn btn--primary ds-focus" type="button">Focus</button><span>focus-visible: ring 2px</span></span>
+            <span class="ds-state"><button class="btn btn--primary" type="button" disabled>Disabled</button><span>opacity 55%</span></span>
+            <span class="ds-state"><button class="btn btn--outline" type="button" disabled>Disabled</button><span>outline disabled</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid--2">
+        <div class="card">
+          <div class="card__header"><div><h3 class="card__title">Kích thước</h3><p class="card__subtitle">.btn--sm 32 · mặc định 40 · .btn--lg 48</p></div></div>
+          <div class="card__body ds-demo">
+            <button class="btn btn--primary btn--sm" type="button">Nhỏ</button>
+            <button class="btn btn--primary" type="button">Vừa</button>
+            <button class="btn btn--primary btn--lg" type="button">Lớn</button>
+            <button class="btn btn--outline" type="button" aria-label="Thêm bài tập">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Thêm mới
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card__header"><div><h3 class="card__title">Nút icon &amp; nút rộng</h3><p class="card__subtitle">.icon-btn · .btn--block</p></div></div>
+          <div class="card__body stack">
+            <div class="ds-demo">
+              <button class="icon-btn" type="button" aria-label="Thông báo">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+              </button>
+              <button class="icon-btn icon-btn--bordered" type="button" aria-label="Cài đặt">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+              </button>
+              <button class="btn btn--primary" type="button" disabled>
+                <span class="spinner" aria-hidden="true"></span>
+                Đang lưu…
+              </button>
+            </div>
+            <button class="btn btn--outline btn--block" type="button">Nút toàn chiều rộng (.btn--block)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BIỂU MẪU ================= -->
+    <section id="bieu-mau" class="ds-section mb-6">
+      <h2 class="section-title">5. Biểu mẫu</h2>
+
+      <div class="grid grid--2 mb-4">
+        <div class="card">
+          <div class="card__header"><div><h3 class="card__title">Ô nhập — các trạng thái</h3><p class="card__subtitle">.form-group · .form-label · .form-control</p></div></div>
+          <div class="card__body">
+            <div class="form-group">
+              <label class="form-label" for="ds-name">Họ và tên <span class="form-label__required" aria-hidden="true">*</span></label>
+              <input class="form-control" id="ds-name" type="text" placeholder="Nguyễn Văn A">
+              <p class="form-help">Default — helper text hiển thị dưới ô.</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ds-email">Email</label>
+              <input class="form-control ds-focus" id="ds-email" type="email" value="sv3@netwiz.edu.vn">
+              <p class="form-help">Focus — viền primary + ring 3px.</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ds-email-error">Email trường</label>
+              <input class="form-control is-invalid" id="ds-email-error" type="email" value="sai-email" aria-invalid="true" aria-describedby="ds-email-msg">
+              <p class="form-error" id="ds-email-msg">Email không đúng định dạng.</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ds-disabled">Mã số sinh viên</label>
+              <input class="form-control" id="ds-disabled" type="text" value="2551271189" disabled>
+              <p class="form-help">Disabled — không thể chỉnh sửa.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__header"><div><h3 class="card__title">Chọn, ghi chú, chọn nhiều</h3><p class="card__subtitle">select · textarea · checkbox · radio · switch</p></div></div>
+          <div class="card__body">
+            <div class="form-group">
+              <label class="form-label" for="ds-role">Vai trò</label>
+              <select class="form-control" id="ds-role">
+                <option>Sinh viên</option>
+                <option>Giảng viên</option>
+                <option>Quản trị viên</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ds-note">Ghi chú chấm bài</label>
+              <textarea class="form-control" id="ds-note" placeholder="Nhận xét cho sinh viên…"></textarea>
+            </div>
+            <div class="form-group">
+              <span class="form-label">Tuỳ chọn</span>
+              <label class="check"><input type="checkbox" checked> Gửi email thông báo</label>
+              <label class="check"><input type="checkbox"> Cho phép nộp muộn</label>
+              <label class="check check--disabled"><input type="checkbox" disabled> Lưu trữ học kỳ (khóa)</label>
+            </div>
+            <div class="form-group">
+              <span class="form-label">Hình thức nộp</span>
+              <label class="check"><input type="radio" name="ds-submit" checked> Cá nhân</label>
+              <label class="check"><input type="radio" name="ds-submit"> Nhóm</label>
+            </div>
+            <div class="form-group mb-0">
+              <span class="form-label">Bật thông báo đẩy</span>
+              <label class="switch">
+                <input type="checkbox" checked aria-label="Bật thông báo đẩy">
+                <span class="switch__track" aria-hidden="true"></span>
+                <span>Đang bật</span>
+              </label>
+              <label class="switch">
+                <input type="checkbox" aria-label="Chế độ tối">
+                <span class="switch__track" aria-hidden="true"></span>
+                <span>Chế độ tối</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BẢNG & BADGE ================= -->
+    <section id="bang" class="ds-section mb-6">
+      <h2 class="section-title">6. Bảng, badge &amp; phân trang</h2>
+
+      <div class="card mb-4">
+        <div class="card__header">
+          <div>
+            <h3 class="card__title">Bảng tài khoản</h3>
+            <p class="card__subtitle">Header · hàng sọc · hover · badge trạng thái · thao tác</p>
+          </div>
+          <span class="badge badge--success">Hoạt động</span>
+        </div>
+        <div class="table-wrapper">
+          <table class="table">
+            <caption>Danh sách tài khoản (dữ liệu mẫu)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Người dùng</th>
+                <th scope="col">Email</th>
+                <th scope="col">Vai trò</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col">Đăng nhập cuối</th>
+                <th scope="col" class="table__cell--actions">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="cluster" style="gap: var(--space-2)"><span class="avatar avatar--sm">NA</span> Nguyễn Văn An</span></td>
+                <td class="table__cell--mono">an.nv@netwiz.edu.vn</td>
+                <td><span class="badge badge--primary badge--plain">Giảng viên</span></td>
+                <td><span class="badge badge--success">Hoạt động</span></td>
+                <td class="table__cell--number">08/12/2026 09:12</td>
+                <td class="table__cell--actions"><button class="btn btn--ghost btn--sm" type="button">Sửa</button></td>
+              </tr>
+              <tr>
+                <td><span class="cluster" style="gap: var(--space-2)"><span class="avatar avatar--sm">TB</span> Trần Thị Bình</span></td>
+                <td class="table__cell--mono">binh.tt@netwiz.edu.vn</td>
+                <td><span class="badge badge--primary badge--plain">Sinh viên</span></td>
+                <td><span class="badge badge--success">Hoạt động</span></td>
+                <td class="table__cell--number">08/12/2026 08:45</td>
+                <td class="table__cell--actions"><button class="btn btn--ghost btn--sm" type="button">Sửa</button></td>
+              </tr>
+              <tr>
+                <td><span class="cluster" style="gap: var(--space-2)"><span class="avatar avatar--sm avatar--warning">LC</span> Lê Cường</span></td>
+                <td class="table__cell--mono">cuong.l@netwiz.edu.vn</td>
+                <td><span class="badge badge--primary badge--plain">Sinh viên</span></td>
+                <td><span class="badge badge--warning">Chờ duyệt</span></td>
+                <td class="table__cell--number">07/12/2026 21:03</td>
+                <td class="table__cell--actions"><button class="btn btn--ghost btn--sm" type="button">Sửa</button></td>
+              </tr>
+              <tr>
+                <td><span class="cluster" style="gap: var(--space-2)"><span class="avatar avatar--sm">PD</span> Phạm Dũng</span></td>
+                <td class="table__cell--mono">dung.p@netwiz.edu.vn</td>
+                <td><span class="badge badge--primary badge--plain">Quản trị</span></td>
+                <td><span class="badge badge--danger">Đã khóa</span></td>
+                <td class="table__cell--number">01/11/2026 14:20</td>
+                <td class="table__cell--actions"><button class="btn btn--ghost btn--sm" type="button">Sửa</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <nav class="pagination" aria-label="Phân trang">
+          <span>Hiển thị 1–4 / 128</span>
+          <div class="pagination__list">
+            <button class="pagination__btn" type="button" disabled aria-label="Trang trước">‹</button>
+            <button class="pagination__btn is-active" type="button" aria-current="page">1</button>
+            <button class="pagination__btn" type="button">2</button>
+            <button class="pagination__btn" type="button">3</button>
+            <button class="pagination__btn" type="button" aria-label="Trang sau">›</button>
+          </div>
+        </nav>
+      </div>
+
+      <div class="card">
+        <div class="card__header"><div><h3 class="card__title">Badge</h3><p class="card__subtitle">.badge + --success / --warning / --danger / --info / --primary</p></div></div>
+        <div class="card__body ds-demo">
+          <span class="badge">Mặc định</span>
+          <span class="badge badge--success">Hoàn thành</span>
+          <span class="badge badge--warning">Đang chờ</span>
+          <span class="badge badge--danger">Bị từ chối</span>
+          <span class="badge badge--info">Đang chấm</span>
+          <span class="badge badge--primary">Mới</span>
+          <span class="badge badge--primary badge--plain">Không chấm tròn</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CARD & THỐNG KÊ ================= -->
+    <section id="the" class="ds-section mb-6">
+      <h2 class="section-title">7. Card, thống kê, tiến độ, biểu đồ</h2>
+
+      <div class="grid grid--4 mb-4">
+        <div class="stat-card">
+          <div class="stat-card__top">
+            <span class="stat-card__label">Tổng người dùng</span>
+            <span class="stat-card__icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+          </div>
+          <p class="stat-card__value">1.284</p>
+          <p class="stat-card__delta">▲ 12,4% so với tháng trước</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__top">
+            <span class="stat-card__label">Lớp học phần</span>
+            <span class="stat-card__icon stat-card__icon--info" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </span>
+          </div>
+          <p class="stat-card__value">18</p>
+          <p class="stat-card__delta">▲ 2 lớp mới</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__top">
+            <span class="stat-card__label">Bài chờ chấm</span>
+            <span class="stat-card__icon stat-card__icon--warning" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </span>
+          </div>
+          <p class="stat-card__value">42</p>
+          <p class="stat-card__delta stat-card__delta--down">▼ 8 bài so với hôm qua</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__top">
+            <span class="stat-card__label">Điểm trung bình</span>
+            <span class="stat-card__icon stat-card__icon--success" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+            </span>
+          </div>
+          <p class="stat-card__value">7,8</p>
+          <p class="stat-card__delta">▲ 0,3 điểm</p>
+        </div>
+      </div>
+
+      <div class="grid grid--2">
+        <div class="card">
+          <div class="card__header"><div><h3 class="card__title">Tiến độ chương</h3><p class="card__subtitle">.progress · .progress__bar</p></div></div>
+          <div class="card__body stack">
+            <div class="progress">
+              <span class="small strong nowrap" style="width: 84px">Chương 1</span>
+              <div class="progress__track"><div class="progress__bar progress__bar--success" style="width: 92%"></div></div>
+              <span class="progress__label">92%</span>
+            </div>
+            <div class="progress">
+              <span class="small strong nowrap" style="width: 84px">Chương 2</span>
+              <div class="progress__track"><div class="progress__bar" style="width: 76%"></div></div>
+              <span class="progress__label">76%</span>
+            </div>
+            <div class="progress">
+              <span class="small strong nowrap" style="width: 84px">Chương 3</span>
+              <div class="progress__track"><div class="progress__bar progress__bar--warning" style="width: 48%"></div></div>
+              <span class="progress__label">48%</span>
+            </div>
+            <div class="progress">
+              <span class="small strong nowrap" style="width: 84px">Chương 4</span>
+              <div class="progress__track"><div class="progress__bar" style="width: 30%"></div></div>
+              <span class="progress__label">30%</span>
+            </div>
+            <div class="progress">
+              <span class="small strong nowrap" style="width: 84px">Chương 5</span>
+              <div class="progress__track"><div class="progress__bar progress__bar--danger" style="width: 12%"></div></div>
+              <span class="progress__label">12%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__header"><div><h3 class="card__title">Biểu đồ cột</h3><p class="card__subtitle">.bar-chart — CSS thuần, không thư viện</p></div></div>
+          <div class="card__body">
+            <div class="bar-chart" role="img" aria-label="Điểm trung bình theo chương">
+              <div class="bar-chart__item"><div class="bar-chart__bar" style="--bar-height: 88%"></div><span class="bar-chart__label">C1</span></div>
+              <div class="bar-chart__item"><div class="bar-chart__bar" style="--bar-height: 74%"></div><span class="bar-chart__label">C2</span></div>
+              <div class="bar-chart__item"><div class="bar-chart__bar bar-chart__bar--secondary" style="--bar-height: 52%"></div><span class="bar-chart__label">C3</span></div>
+              <div class="bar-chart__item"><div class="bar-chart__bar" style="--bar-height: 63%"></div><span class="bar-chart__label">C4</span></div>
+              <div class="bar-chart__item"><div class="bar-chart__bar bar-chart__bar--muted" style="--bar-height: 34%"></div><span class="bar-chart__label">C5</span></div>
+            </div>
+            <div class="chart-legend mt-4">
+              <span class="chart-legend__item"><span class="chart-legend__dot"></span> Đạt yêu cầu</span>
+              <span class="chart-legend__item"><span class="chart-legend__dot chart-legend__dot--secondary"></span> Cần cải thiện</span>
+              <span class="chart-legend__item"><span class="chart-legend__dot chart-legend__dot--muted"></span> Chưa học</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MODAL ================= -->
+    <section id="modal" class="ds-section mb-6">
+      <h2 class="section-title">8. Modal</h2>
+
+      <div class="card mb-4">
+        <div class="card__header">
+          <div>
+            <h3 class="card__title">Modal xác nhận &amp; modal biểu mẫu</h3>
+            <p class="card__subtitle">.modal · .modal__overlay · .modal__dialog · .is-open</p>
+          </div>
+          <div class="ds-demo">
+            <button class="btn btn--outline" type="button" data-modal-open="#modal-confirm">Mở modal xác nhận</button>
+            <button class="btn btn--primary" type="button" data-modal-open="#modal-form">Mở modal biểu mẫu</button>
+          </div>
+        </div>
+        <div class="card__body">
+          <p class="small muted mb-4">Bản xem trước tĩnh (không tương tác):</p>
+          <div class="modal ds-modal-static">
+            <div class="modal__dialog">
+              <div class="modal__header">
+                <div>
+                  <h4 class="modal__title">Xóa bài tập?</h4>
+                  <p class="modal__description">Hành động này không thể hoàn tác.</p>
+                </div>
+                <button class="icon-btn" type="button" aria-label="Đóng" disabled>×</button>
+              </div>
+              <div class="modal__body">
+                <p class="small">Bài tập “Tính subnet – Chương 3” và 12 bài nộp liên quan sẽ bị xóa khỏi lớp CSE122.Q11.</p>
+              </div>
+              <div class="modal__footer">
+                <button class="btn btn--outline" type="button" disabled>Hủy</button>
+                <button class="btn btn--danger" type="button" disabled>Xóa bài tập</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-title" aria-hidden="true">
+        <div class="modal__overlay"></div>
+        <div class="modal__dialog">
+          <div class="modal__header">
+            <div>
+              <h4 class="modal__title" id="modal-confirm-title">Khóa tài khoản?</h4>
+              <p class="modal__description">Người dùng sẽ không thể đăng nhập cho đến khi được mở khóa.</p>
+            </div>
+            <button class="icon-btn" type="button" data-modal-close aria-label="Đóng">×</button>
+          </div>
+          <div class="modal__body">
+            <p class="small">Tài khoản <strong>cuong.l@netwiz.edu.vn</strong> sẽ chuyển sang trạng thái “Đã khóa”. Bạn có thể mở khóa bất cứ lúc nào.</p>
+          </div>
+          <div class="modal__footer">
+            <button class="btn btn--outline" type="button" data-modal-close>Hủy</button>
+            <button class="btn btn--danger" type="button" data-modal-close>Khóa tài khoản</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal" id="modal-form" role="dialog" aria-modal="true" aria-labelledby="modal-form-title" aria-hidden="true">
+        <div class="modal__overlay"></div>
+        <div class="modal__dialog">
+          <div class="modal__header">
+            <div>
+              <h4 class="modal__title" id="modal-form-title">Thêm tài khoản</h4>
+              <p class="modal__description">Tạo tài khoản sinh viên hoặc giảng viên mới.</p>
+            </div>
+            <button class="icon-btn" type="button" data-modal-close aria-label="Đóng">×</button>
+          </div>
+          <div class="modal__body">
+            <div class="form-group">
+              <label class="form-label" for="modal-name">Họ và tên</label>
+              <input class="form-control" id="modal-name" type="text" placeholder="Nguyễn Văn A">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="modal-email">Email</label>
+              <input class="form-control" id="modal-email" type="email" placeholder="email@netwiz.edu.vn">
+            </div>
+            <div class="form-group mb-0">
+              <label class="form-label" for="modal-role">Vai trò</label>
+              <select class="form-control" id="modal-role">
+                <option>Sinh viên</option>
+                <option>Giảng viên</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal__footer">
+            <button class="btn btn--outline" type="button" data-modal-close>Hủy</button>
+            <button class="btn btn--primary" type="button" data-modal-close>Tạo tài khoản</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TOAST ================= -->
+    <section id="toast" class="ds-section mb-6">
+      <h2 class="section-title">9. Toast</h2>
+      <div class="card">
+        <div class="card__header">
+          <div>
+            <h3 class="card__title">Bốn loại thông báo</h3>
+            <p class="card__subtitle">.toast--success · --warning · --error · --info · .is-visible</p>
+          </div>
+          <span class="badge badge--info badge--plain">tự ẩn sau 4 giây</span>
+        </div>
+        <div class="card__body">
+          <div class="ds-demo mb-4">
+            <button class="btn btn--outline" type="button" data-toast="success" data-toast-title="Đã lưu" data-toast-message="Bài tập đã được cập nhật.">Success</button>
+            <button class="btn btn--outline" type="button" data-toast="warning" data-toast-title="Sắp hết hạn" data-toast-message="Hạn nộp còn 2 giờ.">Warning</button>
+            <button class="btn btn--outline" type="button" data-toast="error" data-toast-title="Tải thất bại" data-toast-message="Không kết nối được máy chủ.">Error</button>
+            <button class="btn btn--outline" type="button" data-toast="info" data-toast-title="Thông tin" data-toast-message="Có 3 bài nộp mới.">Info</button>
+          </div>
+
+          <div class="stack" aria-hidden="true">
+            <div class="toast toast--success is-visible" style="position: static; width: 100%; max-width: 420px">
+              <span class="toast__icon">✓</span>
+              <div class="toast__content"><p class="toast__title">Đã lưu</p><p class="toast__message">Bài tập đã được cập nhật.</p></div>
+              <button class="toast__close" type="button" aria-label="Đóng">×</button>
+            </div>
+            <div class="toast toast--warning is-visible" style="position: static; width: 100%; max-width: 420px">
+              <span class="toast__icon">!</span>
+              <div class="toast__content"><p class="toast__title">Sắp hết hạn</p><p class="toast__message">Hạn nộp còn 2 giờ.</p></div>
+              <button class="toast__close" type="button" aria-label="Đóng">×</button>
+            </div>
+            <div class="toast toast--error is-visible" style="position: static; width: 100%; max-width: 420px">
+              <span class="toast__icon">×</span>
+              <div class="toast__content"><p class="toast__title">Tải thất bại</p><p class="toast__message">Không kết nối được máy chủ.</p></div>
+              <button class="toast__close" type="button" aria-label="Đóng">×</button>
+            </div>
+            <div class="toast toast--info is-visible" style="position: static; width: 100%; max-width: 420px">
+              <span class="toast__icon">i</span>
+              <div class="toast__content"><p class="toast__title">Thông tin</p><p class="toast__message">Có 3 bài nộp mới.</p></div>
+              <button class="toast__close" type="button" aria-label="Đóng">×</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TRẠNG THÁI ================= -->
+    <section id="trang-thai" class="ds-section mb-6">
+      <h2 class="section-title">10. Trạng thái màn hình</h2>
+      <div class="grid grid--3">
+        <div class="card">
+          <div class="card__header"><h3 class="card__title">Đang tải</h3></div>
+          <div class="card__body empty-state">
+            <span class="spinner" aria-hidden="true"></span>
+            <p class="empty-state__text">Đang tải dữ liệu lớp học…</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card__header"><h3 class="card__title">Rỗng</h3></div>
+          <div class="card__body empty-state">
+            <span class="empty-state__icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+            </span>
+            <p class="empty-state__title">Chưa có bài nộp</p>
+            <p class="empty-state__text">Sinh viên chưa nộp bài cho chương này.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card__header"><h3 class="card__title">Lỗi</h3></div>
+          <div class="card__body">
+            <div class="alert alert--danger">
+              <span aria-hidden="true">⚠</span>
+              <div>
+                <p class="strong">Không tải được dữ liệu</p>
+                <p class="caption">Kiểm tra kết nối và thử lại.</p>
+              </div>
+            </div>
+            <button class="btn btn--outline btn--block mt-4" type="button">Thử lại</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-4">
+        <div class="card__header"><div><h3 class="card__title">Alert</h3><p class="card__subtitle">.alert--success / warning / danger / info</p></div></div>
+        <div class="card__body stack">
+          <div class="alert alert--success"><span aria-hidden="true">✓</span><p>Đã đồng bộ 42 bài nộp từ máy chủ.</p></div>
+          <div class="alert alert--warning"><span aria-hidden="true">!</span><p>3 tài khoản chưa xác thực email.</p></div>
+          <div class="alert alert--info"><span aria-hidden="true">i</span><p>Hệ thống bảo trì lúc 22:00 hôm nay.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MOCKUP ================= -->
+    <section id="mockup" class="ds-section">
+      <h2 class="section-title">11. Mockup</h2>
+      <div class="grid grid--2">
+        <a class="ds-mockup-link" href="mockups/sv3/teacher-dashboard.html">
+          <span><span class="strong">Dashboard Giảng viên</span><br><span class="caption subtle">Frame 1440px · lớp học phần, tiến độ chương 1–5, chấm bài, điểm, lịch</span></span>
+          <span class="badge badge--primary badge--plain">1440</span>
+        </a>
+        <a class="ds-mockup-link" href="mockups/sv3/admin-dashboard.html">
+          <span><span class="strong">Dashboard Admin</span><br><span class="caption subtle">Frame 1440px · người dùng, vai trò, thống kê hệ thống, hoạt động</span></span>
+          <span class="badge badge--primary badge--plain">1440</span>
+        </a>
+        <a class="ds-mockup-link" href="mockups/sv3/mobile.html">
+          <span><span class="strong">Bản mobile của cả hai dashboard</span><br><span class="caption subtle">Frame 375px · sidebar off-canvas, bảng cuộn ngang</span></span>
+          <span class="badge badge--primary badge--plain">375</span>
+        </a>
+        <a class="ds-mockup-link" href="preview.html">
+          <span><span class="strong">Trang Preview kiểm thử</span><br><span class="caption subtle">Mọi component + 2 dashboard · test 1440 / 768 / 480 / 375 / 320</span></span>
+          <span class="badge badge--success badge--plain">QA</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="../js/ui.js" defer></script>
+</body>
+</html>

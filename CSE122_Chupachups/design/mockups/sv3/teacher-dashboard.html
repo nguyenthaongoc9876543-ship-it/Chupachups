@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mockup 1440 · Dashboard Giảng viên | NetWiz</title>
+  <link rel="stylesheet" href="../../../css/style.css">
+  <link rel="stylesheet" href="../../../css/responsive.css">
+  <style>
+    .course-name { font-weight: var(--fw-semibold); }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3); }
+    .cal-head__month { font-size: var(--fs-14); font-weight: var(--fw-semibold); }
+    .event { display: flex; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--color-border); }
+    .event:first-child { border-top: none; }
+    .event__date { width: 44px; flex-shrink: 0; text-align: center; border-radius: var(--radius-sm); background: var(--color-primary-50); padding: var(--space-1); }
+    .event__day { display: block; font-size: var(--fs-18); font-weight: var(--fw-bold); color: var(--color-primary-700); line-height: 1.1; }
+    .event__month { font-size: var(--fs-12); color: var(--color-primary-700); }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+
+  <div class="app">
+    <aside class="sidebar" aria-label="Điều hướng chính">
+      <div class="sidebar__brand">
+        <span class="sidebar__brand-logo" aria-hidden="true">NW</span>
+        <span class="sidebar__brand-name">NetWiz</span>
+      </div>
+      <nav class="sidebar__nav">
+        <p class="sidebar__section-title">Giảng dạy</p>
+        <a class="nav-link is-active" href="#" aria-current="page">
+          <span class="nav-link__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span>
+          <span class="nav-link__label">Tổng quan</span>
+        </a>
+        <a class="nav-link" href="#">
+          <span class="nav-link__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+          <span class="nav-link__label">Lớp học phần</span>
+        </a>
+        <a class="nav-link" href="#">
+          <span class="nav-link__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+          <span class="nav-link__label">Chấm bài</span>
+          <span class="badge badge--warning badge--plain">42</span>
+        </a>
+        <a class="nav-link" href="#">
+          <span class="nav-link__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></span>
+          <span class="nav-link__label">Phân tích lớp</span>
+        </a>
+        <a class="nav-link" href="#">
+          <span class="nav-link__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+          <span class="nav-link__label">Ngân hàng bài tập</span>
+        </a>
+        <p class="sidebar__section-title">Hệ thống</p>
+        <a class="nav-link" href="#">
+          <span class="nav-link__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>
+          <span class="nav-link__label">Cài đặt</span>
+        </a>
+      </nav>
+      <div class="sidebar__footer">NetWiz v1.0 · CSE122<br>Đăng xuất</div>
+    </aside>
+    <div class="sidebar-overlay" aria-hidden="true"></div>
+
+    <div class="app__main">
+      <header class="header">
+        <button class="icon-btn" type="button" data-sidebar-toggle aria-label="Mở/ẩn menu" aria-expanded="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div>
+          <p class="header__title">Bảng điều khiển</p>
+          <p class="header__breadcrumb">Giảng viên · Học kỳ 2, 2026–2027</p>
+        </div>
+        <div class="header__search">
+          <label class="sr-only" for="search">Tìm kiếm</label>
+          <input class="form-control" id="search" type="search" placeholder="Tìm lớp, sinh viên, bài tập…">
+        </div>
+        <div class="header__actions">
+          <button class="icon-btn" type="button" aria-label="Thông báo (3 mới)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          </button>
+          <a class="header__user" href="#">
+            <span class="avatar">TN</span>
+            <span class="header__user-name">Thầy Nam</span>
+          </a>
+        </div>
+      </header>
+
+      <main id="main" class="page">
+        <div class="page-header">
+          <div>
+            <h1 class="page-header__title">Chào buổi sáng, Thầy Nam</h1>
+            <p class="page-header__subtitle">Thứ Ba, 08/12/2026 · Bạn có 42 bài nộp đang chờ chấm.</p>
+          </div>
+          <div class="page-header__actions">
+            <button class="btn btn--outline" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Tạo bài tập
+            </button>
+            <button class="btn btn--primary" type="button" data-toast="info" data-toast-title="Chấm bài" data-toast-message="Đang mở hàng đợi 42 bài nộp.">Chấm bài ngay</button>
+          </div>
+        </div>
+
+        <div class="grid-12">
+          <div class="stat-card col-3">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Lớp đang dạy</span>
+              <span class="stat-card__icon stat-card__icon--info" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              </span>
+            </div>
+            <p class="stat-card__value">3</p>
+            <p class="stat-card__delta">Học kỳ 2 · 2026–2027</p>
+          </div>
+          <div class="stat-card col-3">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Sinh viên</span>
+              <span class="stat-card__icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+            </div>
+            <p class="stat-card__value">128</p>
+            <p class="stat-card__delta">▲ 6 sinh viên tuần này</p>
+          </div>
+          <div class="stat-card col-3">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Bài chờ chấm</span>
+              <span class="stat-card__icon stat-card__icon--warning" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              </span>
+            </div>
+            <p class="stat-card__value">42</p>
+            <p class="stat-card__delta stat-card__delta--down">12 bài quá hạn</p>
+          </div>
+          <div class="stat-card col-3">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Điểm trung bình</span>
+              <span class="stat-card__icon stat-card__icon--success" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+              </span>
+            </div>
+            <p class="stat-card__value">7,8</p>
+            <p class="stat-card__delta">▲ 0,3 so với học kỳ trước</p>
+          </div>
+
+          <div class="card col-8">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title">Lớp học phần</h2>
+                <p class="card__subtitle">Tiến độ và bài chờ chấm theo lớp</p>
+              </div>
+              <a class="btn btn--ghost btn--sm" href="#">Xem tất cả</a>
+            </div>
+            <div class="table-wrapper">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Lớp</th>
+                    <th scope="col">Sĩ số</th>
+                    <th scope="col">Tiến độ</th>
+                    <th scope="col">Chờ chấm</th>
+                    <th scope="col">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="course-name">CSE122.Q11</span><br><span class="caption subtle">Thứ 3, 5 · 07:30–09:50</span></td>
+                    <td class="table__cell--number">42</td>
+                    <td style="min-width: 160px">
+                      <div class="progress"><div class="progress__track"><div class="progress__bar" style="width: 76%"></div></div><span class="progress__label">76%</span></div>
+                    </td>
+                    <td><span class="badge badge--warning">18</span></td>
+                    <td><span class="badge badge--success">Đang dạy</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="course-name">CSE122.Q12</span><br><span class="caption subtle">Thứ 4, 6 · 09:00–11:20</span></td>
+                    <td class="table__cell--number">45</td>
+                    <td style="min-width: 160px">
+                      <div class="progress"><div class="progress__track"><div class="progress__bar" style="width: 64%"></div></div><span class="progress__label">64%</span></div>
+                    </td>
+                    <td><span class="badge badge--warning">15</span></td>
+                    <td><span class="badge badge--success">Đang dạy</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="course-name">CSE122.Q09</span><br><span class="caption subtle">Thứ 2, 7 · 13:00–15:20</span></td>
+                    <td class="table__cell--number">41</td>
+                    <td style="min-width: 160px">
+                      <div class="progress"><div class="progress__track"><div class="progress__bar progress__bar--success" style="width: 92%"></div></div><span class="progress__label">92%</span></div>
+                    </td>
+                    <td><span class="badge badge--info">9</span></td>
+                    <td><span class="badge badge--info">Sắp kết thúc</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card col-4">
+            <div class="card__header">
+              <h2 class="card__title">Lịch tháng 12</h2>
+              <span class="badge badge--primary badge--plain">2026</span>
+            </div>
+            <div class="card__body">
+              <div class="cal-head">
+                <button class="icon-btn" type="button" aria-label="Tháng trước">‹</button>
+                <span class="cal-head__month">Tháng 12, 2026</span>
+                <button class="icon-btn" type="button" aria-label="Tháng sau">›</button>
+              </div>
+              <div class="calendar" role="grid" aria-label="Lịch tháng 12 năm 2026">
+                <span class="calendar__weekday">T2</span><span class="calendar__weekday">T3</span><span class="calendar__weekday">T4</span><span class="calendar__weekday">T5</span><span class="calendar__weekday">T6</span><span class="calendar__weekday">T7</span><span class="calendar__weekday">CN</span>
+                <span class="calendar__day subtle">30</span><span class="calendar__day">1</span><span class="calendar__day">2</span><span class="calendar__day">3</span><span class="calendar__day calendar__day--event">4</span><span class="calendar__day">5</span><span class="calendar__day">6</span>
+                <span class="calendar__day">7</span><span class="calendar__day calendar__day--today calendar__day--event">8</span><span class="calendar__day">9</span><span class="calendar__day calendar__day--event">10</span><span class="calendar__day">11</span><span class="calendar__day">12</span><span class="calendar__day">13</span>
+                <span class="calendar__day">14</span><span class="calendar__day calendar__day--event">15</span><span class="calendar__day">16</span><span class="calendar__day">17</span><span class="calendar__day">18</span><span class="calendar__day">19</span><span class="calendar__day">20</span>
+                <span class="calendar__day">21</span><span class="calendar__day">22</span><span class="calendar__day">23</span><span class="calendar__day">24</span><span class="calendar__day">25</span><span class="calendar__day">26</span><span class="calendar__day">27</span>
+                <span class="calendar__day">28</span><span class="calendar__day">29</span><span class="calendar__day">30</span><span class="calendar__day">31</span><span class="calendar__day subtle">1</span><span class="calendar__day subtle">2</span><span class="calendar__day subtle">3</span>
+              </div>
+              <div class="mt-4">
+                <div class="event">
+                  <div class="event__date"><span class="event__day">08</span><span class="event__month">Th12</span></div>
+                  <div><p class="small strong">Chấm Chương 3 – Q11</p><p class="caption subtle">14:00 · 18 bài nộp</p></div>
+                </div>
+                <div class="event">
+                  <div class="event__date"><span class="event__day">10</span><span class="event__month">Th12</span></div>
+                  <div><p class="small strong">Q11 – Tầng vận chuyển</p><p class="caption subtle">07:30 · Phòng A2.301</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card col-8">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title">Tiến độ chương 1–5</h2>
+                <p class="card__subtitle">Tỷ lệ sinh viên hoàn thành bài tập mỗi chương · CSE122.Q11</p>
+              </div>
+              <span class="badge badge--primary badge--plain">42 SV</span>
+            </div>
+            <div class="card__body">
+              <div class="bar-chart" role="img" aria-label="Tiến độ chương 1 đến 5: 92, 76, 48, 30 và 12 phần trăm">
+                <div class="bar-chart__item"><div class="bar-chart__bar progress__bar--success" style="--bar-height: 92%"></div><span class="bar-chart__label">Chương 1</span></div>
+                <div class="bar-chart__item"><div class="bar-chart__bar" style="--bar-height: 76%"></div><span class="bar-chart__label">Chương 2</span></div>
+                <div class="bar-chart__item"><div class="bar-chart__bar" style="--bar-height: 48%"></div><span class="bar-chart__label">Chương 3</span></div>
+                <div class="bar-chart__item"><div class="bar-chart__bar bar-chart__bar--secondary" style="--bar-height: 30%"></div><span class="bar-chart__label">Chương 4</span></div>
+                <div class="bar-chart__item"><div class="bar-chart__bar bar-chart__bar--muted" style="--bar-height: 12%"></div><span class="bar-chart__label">Chương 5</span></div>
+              </div>
+              <div class="chart-legend mt-4">
+                <span class="chart-legend__item"><span class="chart-legend__dot"></span> Đang học</span>
+                <span class="chart-legend__item"><span class="chart-legend__dot chart-legend__dot--secondary"></span> Sắp mở</span>
+                <span class="chart-legend__item"><span class="chart-legend__dot chart-legend__dot--muted"></span> Chưa mở</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card col-4">
+            <div class="card__header">
+              <h2 class="card__title">Bài tập cần chấm</h2>
+              <a class="btn btn--ghost btn--sm" href="#">Tất cả</a>
+            </div>
+            <div class="list">
+              <div class="list__item">
+                <div class="list__main">
+                  <p class="list__title">Tính subnet – Chương 3</p>
+                  <p class="list__meta">Q11 · 18 bài · hạn 10/12</p>
+                </div>
+                <span class="badge badge--warning">Chờ</span>
+              </div>
+              <div class="list__item">
+                <div class="list__main">
+                  <p class="list__title">Mô phỏng TCP 3-way</p>
+                  <p class="list__meta">Q12 · 15 bài · hạn 09/12</p>
+                </div>
+                <span class="badge badge--danger">Quá hạn</span>
+              </div>
+              <div class="list__item">
+                <div class="list__main">
+                  <p class="list__title">Tô pô mạng LAN</p>
+                  <p class="list__meta">Q09 · 9 bài · hạn 12/12</p>
+                </div>
+                <span class="badge badge--info">Đang chấm</span>
+              </div>
+            </div>
+            <div class="card__footer">
+              <button class="btn btn--primary btn--block" type="button">Vào hàng đợi chấm bài</button>
+            </div>
+          </div>
+
+          <div class="card col-8">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title">Thống kê điểm</h2>
+                <p class="card__subtitle">Phân bố điểm giữa kỳ · 128 sinh viên · TB 7,8</p>
+              </div>
+              <span class="badge badge--success">▲ 0,3</span>
+            </div>
+            <div class="card__body">
+              <div class="bar-chart" role="img" aria-label="Phân bố điểm: dưới 5 là 8%, 5 đến 6.4 là 14%, 6.5 đến 7.9 là 38%, 8 đến 8.9 là 27%, 9 đến 10 là 13%">
+                <div class="bar-chart__item"><div class="bar-chart__bar bar-chart__bar--muted" style="--bar-height: 20%"></div><span class="bar-chart__label">&lt; 5</span></div>
+                <div class="bar-chart__item"><div class="bar-chart__bar bar-chart__bar--muted" style="--bar-height: 36%"></div><span class="bar-chart__label">5–6,4</span></div>
+                <div class="bar-chart__item"><div class="bar-chart__bar" style="--bar-height: 94%"></div><span class="bar-chart__label">6,5–7,9</span></div>
+                <div class="bar-chart__item"><div class="bar-chart__bar progress__bar--success" style="--bar-height: 68%"></div><span class="bar-chart__label">8–8,9</span></div>
+                <div class="bar-chart__item"><div class="bar-chart__bar progress__bar--success" style="--bar-height: 34%"></div><span class="bar-chart__label">9–10</span></div>
+              </div>
+              <div class="chart-legend mt-4">
+                <span class="chart-legend__item"><span class="chart-legend__dot chart-legend__dot--muted"></span> Cần hỗ trợ (22%)</span>
+                <span class="chart-legend__item"><span class="chart-legend__dot"></span> Đạt (38%)</span>
+                <span class="chart-legend__item"><span class="chart-legend__dot" style="background: var(--color-success)"></span> Tốt (40%)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card col-4">
+            <div class="card__header"><h2 class="card__title">Hoạt động gần đây</h2></div>
+            <div class="card__body">
+              <div class="timeline">
+                <div class="timeline__item">
+                  <p>Trần Thị Bình nộp <strong>Bài tập Chương 3</strong></p>
+                  <span class="timeline__time">5 phút trước · Q11</span>
+                </div>
+                <div class="timeline__item">
+                  <p>Lê Cường hoàn thành <strong>Mô phỏng TCP</strong></p>
+                  <span class="timeline__time">26 phút trước · Q12</span>
+                </div>
+                <div class="timeline__item">
+                  <p>Bạn đã công bố điểm <strong>Chương 2</strong></p>
+                  <span class="timeline__time">2 giờ trước · Q09</span>
+                </div>
+                <div class="timeline__item">
+                  <p>3 sinh viên mới tham gia <strong>CSE122.Q12</strong></p>
+                  <span class="timeline__time">Hôm qua</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-stack" aria-live="polite"></div>
+  <script src="../../../js/ui.js" defer></script>
+</body>
+</html>

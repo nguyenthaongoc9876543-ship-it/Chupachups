@@ -1,0 +1,14 @@
+{
+  "name": "NetWiz SV3 Fixer",
+  "id": "9000000000000000001",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["ws://localhost:3055"],
+    "devAllowedDomains": ["ws://localhost:3055"],
+    "reasoning": "Kết nối tới cầu nối AI chạy trên chính máy này (localhost)."
+  }
+}

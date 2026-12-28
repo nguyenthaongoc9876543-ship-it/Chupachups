@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mockup mobile 375 · Dashboard GV &amp; Admin | NetWiz</title>
+  <link rel="stylesheet" href="../../../css/style.css">
+  <link rel="stylesheet" href="../../../css/responsive.css">
+  <style>
+    .phones { display: flex; flex-wrap: wrap; gap: var(--space-8); justify-content: center; padding: var(--space-6) 0; }
+    .phone { width: 375px; max-width: 100%; }
+    .phone__caption { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-3); font-size: var(--fs-14); font-weight: var(--fw-semibold); }
+    .phone__frame { border: 8px solid var(--color-neutral-900); border-radius: 32px; overflow: hidden; background: var(--color-neutral-900); box-shadow: var(--shadow-lg); }
+    .phone__frame iframe { display: block; width: 100%; height: 720px; border: 0; background: var(--color-bg); }
+    .phone__note { margin-top: var(--space-2); font-size: var(--fs-12); color: var(--color-text-subtle); }
+    .notice-card { max-width: 880px; margin-inline: auto; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+
+  <header class="header">
+    <div class="cluster" style="gap: var(--space-3)">
+      <span class="sidebar__brand-logo" aria-hidden="true">NW</span>
+      <div>
+        <p class="header__title">Mockup mobile · 375px</p>
+        <p class="header__breadcrumb">Dashboard Giảng viên &amp; Admin · sidebar off-canvas, bảng cuộn ngang</p>
+      </div>
+    </div>
+    <div class="header__actions">
+      <a class="btn btn--ghost btn--sm" href="../teacher-dashboard.html">Bản 1440 GV</a>
+      <a class="btn btn--outline btn--sm" href="../admin-dashboard.html">Bản 1440 Admin</a>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <div class="notice-card">
+      <div class="alert alert--info mb-4">
+        <span aria-hidden="true">i</span>
+        <p>Khung dưới đây rộng đúng 375px và nhúng trang thật, nên bạn thấy chính giao diện responsive. Bấm nút ☰ trên mỗi khung để mở sidebar off-canvas; bảng tài khoản cuộn ngang trong khung.</p>
+      </div>
+    </div>
+
+    <div class="phones">
+      <div class="phone">
+        <div class="phone__caption">
+          <span>Dashboard Giảng viên</span>
+          <span class="badge badge--primary badge--plain">375 × 812</span>
+        </div>
+        <div class="phone__frame">
+          <iframe src="teacher-dashboard.html" title="Dashboard Giảng viên bản mobile 375px" loading="lazy"></iframe>
+        </div>
+        <p class="phone__note">Sidebar ẩn mặc định · 1 cột · biểu đồ và lịch co lại · nút cao ≥44px.</p>
+      </div>
+
+      <div class="phone">
+        <div class="phone__caption">
+          <span>Dashboard Admin</span>
+          <span class="badge badge--primary badge--plain">375 × 812</span>
+        </div>
+        <div class="phone__frame">
+          <iframe src="admin-dashboard.html" title="Dashboard Admin bản mobile 375px" loading="lazy"></iframe>
+        </div>
+        <p class="phone__note">Bảng tài khoản nằm trong .table-wrapper, cuộn ngang trong khung, không phá layout trang.</p>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xây tô pô - NetWiz | CSE122</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/topology.css" />
+</head>
+<body>
+  <main class="page" id="main">
+    <div class="error-banner" id="loadError" role="alert" hidden>
+      <div>
+        <strong>Không tải được dữ liệu sơ đồ mạng.</strong>
+        <span> Kiểm tra kết nối và thử lại để tiếp tục chỉnh sửa.</span>
+      </div>
+      <button class="btn btn-danger-outline" type="button" id="retry">Thử lại</button>
+    </div>
+
+    <div class="content">
+      <div>
+        <div class="breadcrumb">Học phần CSE122 / Sinh viên</div>
+        <h1 class="page-title">Xây dựng sơ đồ mạng</h1>
+        <p class="page-subtitle">Thiết kế và kiểm tra kết nối giữa các thiết bị trong bài thực hành.</p>
+      </div>
+
+      <div class="action-bar">
+        <div class="lab-info">
+          <strong id="labName">Lab 03 - Mạng văn phòng 2 VLAN</strong>
+          <span class="status-pill" id="status">Đã lưu</span>
+        </div>
+        <div class="action-buttons">
+          <button class="btn" type="button" id="undo" disabled>Hoàn tác</button>
+          <button class="btn" type="button" id="draft">Lưu nháp</button>
+          <button class="btn" type="button" id="save">Lưu sơ đồ</button>
+          <button class="btn btn-primary" type="button" id="check">Chạy kiểm tra</button>
+        </div>
+      </div>
+
+      <div class="loading-card" id="loading" hidden>Đang tải dữ liệu sơ đồ mạng…</div>
+
+      <section class="editor-grid" id="editor">
+        <aside class="card palette-panel">
+          <div class="panel-title">Thiết bị</div>
+          <div id="palette"></div>
+          <p class="palette-hint">Kéo thả thiết bị vào vùng thiết kế, rồi dùng công cụ Kéo cáp để nối.</p>
+        </aside>
+
+        <div class="card canvas-panel">
+          <div class="canvas-header">
+            <div class="panel-title" style="margin:0">Không gian thiết kế</div>
+            <span class="device-count" id="count">0 thiết bị</span>
+          </div>
+          <div class="canvas-area">
+            <div class="canvas-toolbar">
+              <button type="button" data-mode="select" aria-pressed="true">Chọn</button>
+              <button type="button" data-mode="cable" aria-pressed="false">Kéo cáp</button>
+              <button type="button" id="remove" disabled>Xoá</button>
+            </div>
+
+            <svg id="canvas" viewBox="0 0 680 580" aria-label="Sơ đồ mạng SVG"></svg>
+
+            <div class="empty-overlay" id="empty" hidden>
+              <div class="empty-card">
+                <h3>Chưa có sơ đồ mạng</h3>
+                <p>Bấm hoặc kéo thả thiết bị từ thanh bên trái vào đây để bắt đầu.</p>
+              </div>
+            </div>
+
+            <div class="zoom-controls">
+              <button type="button" id="zoomOut" aria-label="Thu nhỏ">−</button>
+              <span id="zoom">100%</span>
+              <button type="button" id="zoomIn" aria-label="Phóng to">+</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="card props-panel">
+          <div class="panel-title" style="margin:0">Thuộc tính thiết bị</div>
+          <p class="props-empty" id="noSelection">Chọn một thiết bị trên sơ đồ để xem và chỉnh sửa cấu hình.</p>
+
+          <form id="props" hidden novalidate>
+            <div class="form-group">
+              <label for="propName">Tên thiết bị</label>
+              <input id="propName" name="name" type="text" />
+            </div>
+            <div class="form-group" id="portField" hidden>
+              <label for="propPort">Interface</label>
+              <select id="propPort" name="port"></select>
+            </div>
+            <div class="form-group">
+              <label for="propIp">Địa chỉ IP</label>
+              <input id="propIp" name="ip" type="text" placeholder="VD: 192.168.10.1" />
+            </div>
+            <div class="form-group">
+              <label for="propMask">Subnet mask</label>
+              <input id="propMask" name="mask" type="text" placeholder="VD: 255.255.255.0" />
+            </div>
+            <p class="form-error" id="formError" hidden></p>
+            <button class="btn btn-primary" type="submit">Áp dụng</button>
+          </form>
+
+          <div class="routing-box" id="routing" hidden>
+            <strong>Bảng định tuyến</strong>
+            <pre></pre>
+          </div>
+
+          <ul id="results" aria-live="polite"></ul>
+        </aside>
+      </section>
+    </div>
+  </main>
+  <script src="../../js/api.js" defer></script>
+  <script src="../../js/main.js" defer></script>
+  <script src="../../js/ui.js" defer></script>
+  <script src="../../js/modules/topology.js" defer></script>
+</body>
+</html>

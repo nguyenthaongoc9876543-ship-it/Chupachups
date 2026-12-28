@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Góp ý chủ đề - NetWiz | CSE122</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/visitor-topic-feedback.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-badge">NW</div>
+        <span>NetWiz</span>
+      </a>
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a href="index.html">Trang chủ</a>
+        <a href="visitor-packet-preview.html">Mô phỏng mẫu</a>
+        <a href="visitor-topic-feedback.html" class="active">Góp ý chủ đề</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="../common/login.html" class="btn btn-primary">Đăng nhập</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="error-banner" id="errorBanner" role="alert" hidden>
+    <div class="container error-banner-inner">
+      <div class="error-banner-left">
+        <span class="error-icon" aria-hidden="true">⚠</span>
+        <div>
+          <strong>Không thể gửi hoặc tải danh sách góp ý</strong>
+          <span>Máy chủ tạm thời không phản hồi. Nội dung bạn nhập vẫn được giữ lại, hãy thử lại sau ít phút.</span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-danger-outline" id="retryBtn">Thử lại</button>
+    </div>
+  </div>
+
+  <main class="page-main">
+    <div class="container">
+      <div class="page-head">
+        <h1>Góp ý chủ đề</h1>
+        <p>Đề xuất chủ đề hoặc giao thức bạn muốn NetWiz bổ sung. Giảng viên xem xét mỗi tuần.</p>
+      </div>
+
+      <section class="card empty-card" id="emptyState" hidden>
+        <h2>Chưa có chủ đề nào được góp ý</h2>
+        <p>Hãy là người đầu tiên đề xuất chủ đề hoặc giao thức bạn muốn NetWiz bổ sung.</p>
+        <button type="button" class="btn btn-primary" id="firstProposalBtn">Gửi đề xuất đầu tiên</button>
+      </section>
+
+      <section class="topic-grid" id="loadingState" hidden aria-label="Đang tải danh sách góp ý">
+        <div class="card form-card is-skeleton"></div>
+        <div class="card list-card is-skeleton"></div>
+      </section>
+
+      <section class="topic-grid" id="normalState">
+        <div class="card form-card">
+          <h2>Đề xuất chủ đề mới</h2>
+          <form id="proposalForm" novalidate>
+            <div class="field">
+              <label for="topicTitle">Tên chủ đề / giao thức</label>
+              <input type="text" id="topicTitle" name="topicTitle" placeholder="Ví dụ: BGP, IPv6, QUIC" required />
+            </div>
+            <div class="field">
+              <label for="topicCategory">Phân loại</label>
+              <select id="topicCategory" name="topicCategory" required>
+                <option value="" selected disabled>Chọn phân loại</option>
+                <option value="Định tuyến">Định tuyến</option>
+                <option value="Địa chỉ & IP">Địa chỉ & IP</option>
+                <option value="Giao thức tầng ứng dụng">Giao thức tầng ứng dụng</option>
+                <option value="Chuyển mạch & VLAN">Chuyển mạch & VLAN</option>
+                <option value="Bảo mật mạng">Bảo mật mạng</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="topicDesc">Mô tả chi tiết</label>
+              <textarea id="topicDesc" name="topicDesc" rows="4" placeholder="Bạn muốn học điều gì về chủ đề này?"></textarea>
+            </div>
+            <div class="form-feedback" id="formFeedback" role="status" aria-live="polite" hidden></div>
+            <button type="submit" class="btn btn-primary submit-btn" id="submitBtn">Gửi đề xuất</button>
+          </form>
+        </div>
+
+        <aside class="card list-card">
+          <div class="list-header">
+            <h2>Chủ đề đã góp ý</h2>
+            <span class="topic-count" id="topicCount">5 chủ đề</span>
+          </div>
+          <ul class="topic-list" id="topicList"></ul>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <div class="demo-bar" aria-label="Chuyển trạng thái xem trước">
+    <span>Trạng thái:</span>
+    <button type="button" data-state="normal" class="active">Thường</button>
+    <button type="button" data-state="loading">Đang tải</button>
+    <button type="button" data-state="empty">Rỗng</button>
+    <button type="button" data-state="error">Lỗi</button>
+  </div>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/modules/visitor-topic-feedback.js"></script>
+</body>
+</html>

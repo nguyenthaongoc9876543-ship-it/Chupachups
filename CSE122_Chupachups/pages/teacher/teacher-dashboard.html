@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bảng điều khiển giảng viên | NetWiz</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="../../css/teacher.css">
+</head>
+<body>
+  <main id="main" class="page">
+    <div class="page-header">
+      <div>
+        <h1 class="page-header__title">Bảng điều khiển giảng viên</h1>
+        <p class="page-header__subtitle" id="td-updated">Đang tải dữ liệu…</p>
+      </div>
+      <div class="page-header__actions">
+        <a class="btn btn--outline" href="teacher-exercise-build.html">Tạo bài tập</a>
+        <a class="btn btn--primary" href="teacher-grading.html">Chấm bài ngay</a>
+      </div>
+    </div>
+
+    <div class="alert alert--danger mb-4" id="td-error" role="alert" hidden>
+      <span aria-hidden="true">⚠</span>
+      <div>
+        <p class="strong">Không tải được dữ liệu giảng dạy</p>
+        <p class="caption" id="td-error-text">Kiểm tra kết nối và thử lại.</p>
+      </div>
+      <button class="btn btn--outline btn--sm" id="td-retry" type="button" style="margin-left: auto">Thử lại</button>
+    </div>
+
+    <p class="sr-only" id="td-status" role="status" aria-live="polite">Đang tải dữ liệu…</p>
+
+    <section class="grid-12" id="td-stats" aria-label="Số liệu giảng dạy" aria-busy="true">
+      <div class="stat-card col-3">
+        <div class="stat-card__top">
+          <span class="stat-card__label">Lớp đang dạy</span>
+          <span class="stat-card__icon stat-card__icon--info" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></span>
+        </div>
+        <p class="stat-card__value" data-stat="classes" aria-label="Đang tải">…</p>
+        <p class="stat-card__delta" data-stat-delta="classes">Đang tải…</p>
+      </div>
+      <div class="stat-card col-3">
+        <div class="stat-card__top">
+          <span class="stat-card__label">Sinh viên</span>
+          <span class="stat-card__icon stat-card__icon--success" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        </div>
+        <p class="stat-card__value" data-stat="students" aria-label="Đang tải">…</p>
+        <p class="stat-card__delta" data-stat-delta="students">Đang tải…</p>
+      </div>
+      <div class="stat-card col-3">
+        <div class="stat-card__top">
+          <span class="stat-card__label">Bài chờ chấm</span>
+          <span class="stat-card__icon stat-card__icon--warning" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+        </div>
+        <p class="stat-card__value" data-stat="pending" aria-label="Đang tải">…</p>
+        <p class="stat-card__delta" data-stat-delta="pending">Đang tải…</p>
+      </div>
+      <div class="stat-card col-3">
+        <div class="stat-card__top">
+          <span class="stat-card__label">Điểm trung bình</span>
+          <span class="stat-card__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></span>
+        </div>
+        <p class="stat-card__value" data-stat="avg" aria-label="Đang tải">…</p>
+        <p class="stat-card__delta" data-stat-delta="avg">Đang tải…</p>
+      </div>
+    </section>
+
+    <div class="grid-12 mt-4">
+      <section class="card col-8" aria-labelledby="td-courses-title">
+        <div class="card__header">
+          <div>
+            <h2 class="card__title" id="td-courses-title">Học phần phụ trách</h2>
+            <p class="card__subtitle">Lớp học phần, số lớp và trạng thái giảng dạy</p>
+          </div>
+          <a class="btn btn--outline btn--sm" href="teacher-topology-builder.html">Xây tô pô mẫu</a>
+        </div>
+        <div class="table-wrapper">
+          <table class="table">
+            <caption class="sr-only">Danh sách học phần giảng viên phụ trách</caption>
+            <thead>
+              <tr>
+                <th scope="col">Học phần</th>
+                <th scope="col" class="table__cell--number">Số lớp</th>
+                <th scope="col" class="table__cell--number">Bài học</th>
+                <th scope="col">Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="td-courses-body">
+              <tr><td colspan="4"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải học phần…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card col-4" aria-labelledby="td-pending-title">
+        <div class="card__header">
+          <div>
+            <h2 class="card__title" id="td-pending-title">Bài nộp chờ chấm</h2>
+            <p class="card__subtitle">Bài nộp mới nhất trước</p>
+          </div>
+        </div>
+        <div class="card__body card__body--flush" id="td-pending-body">
+          <p class="muted" style="padding: var(--space-5)"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải bài nộp…</p>
+        </div>
+      </section>
+
+      <section class="card col-8" aria-labelledby="td-exercises-title">
+        <div class="card__header">
+          <div>
+            <h2 class="card__title" id="td-exercises-title">Bài tập đã giao</h2>
+            <p class="card__subtitle">Bài tập giảng viên đã tạo và số bài nộp nhận được</p>
+          </div>
+          <a class="btn btn--outline btn--sm" href="teacher-exercise-build.html">Xem tất cả</a>
+        </div>
+        <div class="table-wrapper">
+          <table class="table">
+            <caption class="sr-only">Danh sách bài tập đã giao</caption>
+            <thead>
+              <tr>
+                <th scope="col">Bài tập</th>
+                <th scope="col">Loại</th>
+                <th scope="col">Hạn nộp</th>
+                <th scope="col" class="table__cell--number">Bài nộp</th>
+                <th scope="col">Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="td-exercises-body">
+              <tr><td colspan="5"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải bài tập…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card col-4" aria-labelledby="td-notif-title">
+        <div class="card__header">
+          <h2 class="card__title" id="td-notif-title">Thông báo của tôi</h2>
+        </div>
+        <div class="card__body" id="td-notif-body">
+          <p class="muted"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải thông báo…</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js" defer></script>
+  <script src="../../js/ui.js" defer></script>
+  <script src="../../js/modules/teacher-dashboard.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preview &amp; QA · NetWiz Design System</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <style>
+    .preview-note { display: flex; gap: var(--space-3); align-items: flex-start; }
+    .preview-frame { border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface); box-shadow: var(--shadow-sm); }
+    .preview-frame iframe { display: block; width: 100%; height: 780px; border: 0; background: var(--color-bg); }
+    .device-strip { display: flex; gap: var(--space-5); overflow-x: auto; padding-bottom: var(--space-3); -webkit-overflow-scrolling: touch; }
+    .device { flex: 0 0 auto; }
+    .device__label { margin-bottom: var(--space-2); font-size: var(--fs-12); font-weight: var(--fw-semibold); color: var(--color-text-muted); }
+    .device__screen { border: 6px solid var(--color-neutral-800); border-radius: var(--radius-lg); overflow: hidden; background: var(--color-neutral-800); }
+    .device__screen iframe { display: block; height: 560px; border: 0; background: var(--color-bg); }
+    .device--768 .device__screen iframe { width: 768px; }
+    .device--480 .device__screen iframe { width: 480px; }
+    .device--375 .device__screen iframe { width: 375px; }
+    .device--320 .device__screen iframe { width: 320px; }
+    .audit-list { display: grid; gap: var(--space-2); font-size: var(--fs-14); }
+    .audit-list li { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); }
+    .audit-list li:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+
+  <header class="header">
+    <div class="cluster" style="gap: var(--space-3)">
+      <span class="sidebar__brand-logo" aria-hidden="true">NW</span>
+      <div>
+        <p class="header__title">Preview &amp; QA</p>
+        <p class="header__breadcrumb">Mọi component + 2 dashboard · 1440 / 768 / 480 / 375 / 320</p>
+      </div>
+    </div>
+    <div class="header__actions">
+      <a class="btn btn--ghost btn--sm" href="design-system.html">Style guide</a>
+      <a class="btn btn--outline btn--sm" href="figma-spec.md">Figma spec</a>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <div class="page-header">
+      <div>
+        <h1 class="page-header__title">Kiểm thử giao diện</h1>
+        <p class="page-header__subtitle">Trang này nạp đúng css/style.css + css/responsive.css. Kéo cửa sổ hoặc xem các khung bên dưới để kiểm tra từng kích thước.</p>
+      </div>
+    </div>
+
+    <div class="alert alert--warning mb-6">
+      <span aria-hidden="true">!</span>
+      <p>Nếu khung nhúng trống khi mở bằng file://, hãy chạy <code>npx serve .</code> hoặc Live Server ở thư mục gốc, rồi mở <code>design/preview.html</code>. Các trang mockup vẫn mở trực tiếp được.</p>
+    </div>
+
+    <!-- ============ COMPONENT ============ -->
+    <section class="mb-6">
+      <h2 class="section-title">1. Component</h2>
+
+      <div class="grid grid--2 mb-4">
+        <div class="card">
+          <div class="card__header"><h3 class="card__title">Nút — biến thể &amp; size</h3></div>
+          <div class="card__body">
+            <div class="cluster mb-4">
+              <button class="btn btn--primary" type="button">Primary</button>
+              <button class="btn btn--secondary" type="button">Secondary</button>
+              <button class="btn btn--outline" type="button">Outline</button>
+              <button class="btn btn--ghost" type="button">Ghost</button>
+              <button class="btn btn--danger" type="button">Danger</button>
+            </div>
+            <div class="cluster mb-4">
+              <button class="btn btn--primary btn--sm" type="button">Nhỏ 32</button>
+              <button class="btn btn--primary" type="button">Vừa 40</button>
+              <button class="btn btn--primary btn--lg" type="button">Lớn 48</button>
+            </div>
+            <div class="cluster">
+              <button class="btn btn--primary" type="button" disabled>Disabled</button>
+              <button class="btn btn--outline" type="button" disabled>Disabled</button>
+              <button class="icon-btn icon-btn--bordered" type="button" aria-label="Thông báo">♟</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__header"><h3 class="card__title">Badge, alert, toast</h3></div>
+          <div class="card__body">
+            <div class="cluster mb-4">
+              <span class="badge">Mặc định</span>
+              <span class="badge badge--success">Hoàn thành</span>
+              <span class="badge badge--warning">Đang chờ</span>
+              <span class="badge badge--danger">Từ chối</span>
+              <span class="badge badge--info">Đang chấm</span>
+            </div>
+            <div class="stack mb-4">
+              <div class="alert alert--success"><span aria-hidden="true">✓</span><p>Đồng bộ dữ liệu thành công.</p></div>
+              <div class="alert alert--danger"><span aria-hidden="true">⚠</span><p>Không kết nối được mock API.</p></div>
+            </div>
+            <div class="cluster">
+              <button class="btn btn--outline" type="button" data-toast="success" data-toast-title="Đã lưu" data-toast-message="Thay đổi đã được lưu.">Toast success</button>
+              <button class="btn btn--outline" type="button" data-toast="error" data-toast-title="Lỗi" data-toast-message="Tải dữ liệu thất bại.">Toast error</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid--2 mb-4">
+        <div class="card">
+          <div class="card__header"><h3 class="card__title">Biểu mẫu — 4 trạng thái</h3></div>
+          <div class="card__body">
+            <div class="form-group">
+              <label class="form-label" for="pv-a">Mặc định</label>
+              <input class="form-control" id="pv-a" type="text" placeholder="Nhập nội dung…">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pv-b">Lỗi</label>
+              <input class="form-control is-invalid" id="pv-b" type="email" value="sai-email" aria-invalid="true" aria-describedby="pv-b-msg">
+              <p class="form-error" id="pv-b-msg">Email không hợp lệ.</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pv-c">Vô hiệu hóa</label>
+              <input class="form-control" id="pv-c" type="text" value="Không sửa được" disabled>
+            </div>
+            <div class="form-group mb-0">
+              <span class="form-label">Chọn &amp; công tắc</span>
+              <label class="check"><input type="checkbox" checked> Nhận thông báo</label>
+              <label class="switch mt-2"><input type="checkbox" checked aria-label="Bật"><span class="switch__track"></span><span>Bật</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__header"><h3 class="card__title">Modal &amp; tiến độ</h3></div>
+          <div class="card__body stack">
+            <div class="cluster">
+              <button class="btn btn--outline" type="button" data-modal-open="#pv-modal">Mở modal xác nhận</button>
+            </div>
+            <div class="progress"><div class="progress__track"><div class="progress__bar" style="width: 68%"></div></div><span class="progress__label">68%</span></div>
+            <div class="progress"><div class="progress__track"><div class="progress__bar progress__bar--success" style="width: 92%"></div></div><span class="progress__label">92%</span></div>
+            <div class="progress"><div class="progress__track"><div class="progress__bar progress__bar--warning" style="width: 44%"></div></div><span class="progress__label">44%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__header"><h3 class="card__title">Bảng + phân trang</h3></div>
+        <div class="table-wrapper">
+          <table class="table">
+            <thead><tr><th scope="col">Lớp</th><th scope="col">Sĩ số</th><th scope="col">Trạng thái</th><th scope="col">Đăng nhập cuối</th></tr></thead>
+            <tbody>
+              <tr><td class="table__cell--mono">CSE122.Q11</td><td class="table__cell--number">42</td><td><span class="badge badge--success">Hoạt động</span></td><td class="table__cell--number">08/12/2026</td></tr>
+              <tr><td class="table__cell--mono">CSE122.Q12</td><td class="table__cell--number">45</td><td><span class="badge badge--warning">Chờ duyệt</span></td><td class="table__cell--number">07/12/2026</td></tr>
+              <tr><td class="table__cell--mono">CSE122.Q09</td><td class="table__cell--number">41</td><td><span class="badge badge--danger">Đã khóa</span></td><td class="table__cell--number">01/11/2026</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <nav class="pagination" aria-label="Phân trang">
+          <span>1–3 / 24</span>
+          <div class="pagination__list">
+            <button class="pagination__btn" type="button" disabled>‹</button>
+            <button class="pagination__btn is-active" type="button" aria-current="page">1</button>
+            <button class="pagination__btn" type="button">2</button>
+            <button class="pagination__btn" type="button">›</button>
+          </div>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ============ GIẢ LẬP THIẾT BỊ ============ -->
+    <section class="mb-6">
+      <h2 class="section-title">2. Giả lập kích thước (Dashboard Admin)</h2>
+      <p class="small muted mb-4">Cuộn ngang trong dải bên dưới. Không khung nào được vượt quá chiều rộng của chính nó (kiểm tra cuộn ngang trong iframe).</p>
+      <div class="device-strip">
+        <div class="device device--768">
+          <p class="device__label">768px · tablet</p>
+          <div class="device__screen"><iframe src="mockups/sv3/admin-dashboard.html" title="Admin 768" loading="lazy"></iframe></div>
+        </div>
+        <div class="device device--480">
+          <p class="device__label">480px · mobile</p>
+          <div class="device__screen"><iframe src="mockups/sv3/admin-dashboard.html" title="Admin 480" loading="lazy"></iframe></div>
+        </div>
+        <div class="device device--375">
+          <p class="device__label">375px · iPhone</p>
+          <div class="device__screen"><iframe src="mockups/sv3/admin-dashboard.html" title="Admin 375" loading="lazy"></iframe></div>
+        </div>
+        <div class="device device--320">
+          <p class="device__label">320px · tối thiểu</p>
+          <div class="device__screen"><iframe src="mockups/sv3/admin-dashboard.html" title="Admin 320" loading="lazy"></iframe></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="mb-6">
+      <h2 class="section-title">3. Dashboard (nhúng toàn chiều rộng)</h2>
+      <div class="stack">
+        <div>
+          <p class="section-title">Dashboard Giảng viên · frame 1440px</p>
+          <div class="preview-frame">
+            <iframe src="mockups/sv3/teacher-dashboard.html" title="Dashboard Giảng viên" loading="lazy"></iframe>
+          </div>
+        </div>
+        <div>
+          <p class="section-title">Dashboard Admin · frame 1440px</p>
+          <div class="preview-frame">
+            <iframe src="mockups/sv3/admin-dashboard.html" title="Dashboard Admin" loading="lazy"></iframe>
+          </div>
+        </div>
+        <div>
+          <p class="section-title">Bản mobile 375px của cả hai</p>
+          <div class="preview-frame">
+            <iframe src="mockups/sv3/mobile.html" title="Mockup mobile" loading="lazy" style="height: 900px"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-6">
+      <h2 class="section-title">4. Checklist kiểm thử</h2>
+      <div class="card">
+        <div class="card__body">
+          <ul class="audit-list">
+            <li><span>Cuộn ngang toàn trang ở 320 / 375px</span><span class="badge badge--success">Không</span></li>
+            <li><span>Bảng rộng nằm trong .table-wrapper</span><span class="badge badge--success">Có</span></li>
+            <li><span>Vùng chạm ≥ 44px ở ≤480px</span><span class="badge badge--success">Có</span></li>
+            <li><span>Font ô nhập ≥ 16px ở ≤480px</span><span class="badge badge--success">Có</span></li>
+            <li><span>Sidebar off-canvas + overlay ≤ 768px</span><span class="badge badge--success">Có</span></li>
+            <li><span>Màu chữ/nền đạt WCAG AA</span><span class="badge badge--success">Có</span></li>
+            <li><span>:focus-visible trên mọi control</span><span class="badge badge--success">Có</span></li>
+            <li><span>Không dùng !important</span><span class="badge badge--success">Có</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="pv-modal" role="dialog" aria-modal="true" aria-labelledby="pv-modal-title" aria-hidden="true">
+    <div class="modal__overlay"></div>
+    <div class="modal__dialog">
+      <div class="modal__header">
+        <div>
+          <h4 class="modal__title" id="pv-modal-title">Xác nhận thay đổi?</h4>
+          <p class="modal__description">Kiểm tra modal trên desktop và mobile.</p>
+        </div>
+        <button class="icon-btn" type="button" data-modal-close aria-label="Đóng">×</button>
+      </div>
+      <div class="modal__body">
+        <p class="small">Ở 480px trở xuống, modal gần như toàn màn hình và các nút xếp lại cho dễ bấm.</p>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--outline" type="button" data-modal-close>Hủy</button>
+        <button class="btn btn--primary" type="button" data-modal-close>Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" aria-live="polite"></div>
+  <script src="../js/ui.js" defer></script>
+</body>
+</html>

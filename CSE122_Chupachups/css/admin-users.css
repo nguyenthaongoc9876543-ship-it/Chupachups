@@ -1,0 +1,508 @@
+/* ==========================================================================
+   NetWiz – admin-users.css: Quản lý tài khoản (pages/admin/admin-user-management.html)
+   Dựa trên token và thành phần của style.css, dùng được cả giao diện sáng/tối.
+   ========================================================================== */
+
+/* ---------- Tiêu đề card theo màn hình ---------- */
+.users-title-mobile,
+.users-sub-mobile {
+  display: none;
+}
+
+/* ---------- Bộ lọc ---------- */
+.users-filters-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.users-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.users-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.users-field--search {
+  flex: 1 1 280px;
+}
+
+.users-field--role,
+.users-field--status {
+  flex: 0 1 200px;
+}
+
+.users-field__label {
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text-muted);
+}
+
+.users-field__control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.users-field__icon {
+  position: absolute;
+  left: var(--space-3);
+  display: inline-grid;
+  place-items: center;
+  color: var(--color-text-subtle);
+  pointer-events: none;
+}
+
+.users-field__icon + .form-control {
+  padding-left: 36px;
+}
+
+.users-filters__reset {
+  flex: none;
+}
+
+.users-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.users-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-medium);
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.users-chip:hover {
+  background-color: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.users-chip:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.users-chip.is-active {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-50);
+  color: var(--color-primary-800);
+}
+
+/* ---------- Bảng tài khoản (desktop / tablet) ---------- */
+.users-table {
+  min-width: 820px;
+}
+
+.users-person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.users-name {
+  font-weight: var(--fw-semibold);
+  color: var(--color-text);
+}
+
+.users-email {
+  color: var(--color-text-muted);
+}
+
+.users-col-lastlogin {
+  white-space: nowrap;
+}
+
+.users-lastlogin {
+  font-size: var(--fs-14);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.users-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.users-action {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--color-primary-700);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-medium);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.users-action:hover {
+  background-color: var(--color-primary-50);
+}
+
+.users-action[data-action="lock"] {
+  color: var(--color-danger-700);
+}
+
+.users-action[data-action="lock"]:hover {
+  background-color: var(--color-danger-soft);
+}
+
+.users-action[data-action="unlock"] {
+  color: var(--color-success-700);
+}
+
+.users-action[data-action="unlock"]:hover {
+  background-color: var(--color-success-soft);
+}
+
+[data-theme="dark"] .users-action {
+  color: var(--color-primary-300);
+}
+
+.users-empty-row td {
+  padding: 0;
+}
+
+/* ---------- Danh sách tài khoản (mobile) ---------- */
+.users-list {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.users-list__state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--fs-14);
+  text-align: center;
+}
+
+.users-list__state--empty {
+  padding: 0;
+}
+
+.users-list .user-row {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.users-list .user-row:last-child {
+  border-bottom: none;
+}
+
+.users-row__main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  background-color: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--transition);
+}
+
+.users-row__main:hover {
+  background-color: var(--color-surface-2);
+}
+
+.users-row__main:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.users-list .user-row.is-open .users-row__main {
+  background-color: var(--color-primary-50);
+}
+
+.users-row__avatar {
+  flex: none;
+}
+
+.users-row__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.users-row__name {
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.users-row__email {
+  font-size: var(--fs-12);
+  color: var(--color-text-subtle);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.users-row__chevron {
+  flex: none;
+  color: var(--color-text-subtle);
+  transition: transform var(--transition);
+}
+
+.user-row.is-open .users-row__chevron {
+  transform: rotate(90deg);
+}
+
+.users-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0 var(--space-4) var(--space-3);
+}
+
+.users-row__action--danger {
+  border-color: var(--color-danger-100);
+  color: var(--color-danger-700);
+}
+
+.users-row__action--danger:hover {
+  border-color: var(--color-danger);
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger-700);
+}
+
+/* ---------- Modal ---------- */
+.users-modal-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.users-modal-title svg {
+  flex: none;
+}
+
+.users-modal-title--danger {
+  color: var(--color-danger-700);
+}
+
+.users-modal-title--success {
+  color: var(--color-success-strong);
+}
+
+.users-target {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-2);
+}
+
+.users-target__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.users-target__name {
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.users-target__meta {
+  font-size: var(--fs-12);
+  color: var(--color-text-subtle);
+  overflow-wrap: anywhere;
+}
+
+.users-perms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-2);
+}
+
+.users-perm {
+  color: var(--color-text-muted);
+}
+
+.users-perm input:disabled {
+  cursor: default;
+}
+
+.users-perms .form-help {
+  margin-top: 0;
+}
+
+/* ---------- Phân quyền theo vai trò ---------- */
+.users-role {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-2);
+}
+
+.users-role__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.users-role__icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-neutral-100);
+  color: var(--color-text-muted);
+}
+
+.users-role__icon--warning {
+  background-color: var(--color-warning-100);
+  color: var(--color-warning-strong);
+}
+
+.users-role__icon--info {
+  background-color: var(--color-info-100);
+  color: var(--color-info-700);
+}
+
+.users-role__title {
+  font-size: var(--fs-16);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text);
+}
+
+.users-role__text {
+  font-size: var(--fs-14);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.users-roles__note {
+  margin-top: var(--space-4);
+  font-size: var(--fs-14);
+  color: var(--color-text-subtle);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+  .users-title-desktop,
+  .users-sub-desktop {
+    display: none;
+  }
+
+  .users-title-mobile,
+  .users-sub-mobile {
+    display: inline;
+  }
+
+  .users-table-wrap {
+    display: none;
+  }
+
+  .users-list {
+    display: block;
+  }
+
+  .users-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: end;
+  }
+
+  .users-field--search {
+    grid-column: 1 / -1;
+  }
+
+  .users-field--role,
+  .users-field--status {
+    min-width: 0;
+  }
+
+  .users-filters__reset {
+    justify-self: end;
+  }
+}
+
+@media (max-width: 480px) {
+  .users-chip {
+    min-height: 44px;
+  }
+
+  .users-filters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .users-filters__reset {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+
+  .users-row__actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .users-role {
+    padding: var(--space-3);
+  }
+
+  .users-perms {
+    padding: var(--space-3);
+  }
+}
+
+@media (max-width: 360px) {
+  .users-chips {
+    gap: 6px;
+  }
+
+  .users-chip {
+    padding: 0 12px;
+  }
+}
