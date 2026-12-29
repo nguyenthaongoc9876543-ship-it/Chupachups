@@ -160,6 +160,47 @@
         </table>
       </div>
     </section>
+
+    <div class="grid-12 mt-4">
+      <section class="card col-4" aria-labelledby="ta-skill-title">
+        <div class="card__header">
+          <div>
+            <h2 class="card__title" id="ta-skill-title">Năng lực theo nhóm</h2>
+            <p class="card__subtitle" id="ta-skill-sub">Điểm trung bình theo chương – tô pô – giao thức</p>
+          </div>
+        </div>
+        <div class="card__body" id="ta-skill-body">
+          <p class="muted"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải năng lực…</p>
+        </div>
+      </section>
+
+      <section class="card col-8" aria-labelledby="ta-chapter-title">
+        <div class="card__header">
+          <div>
+            <h2 class="card__title" id="ta-chapter-title">Theo chương</h2>
+            <p class="card__subtitle" id="ta-chapter-sub">Chương, mức thực hành và bài học của học phần phụ trách</p>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="table">
+            <caption class="sr-only">Chương học và mức thực hành theo từng chương</caption>
+            <thead>
+              <tr>
+                <th scope="col">Chương</th>
+                <th scope="col">Học phần</th>
+                <th scope="col" class="table__cell--number">Bài học</th>
+                <th scope="col" class="table__cell--number">Thực hành</th>
+                <th scope="col" class="table__cell--number">Lý thuyết</th>
+                <th scope="col">Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="ta-chapter-body">
+              <tr><td colspan="6"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải chương…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   </main>
 
   <script src="../../js/api.js"></script>
