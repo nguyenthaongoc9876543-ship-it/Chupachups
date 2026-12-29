@@ -19,6 +19,11 @@
     draft: ["badge--warning", "Bản nháp"],
     disabled: ["badge--plain", "Đã ngưng"]
   };
+  var LESSON_STATUS = {
+    active: ["badge--success", "Đang mở"],
+    disabled: ["badge--plain", "Đã tắt"]
+  };
+  var LESSON_TYPE = { theory: "Lý thuyết", practice: "Thực hành" };
 
   function $(id) { return document.getElementById(id); }
   function esc(v) {
@@ -59,13 +64,15 @@
     addBtn: $("btn-add-device"), modal: $("modal-device"), modalTitle: $("modal-device-title"),
     form: $("form-device"), formError: $("form-device-error"),
     id: $("dev-id"), name: $("dev-name"), code: $("dev-code"), type: $("dev-type"), ports: $("dev-ports"),
-    statusField: $("dev-status-field"), desc: $("dev-desc"), needsIp: $("dev-needsip"), saveBtn: $("btn-save-device")
+    statusField: $("dev-status-field"), desc: $("dev-desc"), needsIp: $("dev-needsip"), saveBtn: $("btn-save-device"),
+    deleteModal: $("modal-delete-device"), deleteDesc: $("modal-delete-desc"), deleteWarn: $("modal-delete-warn"), deleteNote: $("modal-delete-note"), confirmDelete: $("btn-confirm-delete"),
+    lessonsModal: $("modal-lessons"), lessonsTitle: $("modal-lessons-title"), lessonsDesc: $("modal-lessons-desc"), lessonsList: $("lessons-list")
   };
   if (!el.tbody || !el.stats) return;
 
   var state = {
-    devices: [], courses: [], chapters: [], lessons: [], users: [], logs: [],
-    q: "", type: "", status: "", editingId: null, loaded: false
+    devices: [], courses: [], chapters: [], lessons: [], users: [], logs: [], topologies: [],
+    q: "", type: "", status: "", editingId: null, deletingId: null, lessonsCourseId: null, loaded: false
   };
 
   function announce(msg) {
@@ -89,7 +96,7 @@
       node.textContent = "Đang tải…";
     });
     el.tbody.innerHTML = '<tr><td colspan="7"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải thiết bị…</td></tr>';
-    el.curriculumBody.innerHTML = '<tr><td colspan="5"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải chương trình học…</td></tr>';
+    el.curriculumBody.innerHTML = '<tr><td colspan="6"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải chương trình học…</td></tr>';
     el.logBody.innerHTML = '<p class="muted"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải nhật ký…</p>';
     announce("Đang tải danh sách thiết bị…");
   }
@@ -107,7 +114,7 @@
     el.stats.setAttribute("aria-busy", "false");
     el.tableWrap.setAttribute("aria-busy", "false");
     el.tbody.innerHTML = '<tr><td colspan="7" class="muted">Không tải được danh sách thiết bị.</td></tr>';
-    el.curriculumBody.innerHTML = '<tr><td colspan="5" class="muted">Không tải được chương trình học.</td></tr>';
+    el.curriculumBody.innerHTML = '<tr><td colspan="6" class="muted">Không tải được chương trình học.</td></tr>';
     el.logBody.innerHTML = '<p class="muted">Không tải được nhật ký.</p>';
     if (el.addBtn) el.addBtn.disabled = false;
     announce("Không tải được dữ liệu. " + msg);
@@ -130,7 +137,8 @@
       API.list("chapters"),
       API.list("lessons"),
       API.list("users"),
-      API.list("adminLogs")
+      API.list("adminLogs"),
+      API.list("topologies")
     ]).then(function (res) {
       state.devices = res[0];
       state.courses = res[1];
@@ -138,6 +146,7 @@
       state.lessons = res[3];
       state.users = res[4];
       state.logs = res[5];
+      state.topologies = res[6];
       state.loaded = true;
       renderAll();
     }).catch(showError);
@@ -197,6 +206,7 @@
           '<td class="table__cell--actions"><div class="dev-actions">' +
           '<button class="btn btn--outline btn--sm" type="button" data-action="edit" data-id="' + esc(d.id) + '">Sửa</button>' +
           '<button class="btn btn--outline btn--sm" type="button" data-action="toggle" data-id="' + esc(d.id) + '">' + (isActive ? "Tắt" : "Bật") + "</button>" +
+          '<button class="btn btn--outline btn--sm text-danger" type="button" data-action="delete" data-id="' + esc(d.id) + '">Xoá</button>' +
           "</div></td>" +
           "</tr>";
       }).join("");
@@ -210,7 +220,7 @@
   /* ---------- Chương trình học ---------- */
   function renderCurriculum() {
     if (!state.courses.length) {
-      el.curriculumBody.innerHTML = '<tr><td colspan="5" class="muted">Chưa có học phần trong dữ liệu.</td></tr>';
+      el.curriculumBody.innerHTML = '<tr><td colspan="6" class="muted">Chưa có học phần trong dữ liệu.</td></tr>';
       return;
     }
     var teacherName = {};
@@ -229,6 +239,7 @@
         '<td class="table__cell--number">' + fmtNumber(chaptersByCourse[c.id] || 0) + "</td>" +
         '<td class="table__cell--number">' + fmtNumber(lessonsByCourse[c.id] || 0) + "</td>" +
         "<td>" + badge(COURSE_STATUS, c.status) + "</td>" +
+        '<td class="table__cell--actions"><button class="btn btn--outline btn--sm" type="button" data-action="lessons" data-id="' + esc(c.id) + '">Bài học</button></td>' +
         "</tr>";
     }).join("");
   }
@@ -264,11 +275,11 @@
   }
 
   /* ---------- Ghi nhật ký thao tác ---------- */
-  function logAction(action, title, detail, targetId, targetName) {
+  function logAction(type, action, title, detail, targetId, targetName) {
     var session = window.NetWizAuth && window.NetWizAuth.getSession ? window.NetWizAuth.getSession() : null;
     var actor = (session && session.name) || "Quản trị";
     return API.create("adminLogs", {
-      type: "device", action: action, title: title, detail: detail,
+      type: type, action: action, title: title, detail: detail,
       targetId: targetId, targetName: targetName, actorName: actor
     }).catch(function () { /* nhật ký lỗi không chặn thao tác chính */ });
   }
@@ -282,12 +293,125 @@
     var title = turningOn ? "Bật thiết bị mẫu" : "Tắt thiết bị mẫu";
     var detail = (turningOn ? "Bật thiết bị " : "Tắt thiết bị ") + (d.name || d.code || d.id);
     API.update("devices", id, { status: turningOn ? "active" : "disabled" }).then(function () {
-      return logAction(action, title, detail, d.id, d.name || d.id);
+      return logAction("device", action, title, detail, d.id, d.name || d.id);
     }).then(function () {
       toast("success", turningOn ? "Đã bật thiết bị" : "Đã tắt thiết bị", (d.name || d.id) + " → " + (turningOn ? "Hoạt động" : "Đã tắt") + ".");
       return loadAll();
     }).catch(function (err) {
       toast("error", "Không đổi được trạng thái", errorText(err));
+    });
+  }
+
+  /* ---------- Xoá thiết bị ---------- */
+  function openDelete(id) {
+    var d = state.devices.filter(function (x) { return x.id === id; })[0];
+    if (!d) return;
+    state.deletingId = d.id;
+    el.deleteDesc.textContent = 'Thiết bị "' + (d.name || d.id) + '" (' + (d.code || d.id) + ") sẽ bị xoá khỏi danh sách thiết bị mẫu.";
+    var used = state.topologies.filter(function (t) {
+      return (t.nodes || []).some(function (n) { return n.deviceId === d.id; });
+    });
+    if (used.length) {
+      el.deleteWarn.hidden = false;
+      el.deleteWarn.textContent = "Không thể xoá: thiết bị đang được dùng trong " + used.length + " sơ đồ tô pô (" +
+        used.map(function (t) { return t.title || t.id; }).join(", ") + "). Hãy gỡ thiết bị khỏi sơ đồ trước.";
+      el.deleteNote.textContent = "";
+      el.confirmDelete.disabled = true;
+    } else {
+      el.deleteWarn.hidden = true;
+      el.deleteWarn.textContent = "";
+      el.deleteNote.textContent = "Sau khi xoá, thiết bị sẽ không còn trong danh sách mẫu. Thao tác không thể hoàn tác.";
+      el.confirmDelete.disabled = false;
+    }
+    if (window.NetWizUI) window.NetWizUI.openModal(el.deleteModal);
+  }
+
+  if (el.confirmDelete) {
+    el.confirmDelete.addEventListener("click", function () {
+      var id = state.deletingId;
+      if (!id) return;
+      var d = state.devices.filter(function (x) { return x.id === id; })[0] || { id: id };
+      el.confirmDelete.disabled = true;
+      API.remove("devices", id).then(function () {
+        return logAction("device", "delete", "Xoá thiết bị mẫu",
+          "Xoá thiết bị " + (TYPE_LABEL[d.type] || d.type || "") + " " + (d.name || d.id), d.id, d.name || d.id);
+      }).then(function () {
+        state.deletingId = null;
+        if (window.NetWizUI) window.NetWizUI.closeModal(el.deleteModal);
+        toast("success", "Đã xoá thiết bị", (d.name || d.id) + " đã bị xoá khỏi danh sách.");
+        return loadAll();
+      }).catch(function (err) {
+        el.confirmDelete.disabled = false;
+        el.deleteWarn.hidden = false;
+        el.deleteWarn.textContent = "Không xoá được thiết bị: " + errorText(err);
+      });
+    });
+  }
+
+  /* ---------- Quản lý bài học của học phần ---------- */
+  function renderLessonsModal() {
+    var course = state.courses.filter(function (c) { return c.id === state.lessonsCourseId; })[0];
+    if (!course) { el.lessonsList.innerHTML = '<p class="muted">Không tìm thấy học phần.</p>'; return; }
+    var chs = state.chapters.filter(function (ch) { return ch.courseId === course.id; })
+      .sort(function (a, b) { return (Number(a.order) || 0) - (Number(b.order) || 0); });
+    if (!chs.length) {
+      el.lessonsList.innerHTML = '<div class="empty-state"><span class="empty-state__icon" aria-hidden="true">📚</span>' +
+        '<p class="empty-state__title">Học phần chưa có chương nào</p>' +
+        '<p class="empty-state__text">Thêm chương và bài học trong dữ liệu để quản lý ở đây.</p></div>';
+      return;
+    }
+    var html = "";
+    chs.forEach(function (ch) {
+      var ls = state.lessons.filter(function (l) { return l.chapterId === ch.id; })
+        .sort(function (a, b) { return (Number(a.order) || 0) - (Number(b.order) || 0); });
+      html += '<h3 class="dev-les-title">Chương ' + esc(ch.order) + ". " + esc(ch.title) + "</h3>";
+      if (!ls.length) {
+        html += '<p class="muted">Chưa có bài học.</p>';
+        return;
+      }
+      html += '<ul class="list">';
+      ls.forEach(function (l) {
+        var on = l.status === "active";
+        html += '<li class="list__item">' +
+          '<div class="list__main"><p class="list__title">' + esc(l.title || l.id) + "</p>" +
+          '<p class="list__meta">' + esc(LESSON_TYPE[l.type] || l.type || "—") + (l.durationMin ? " · " + esc(l.durationMin) + " phút" : "") + "</p></div>" +
+          badge(LESSON_STATUS, l.status) +
+          '<button class="btn btn--outline btn--sm" type="button" data-action="toggle-lesson" data-id="' + esc(l.id) + '">' + (on ? "Tắt" : "Bật") + "</button>" +
+          "</li>";
+      });
+      html += "</ul>";
+    });
+    el.lessonsList.innerHTML = html;
+  }
+
+  function openLessons(courseId) {
+    var course = state.courses.filter(function (c) { return c.id === courseId; })[0];
+    if (!course) return;
+    state.lessonsCourseId = courseId;
+    el.lessonsTitle.textContent = "Bài học · " + (course.code || course.id);
+    el.lessonsDesc.textContent = (course.title || "") + " — bật/tắt từng bài học.";
+    renderLessonsModal();
+    if (window.NetWizUI) window.NetWizUI.openModal(el.lessonsModal);
+  }
+
+  function toggleLesson(id) {
+    var l = state.lessons.filter(function (x) { return x.id === id; })[0];
+    if (!l) return;
+    var turningOn = l.status !== "active";
+    var ch = state.chapters.filter(function (c) { return c.id === l.chapterId; })[0] || {};
+    var course = state.courses.filter(function (c) { return c.id === ch.courseId; })[0] || {};
+    API.update("lessons", id, { status: turningOn ? "active" : "disabled" }).then(function () {
+      return logAction("curriculum", turningOn ? "enable" : "disable",
+        turningOn ? "Bật bài học" : "Tắt bài học",
+        (turningOn ? "Bật" : "Tắt") + ' bài học "' + (l.title || l.id) + '" (' + (course.code || "") + " · " + (ch.title || "") + ")",
+        l.id, l.title || l.id);
+    }).then(function () {
+      toast("success", turningOn ? "Đã bật bài học" : "Đã tắt bài học", (l.title || l.id) + " → " + (turningOn ? "Đang mở" : "Đã tắt") + ".");
+      return loadAll();
+    }).then(function () {
+      renderLessonsModal();
+    }).catch(function (err) {
+      toast("error", "Không đổi được trạng thái bài học", errorText(err));
     });
   }
 
@@ -394,9 +518,9 @@
           if (current && !!current.needsIp !== !!el.needsIp.checked) changed.push("cần IP");
           if (current && (current.status || "") !== status) changed.push("trạng thái");
           if (current && (current.description || "") !== desc) changed.push("mô tả");
-          return logAction("update", "Cập nhật thiết bị", "Cập nhật thiết bị " + (saved.name || saved.id) + (changed.length ? ": " + changed.join(", ") : ""), saved.id, saved.name || saved.id);
+          return logAction("device", "update", "Cập nhật thiết bị", "Cập nhật thiết bị " + (saved.name || saved.id) + (changed.length ? ": " + changed.join(", ") : ""), saved.id, saved.name || saved.id);
         }
-        return logAction("create", "Thêm thiết bị mẫu", "Thêm thiết bị " + (TYPE_LABEL[type] || type) + " " + name, saved.id, saved.name || saved.id);
+        return logAction("device", "create", "Thêm thiết bị mẫu", "Thêm thiết bị " + (TYPE_LABEL[type] || type) + " " + name, saved.id, saved.name || saved.id);
       }).then(function () {
         el.saveBtn.disabled = false;
         if (window.NetWizUI) window.NetWizUI.closeModal(el.modal);
@@ -435,9 +559,27 @@
     var btn = event.target.closest("[data-action]");
     if (!btn) return;
     var id = btn.getAttribute("data-id");
-    if (btn.getAttribute("data-action") === "edit") openEdit(id);
-    else if (btn.getAttribute("data-action") === "toggle") toggleDevice(id);
+    var action = btn.getAttribute("data-action");
+    if (action === "edit") openEdit(id);
+    else if (action === "toggle") toggleDevice(id);
+    else if (action === "delete") openDelete(id);
   });
+
+  if (el.curriculumBody) {
+    el.curriculumBody.addEventListener("click", function (event) {
+      var btn = event.target.closest("[data-action]");
+      if (!btn) return;
+      if (btn.getAttribute("data-action") === "lessons") openLessons(btn.getAttribute("data-id"));
+    });
+  }
+
+  if (el.lessonsList) {
+    el.lessonsList.addEventListener("click", function (event) {
+      var btn = event.target.closest('[data-action="toggle-lesson"]');
+      if (!btn) return;
+      toggleLesson(btn.getAttribute("data-id"));
+    });
+  }
 
   /* ---------- Xuất danh sách CSV ---------- */
   function csvCell(v) {
