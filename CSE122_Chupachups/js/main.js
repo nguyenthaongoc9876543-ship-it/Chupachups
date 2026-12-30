@@ -313,10 +313,6 @@
     html += '<p class="header__title">' + escapeHtml(pageTitle()) + "</p>";
     html += '<p class="header__breadcrumb">' + ui.breadcrumb + "</p>";
     html += "</div>";
-    html += '<div class="header__search">';
-    html += '<label class="sr-only" for="header-search">Tìm kiếm</label>';
-    html += '<input class="form-control" id="header-search" type="search" placeholder="' + ui.search + '">';
-    html += "</div>";
     html += '<div class="header__actions">';
     html += '<button class="icon-btn" type="button" data-theme-toggle aria-label="Chuyển sang giao diện tối">' + icon("moon") + "</button>";
     html += '<a class="icon-btn" href="' + toRoot("common/notifications.html") + '" aria-label="Thông báo" title="Thông báo">' + icon("bell") + "</a>";
