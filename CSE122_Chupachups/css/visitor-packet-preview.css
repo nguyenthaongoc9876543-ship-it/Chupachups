@@ -320,3 +320,25 @@ body.is-error #normalState .progress-track {
   .layer-row { grid-template-columns: 1fr; gap: 8px; }
   .error-banner-inner { flex-direction: column; align-items: flex-start; }
 }
+
+@media (max-width: 640px) {
+  .layer-row { padding: 16px; }
+  .layer-pdu { font-size: 14px; overflow-x: auto; }
+  #scenarioTabs { display: flex; flex-wrap: nowrap; overflow-x: auto; }
+  #scenarioTabs .tab-btn { flex: none; }
+}
+@media (max-width: 640px) { header.navbar, header.navbar .nav-inner { height: auto; min-height: 60px; } }
+
+/* Menu hamburger trang khách */
+.nav-toggle { display: none; }
+@media (max-width: 640px) {
+  .navbar { position: relative; z-index: 30; }
+  .navbar .nav-inner { flex-wrap: wrap; gap: 8px; }
+  .navbar .nav-toggle { display: grid; place-items: center; order: 3; width: 40px; height: 40px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #0f172a; font-size: 18px; cursor: pointer; }
+  .navbar .nav-actions { margin-left: auto; }
+  .navbar .nav-links { display: none; order: 4; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 8px; }
+  .navbar .nav-links.is-open { display: flex; }
+}
+@media (max-width: 380px) { .navbar .brand span { display: none; } }
+
+@media (max-width: 640px) { .navbar, .navbar .nav-inner { height: auto; min-height: 60px; } }

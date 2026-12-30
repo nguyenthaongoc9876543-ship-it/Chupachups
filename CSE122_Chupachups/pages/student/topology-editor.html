@@ -37,10 +37,9 @@
           <span class="status-pill" id="status">Đã lưu</span>
         </div>
         <div class="action-buttons">
-          <button class="btn" type="button" id="undo" disabled>Hoàn tác</button>
-          <button class="btn" type="button" id="draft">Lưu nháp</button>
-          <button class="btn" type="button" id="save">Lưu sơ đồ</button>
-          <button class="btn btn-primary" type="button" id="check">Chạy kiểm tra</button>
+          <div class="tool-group" role="group" aria-label="Lịch sử"><button class="btn" type="button" id="undo" disabled>Hoàn tác</button></div>
+          <div class="tool-group" role="group" aria-label="Lưu"><button class="btn" type="button" id="draft">Lưu nháp</button><button class="btn" type="button" id="save">Lưu sơ đồ</button></div>
+          <div class="tool-group" role="group" aria-label="Kiểm tra"><button class="btn btn-primary" type="button" id="check">Chạy kiểm tra</button></div>
         </div>
       </div>
 
@@ -60,9 +59,13 @@
           </div>
           <div class="canvas-area">
             <div class="canvas-toolbar">
+              <div class="tool-group" role="group" aria-label="Chế độ thao tác">
               <button type="button" data-mode="select" aria-pressed="true">Chọn</button>
               <button type="button" data-mode="cable" aria-pressed="false">Kéo cáp</button>
+              </div>
+              <div class="tool-group" role="group" aria-label="Chỉnh sửa">
               <button type="button" id="remove" disabled>Xoá</button>
+              </div>
             </div>
 
             <svg id="canvas" viewBox="0 0 680 580" aria-label="Sơ đồ mạng SVG"></svg>

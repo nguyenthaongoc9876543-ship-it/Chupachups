@@ -1,226 +1,172 @@
-/* NetWiz – packet-sim.js (Đã sửa lỗi thiếu window.api & chạy độc lập) */
+/* NetWiz – packet-sim.js (Đã sửa lỗi thiếu window.api & chạy theo sơ đồ đã lưu) */
 (() => {
   const $ = id => document.getElementById(id);
 
-  /* ---------- Dữ liệu mô phỏng ICMP 7 bước (dự phòng khi không có api.js) ---------- */
-  const MOCK_PACKET_SIM = {
-    title: 'Gói tin ICMP · PC-A → Server',
-    labName: 'Lab 02 · Mạng nội bộ',
-    packetId: 3,
-    protocol: 'ICMP',
-    nodes: [
-      { id: 'pca', name: 'PC-A', ip: '192.168.10.10', type: 'pc', x: 95, y: 170 },
-      { id: 'sw1', name: 'Switch-1', ip: 'Layer 2', type: 'switch', x: 270, y: 170 },
-      { id: 'r1', name: 'Router-1', ip: '192.168.10.1', type: 'router', x: 450, y: 170 },
-      { id: 'srv', name: 'Server', ip: '10.0.0.50', type: 'server', x: 625, y: 170 }
-    ],
-    links: [
-      ['pca', 'sw1'],
-      ['sw1', 'r1'],
-      ['r1', 'srv']
-    ],
-    steps: [
-      {
-        activeNode: 'pca',
-        edge: ['pca', 'sw1'],
-        progress: 0.08,
-        bubble: 'Tạo ICMP Echo Request',
-        action: 'PC-A khởi tạo yêu cầu ping tới Server (10.0.0.50)',
-        direction: '↓ Đi xuống: mỗi tầng bọc thêm header',
-        modeLabel: 'Đóng header',
-        layers: {
-          app: { state: 'active', status: 'Tạo dữ liệu', text: 'Lệnh ping 10.0.0.50 tạo payload ICMP Echo Request (32 byte).' },
-          trans: { state: 'muted', status: 'Bỏ qua', text: 'ICMP hoạt động trực tiếp ở tầng Internet, không dùng TCP/UDP.' },
-          net: { state: 'muted', status: 'Chờ', text: 'Chờ đóng gói IP header.' },
-          link: { state: 'muted', status: 'Chờ', text: 'Chờ đóng gói Ethernet frame.' }
-        },
-        pdu: {
-          highlight: 'data',
-          data: ['ICMP Echo', 'Payload'],
-          packet: ['IP', 'ICMP Echo'],
-          frame: ['Eth', 'IP', 'ICMP Echo', 'FCS']
-        },
-        logs: [
-          { time: '00:00.012', node: 'PC-A', msg: 'Khởi tạo ICMP Echo Request → 10.0.0.50', badge: 'Tạo gói', badgeClass: 'info' }
-        ]
-      },
-      {
-        activeNode: 'pca',
-        edge: ['pca', 'sw1'],
-        progress: 0.16,
-        bubble: 'Bọc IP Header (TTL=64)',
-        action: 'Tầng Internet gắn IP nguồn và IP đích',
-        direction: '↓ Đi xuống: mỗi tầng bọc thêm header',
-        modeLabel: 'Đóng header',
-        layers: {
-          app: { state: 'ok', status: 'Hoàn tất', text: 'ICMP Echo Request sẵn sàng.' },
-          trans: { state: 'muted', status: 'Bỏ qua', text: 'Không sử dụng Segment.' },
-          net: {
-            state: 'active', status: 'Đang đóng gói',
-            kv: [['Src IP', '192.168.10.10'], ['Dst IP', '10.0.0.50'], ['TTL', '64'], ['Proto', 'ICMP (1)']]
-          },
-          link: { state: 'muted', status: 'Chờ', text: 'Chờ tra bảng ARP lấy MAC đích.' }
-        },
-        pdu: {
-          highlight: 'packet',
-          data: ['ICMP Echo', 'Payload'],
-          packet: ['IP (10→50)', 'ICMP Echo'],
-          frame: ['Eth', 'IP', 'ICMP Echo', 'FCS']
-        },
-        logs: [
-          { time: '00:00.012', node: 'PC-A', msg: 'Khởi tạo ICMP Echo Request → 10.0.0.50', badge: 'Tạo gói', badgeClass: 'info' },
-          { time: '00:00.025', node: 'PC-A', msg: 'Bọc IP header: 192.168.10.10 → 10.0.0.50 (TTL 64)', badge: 'Đóng IP', badgeClass: 'info' }
-        ]
-      },
-      {
-        activeNode: 'pca',
-        edge: ['pca', 'sw1'],
-        progress: 0.45,
-        bubble: 'Gửi Frame tới Switch-1',
-        action: 'Tầng Network Access bọc Ethernet frame và truyền ra dây',
-        direction: '↓ Đi xuống: mỗi tầng bọc thêm header',
-        modeLabel: 'Đóng header',
-        layers: {
-          app: { state: 'ok', status: 'Hoàn tất', text: 'ICMP Echo Request.' },
-          trans: { state: 'muted', status: 'Bỏ qua', text: 'Không có TCP/UDP header.' },
-          net: {
-            state: 'ok', status: 'Hoàn tất',
-            kv: [['Src IP', '192.168.10.10'], ['Dst IP', '10.0.0.50'], ['TTL', '64']]
-          },
-          link: {
-            state: 'active', status: 'Đang truyền',
-            kv: [['Src MAC', 'AA:BB:CC:01'], ['Dst MAC', 'RR:11:22:01 (GW)'], ['FCS', 'CRC-32']]
-          }
-        },
-        pdu: {
-          highlight: 'frame',
-          data: ['ICMP Echo', 'Payload'],
-          packet: ['IP', 'ICMP Echo'],
-          frame: ['Eth', 'IP', 'ICMP Echo', 'FCS']
-        },
-        logs: [
-          { time: '00:00.012', node: 'PC-A', msg: 'Khởi tạo ICMP Echo Request → 10.0.0.50', badge: 'Tạo gói', badgeClass: 'info' },
-          { time: '00:00.025', node: 'PC-A', msg: 'Bọc IP header: 192.168.10.10 → 10.0.0.50 (TTL 64)', badge: 'Đóng IP', badgeClass: 'info' },
-          { time: '00:00.041', node: 'PC-A', msg: 'Bọc Ethernet frame và đẩy tín hiệu tới Switch-1', badge: 'Đang gửi', badgeClass: 'ok' }
-        ]
-      },
-      {
-        activeNode: 'sw1',
-        edge: ['sw1', 'r1'],
-        progress: 0.45,
-        bubble: 'Switch-1 chuyển tiếp theo MAC',
-        action: 'Switch-1 đọc MAC đích và chuyển frame sang cổng nối Router-1',
-        direction: '↔ Chuyển tiếp tầng 2 (không đổi IP/MAC)',
-        modeLabel: 'Chuyển mạch',
-        layers: {
-          app: { state: 'muted', status: 'Không đọc', text: 'Switch tầng 2 không mở nội dung tầng trên.' },
-          trans: { state: 'muted', status: 'Không đọc', text: 'Không kiểm tra.' },
-          net: { state: 'muted', status: 'Không đọc', text: 'Giữ nguyên IP packet bên trong.' },
-          link: {
-            state: 'active', status: 'Chuyển tiếp',
-            kv: [['In Port', 'Fa0/1'], ['Out Port', 'Fa0/24'], ['Dst MAC', 'RR:11:22:01']]
-          }
-        },
-        pdu: {
-          highlight: 'frame',
-          data: ['ICMP Echo', 'Payload'],
-          packet: ['IP', 'ICMP Echo'],
-          frame: ['Eth', 'IP', 'ICMP Echo', 'FCS']
-        },
-        logs: [
-          { time: '00:00.041', node: 'PC-A', msg: 'Đẩy Ethernet frame tới Switch-1', badge: 'Đang gửi', badgeClass: 'ok' },
-          { time: '00:00.058', node: 'SW-1', msg: 'Tra bảng CAM → chuyển frame ra cổng Fa0/24 tới Router-1', badge: 'Chuyển tiếp', badgeClass: 'info' }
-        ]
-      },
-      {
-        activeNode: 'r1',
-        edge: ['r1', 'srv'],
-        progress: 0.2,
-        bubble: 'Router-1 định tuyến (TTL=63)',
-        action: 'Router-1 bóc frame cũ, giảm TTL, đóng frame mới đi sang Server',
-        direction: '↕ Mở frame cũ → Tra bảng định tuyến → Đóng frame mới',
-        modeLabel: 'Định tuyến',
-        layers: {
-          app: { state: 'muted', status: 'Không đọc', text: 'Giữ nguyên dữ liệu ICMP.' },
-          trans: { state: 'muted', status: 'Không đọc', text: 'Không có Segment.' },
-          net: {
-            state: 'active', status: 'Định tuyến',
-            kv: [['Next Hop', '10.0.0.50'], ['TTL', '64 → 63'], ['Interface', 'Gi0/1']]
-          },
-          link: {
-            state: 'active', status: 'Đổi MAC',
-            kv: [['Src MAC', 'RR:11:22:02'], ['Dst MAC', 'SS:99:88:50']]
-          }
-        },
-        pdu: {
-          highlight: 'packet',
-          data: ['ICMP Echo', 'Payload'],
-          packet: ['IP (TTL=63)', 'ICMP Echo'],
-          frame: ['Eth mới', 'IP', 'ICMP Echo', 'FCS']
-        },
-        logs: [
-          { time: '00:00.058', node: 'SW-1', msg: 'Chuyển frame ra cổng Fa0/24 tới Router-1', badge: 'Chuyển tiếp', badgeClass: 'info' },
-          { time: '00:00.089', node: 'R-1', msg: 'Giảm TTL (64→63), đóng frame mới hướng tới Server', badge: 'Định tuyến', badgeClass: 'warn' }
-        ]
-      },
-      {
-        activeNode: 'srv',
-        edge: ['r1', 'srv'],
-        progress: 0.85,
-        bubble: 'Server nhận & bóc Ethernet',
-        action: 'Server kiểm tra FCS hợp lệ và bóc header Ethernet',
-        direction: '↑ Đi lên: mỗi tầng mở bỏ header của mình',
-        modeLabel: 'Mở header',
-        layers: {
-          app: { state: 'muted', status: 'Chờ', text: 'Chờ dữ liệu từ tầng Internet.' },
-          trans: { state: 'muted', status: 'Bỏ qua', text: 'Không sử dụng Segment.' },
-          net: { state: 'muted', status: 'Chờ', text: 'Sẵn sàng kiểm tra IP đích.' },
-          link: {
-            state: 'active', status: 'Mở Frame',
-            kv: [['Dst MAC', 'SS:99:88:50 (Khớp)'], ['FCS', 'Hợp lệ']]
-          }
-        },
-        pdu: {
-          highlight: 'frame',
-          data: ['ICMP Echo', 'Payload'],
-          packet: ['IP', 'ICMP Echo'],
-          frame: ['Eth (Bóc)', 'IP', 'ICMP Echo']
-        },
-        logs: [
-          { time: '00:00.089', node: 'R-1', msg: 'Đóng frame mới hướng tới Server', badge: 'Định tuyến', badgeClass: 'warn' },
-          { time: '00:00.120', node: 'SRV', msg: 'Nhận frame, kiểm tra FCS OK, bóc Ethernet header', badge: 'Mở header', badgeClass: 'info' }
-        ]
-      },
-      {
-        activeNode: 'srv',
-        edge: ['r1', 'srv'],
-        progress: 1.0,
-        bubble: 'Hoàn tất: Tới đích Server!',
-        action: 'Server xác nhận đúng IP đích và xử lý ICMP Echo Request',
-        direction: '↑ Đi lên: gói tin đã tới đích thành công',
-        modeLabel: 'Hoàn tất',
-        layers: {
-          app: { state: 'ok', status: 'Đã nhận', text: 'Xử lý ICMP Echo Request, sẵn sàng gửi Echo Reply.' },
-          trans: { state: 'muted', status: 'Bỏ qua', text: 'Không có Segment.' },
-          net: {
-            state: 'ok', status: 'Khớp IP',
-            kv: [['Dst IP', '10.0.0.50'], ['TTL', '63'], ['Status', 'OK']]
-          },
-          link: { state: 'ok', status: 'Hoàn tất', text: 'Frame đã được bóc hoàn toàn.' }
-        },
-        pdu: {
-          highlight: 'data',
-          data: ['ICMP Echo', 'Payload'],
-          packet: ['IP (Đã bóc)', 'ICMP Echo'],
-          frame: ['Eth (Đã bóc)', 'IP', 'ICMP Echo']
-        },
-        logs: [
-          { time: '00:00.120', node: 'SRV', msg: 'Bóc Ethernet header thành công', badge: 'Mở header', badgeClass: 'info' },
-          { time: '00:00.134', node: 'SRV', msg: 'Nhận thành công ICMP Echo Request từ 192.168.10.10', badge: 'Thành công', badgeClass: 'ok' }
-        ]
-      }
-    ]
+  /* ---------- Dựng mô phỏng từ sơ đồ đã lưu ở trang xây sơ đồ ---------- */
+  const labId = new URLSearchParams(location.search).get('lab') || 'lab-03';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const isHost = n => ['PC', 'Laptop', 'Server'].includes(n.type);
+  const num = ip => ip.split('.').reduce((a, o) => a * 256 + Number(o), 0) >>> 0;
+  const sameNet = (a, b, mask) => !!(a && b && mask) && ((num(a) & num(mask)) >>> 0) === ((num(b) & num(mask)) >>> 0);
+  const userId = () => {
+    const id = ((window.NetWizAuth && window.NetWizAuth.getSession()) || {}).id;
+    return !id || id === 'u-demo-sv' ? 'u4' : id;
   };
+  const storageKey = () => `topology_${userId()}` + (labId === 'lab-03' ? '' : `_${labId}`);
+  let topo = null, srcId = null, dstId = null;
+
+  function findPath(a, b) {
+    const queue = [[a]], seen = new Set([a]);
+    while (queue.length) {
+      const path = queue.shift(), last = path[path.length - 1];
+      if (last === b) return path;
+      topo.links.forEach(([x, y]) => {
+        const next = x === last ? y : y === last ? x : null;
+        const node = topo.nodes.find(n => n.id === next);
+        if (!node || seen.has(next) || (next !== b && isHost(node))) return;
+        seen.add(next);
+        queue.push([...path, next]);
+      });
+    }
+    return null;
+  }
+
+  // Interface của router trên sợi cáp nối với hàng xóm
+  function ifaceToward(router, neighbor) {
+    const link = topo.links.find(l => l.includes(router.id) && l.includes(neighbor));
+    const port = link?.[2]?.[router.id];
+    return { port, ...(router.ifs?.[port] || {}) };
+  }
+
+  function buildSim() {
+    const node = id => topo.nodes.find(n => n.id === id);
+    const src = node(srcId), dst = node(dstId);
+    const fail = msg => ({ error: msg });
+    if (!src || !dst) return fail('Sơ đồ cần ít nhất 2 máy (PC, Laptop hoặc Server).');
+    if (src.id === dst.id) return fail('Hãy chọn máy gửi và máy nhận khác nhau.');
+    if (!src.ip || !src.mask || !dst.ip || !dst.mask) return fail('Máy gửi và máy nhận phải có IP và subnet mask.');
+    if (src.ip === dst.ip) return fail('Hai máy đang trùng địa chỉ IP.');
+    const path = findPath(src.id, dst.id);
+    if (!path) return fail(`${src.name} và ${dst.name} chưa được nối cáp với nhau.`);
+    const routers = path.map((id, i) => ({ n: node(id), i })).filter(x => x.n.type === 'Router');
+    const local = sameNet(src.ip, dst.ip, src.mask);
+    if (local && routers.length) return fail('Hai máy cùng mạng con nhưng bị router ngăn ở giữa. Kiểm tra lại IP.');
+    if (!local) {
+      if (!routers.length) return fail('Hai máy khác mạng con nên cần có router ở giữa.');
+      const first = routers[0], last = routers[routers.length - 1];
+      const inIf = ifaceToward(first.n, path[first.i - 1]), outIf = ifaceToward(last.n, path[last.i + 1]);
+      if (!sameNet(inIf.ip, src.ip, inIf.mask)) return fail(`Cổng ${inIf.port || ''} của ${first.n.name} chưa cùng mạng với ${src.name}.`);
+      if (!sameNet(outIf.ip, dst.ip, outIf.mask)) return fail(`Cổng ${outIf.port || ''} của ${last.n.name} chưa cùng mạng với ${dst.name}.`);
+    }
+
+    const mac = id => '02:00:00:00:00:' + (topo.nodes.findIndex(n => n.id === id) + 1).toString(16).padStart(2, '0').toUpperCase();
+    // Thiết bị tầng 3 kế tiếp / liền trước (để ghi MAC đúng theo từng chặng)
+    const l3 = (i, dir) => { do { i += dir; } while (['Switch', 'Hub'].includes(node(path[i]).type)); return path[i]; };
+    const steps = [], logs = [];
+    let ttl = 64;
+
+    function add(i, o) {
+      const at = node(path[i]);
+      const edge = i < path.length - 1 ? [path[i], path[i + 1]] : [path[i - 1], path[i]];
+      logs.push({ time: `00:00.${String((logs.length + 1) * 15).padStart(3, '0')}`, node: esc(at.name), msg: esc(o.action), badge: o.mode, badgeClass: o.badge || 'info' });
+      const layer = (on, kv, text) => on
+        ? { state: 'active', status: o.mode, ...(kv ? { kv: kv.map(([k, v]) => [k, esc(v)]) } : { text }) }
+        : { state: 'muted', status: 'Không xử lý', text };
+      steps.push({
+        activeNode: at.id, edge, progress: i < path.length - 1 ? o.progress ?? 0.15 : 1,
+        bubble: o.bubble, action: o.action, direction: o.direction, modeLabel: o.mode,
+        layers: {
+          app: layer(o.on === 'app', null, 'Dữ liệu ICMP Echo.'),
+          trans: { state: 'muted', status: 'Bỏ qua', text: 'ICMP không dùng TCP/UDP.' },
+          net: layer(o.on === 'net', o.net, `IP ${src.ip} → ${dst.ip}`),
+          link: layer(o.on === 'link', o.link, 'Ethernet frame.')
+        },
+        pdu: {
+          highlight: o.on === 'app' ? 'data' : o.on === 'net' ? 'packet' : 'frame',
+          data: ['ICMP Echo', 'Payload'], packet: [`IP (TTL=${ttl})`, 'ICMP Echo'], frame: ['Eth', 'IP', 'ICMP Echo', 'FCS']
+        },
+        logs: logs.slice(-3)
+      });
+    }
+
+    add(0, { on: 'app', mode: 'Tạo gói', bubble: 'Tạo ICMP Echo Request', action: `${src.name} tạo yêu cầu ping tới ${dst.name} (${dst.ip})`, direction: '↓ Đi xuống: mỗi tầng bọc thêm header' });
+    add(0, { on: 'net', mode: 'Đóng IP', bubble: 'Bọc IP header', net: [['Src IP', src.ip], ['Dst IP', dst.ip], ['TTL', ttl]],
+      action: local ? 'Đích cùng mạng con: gửi trực tiếp' : `Đích khác mạng con: gửi qua ${routers[0].n.name}`, direction: '↓ Đi xuống: mỗi tầng bọc thêm header' });
+    add(0, { on: 'link', mode: 'Đang gửi', badge: 'ok', progress: 0.5, bubble: 'Đẩy frame ra dây', link: [['Src MAC', mac(src.id)], ['Dst MAC', mac(l3(0, 1))]],
+      action: `${src.name} đóng Ethernet frame và gửi đi`, direction: '↓ Đi xuống: mỗi tầng bọc thêm header' });
+
+    for (let i = 1; i < path.length - 1; i++) {
+      const n = node(path[i]);
+      if (n.type === 'Router') {
+        const out = ifaceToward(n, path[i + 1]);
+        ttl--;
+        add(i, { on: 'net', mode: 'Định tuyến', badge: 'warn', bubble: `${n.name} định tuyến (TTL=${ttl})`,
+          net: [['Dst IP', dst.ip], ['TTL', `${ttl + 1} → ${ttl}`], ['Cổng ra', out.port || '?']],
+          action: `${n.name} mở frame, giảm TTL, đóng frame mới (MAC đích ${mac(l3(i, 1))})`, direction: '↕ Mở frame cũ → định tuyến → đóng frame mới' });
+      } else {
+        const hub = n.type === 'Hub';
+        add(i, { on: 'link', mode: 'Chuyển tiếp', bubble: hub ? `${n.name} phát ra mọi cổng` : `${n.name} chuyển frame`,
+          link: [['Src MAC', mac(l3(i, -1))], ['Dst MAC', mac(l3(i, 1))]],
+          action: hub ? `${n.name} phát tín hiệu ra tất cả các cổng còn lại` : `${n.name} tra bảng MAC và chuyển frame đúng cổng`, direction: '→ Chuyển tiếp ở tầng Network Access' });
+      }
+    }
+
+    const end = path.length - 1;
+    add(end, { on: 'link', mode: 'Mở header', bubble: `${dst.name} nhận frame`, link: [['Dst MAC', mac(dst.id)], ['FCS', 'Hợp lệ']],
+      action: `${dst.name} kiểm tra FCS và bóc Ethernet header`, direction: '↑ Đi lên: mỗi tầng bóc header của mình' });
+    add(end, { on: 'net', mode: 'Hoàn tất', badge: 'ok', bubble: `Đã tới ${dst.name}`, net: [['Dst IP', dst.ip], ['TTL', ttl]],
+      action: `${dst.name} nhận thành công ICMP Echo Request từ ${src.ip}`, direction: '↑ Đi lên: gói tin đã tới đích' });
+
+    // Co giãn toạ độ cho vừa khung 720×340
+    const xs = topo.nodes.map(n => n.x), ys = topo.nodes.map(n => n.y);
+    const fit = (v, all, a, b) => { const lo = Math.min(...all), hi = Math.max(...all); return hi === lo ? (a + b) / 2 : a + (v - lo) * (b - a) / (hi - lo); };
+    const kind = { PC: 'pc', Laptop: 'pc', Switch: 'switch', Hub: 'switch', Router: 'router', Server: 'server' };
+    return {
+      title: `Gói tin ICMP · ${src.name} → ${dst.name}`,
+      labName: topo.name || 'Sơ đồ của bạn', packetId: 1, protocol: 'ICMP',
+      nodes: topo.nodes.map(n => ({ id: n.id, name: n.name, ip: n.ip || '', type: kind[n.type], x: fit(n.x, xs, 70, 650), y: fit(n.y, ys, 60, 260) })),
+      links: topo.links, steps
+    };
+  }
+
+  // Hai ô chọn máy gửi / máy nhận
+  function renderPickers() {
+    const hosts = topo.nodes.filter(isHost);
+    if (!hosts.some(h => h.id === srcId)) srcId = hosts[0]?.id;
+    if (!hosts.some(h => h.id === dstId)) dstId = (hosts.find(h => h.type === 'Server' && h.id !== srcId) || hosts.find(h => h.id !== srcId))?.id;
+    [['pickSrc', 'Máy gửi', srcId, v => { srcId = v; }], ['pickDst', 'Máy nhận', dstId, v => { dstId = v; }]].forEach(([id, label, value, set]) => {
+      let box = $(id);
+      if (!box) {
+        box = document.createElement('select');
+        box.id = id;
+        box.className = 'btn';
+        box.setAttribute('aria-label', label);
+        $('resetBtn').before(box);
+      }
+      box.replaceChildren(...hosts.map(h => new Option(`${label}: ${h.name}`, h.id, false, h.id === value)));
+      box.onchange = e => { set(e.target.value); showSim(); };
+    });
+  }
+
+  function showEmpty(title, message) {
+    data = null;
+    const view = $('emptyView');
+    view.querySelector('h3').textContent = title;
+    view.querySelector('p').textContent = message;
+    $('loadSampleBtn').textContent = 'Mở trang xây sơ đồ';
+    showView('empty');
+  }
+
+  function showSim() {
+    stopPlay();
+    const sim = buildSim();
+    if (sim.error) return showEmpty('Chưa mô phỏng được', sim.error);
+    data = sim;
+    stepIndex = 0;
+    showView('sim');
+    render();
+    $('runStatus').textContent = 'Sẵn sàng';
+  }
 
   let data = null;
   let stepIndex = 0;
@@ -269,7 +215,7 @@
       } else {
         stopPlay();
         $('runStatus').textContent = 'Hoàn tất';
-        notify('success', 'Hoàn tất mô phỏng', 'Gói tin đã tới đích Server.');
+        notify('success', 'Hoàn tất mô phỏng', 'Gói tin đã tới đích.');
       }
     }, 1500);
   }
@@ -354,6 +300,8 @@
       const bw = Math.max(160, step.bubble.length * 7.4);
       const bx = Math.min(720 - bw - 10, Math.max(10, px - bw / 2));
       const by = Math.max(14, py - 52);
+      const wrap = svg.parentElement; // điện thoại: cuộn theo gói tin
+      requestAnimationFrame(() => { wrap.scrollLeft = px / 720 * wrap.scrollWidth - wrap.clientWidth / 2; });
       svg.append(el('rect', { x: bx, y: by, width: bw, height: 26, rx: 6, fill: '#ffffff' }));
       svg.append(el('text', { x: bx + bw / 2, y: by + 17, 'text-anchor': 'middle', fill: '#0f172a', 'font-size': '11', 'font-weight': '700' }, step.bubble));
     }
@@ -472,24 +420,17 @@
     renderLogs(step);
   }
 
-  async function loadSim() {
+  function loadSim() {
     stopPlay();
-    showView('loading');
     try {
-      if (window.api && typeof window.api.getPacketSim === 'function') {
-        data = await window.api.getPacketSim();
-      } else {
-        // Dùng dữ liệu mẫu trực tiếp khi mở file HTML độc lập
-        data = MOCK_PACKET_SIM;
+      topo = JSON.parse(localStorage.getItem(storageKey()) || 'null');
+      if (!topo) {
+        const old = JSON.parse(localStorage.getItem(`netwiz-topology-${labId}`) || 'null');
+        if (old && old.ownerId === userId()) topo = old;
       }
-      if (!data || !data.steps || !data.steps.length) {
-        showView('empty');
-        return;
-      }
-      stepIndex = 2; // Mặc định hiển thị Bước 3/7
-      showView('sim');
-      $('runStatus').textContent = 'Sẵn sàng';
-      render();
+      if (!topo?.nodes?.length) return showEmpty('Chưa có sơ đồ mạng', 'Hãy dựng sơ đồ, bấm Lưu rồi quay lại trang này.');
+      renderPickers();
+      showSim();
     } catch (e) {
       console.error(e);
       showView('error');
@@ -498,12 +439,13 @@
 
   $('playCtrl').onclick = togglePlay;
   $('runBtn').onclick = togglePlay;
-  $('resetBtn').onclick = () => { stopPlay(); stepIndex = 0; render(); notify('info', 'Đã đặt lại', 'Quay về Bước 1.'); };
+  $('resetBtn').onclick = () => { if (!data) return; stopPlay(); stepIndex = 0; render(); notify('info', 'Đã đặt lại', 'Quay về Bước 1.'); };
   $('prevBtn').onclick = $('prevCtrl').onclick = () => { stopPlay(); if (stepIndex > 0) { stepIndex--; render(); } };
   $('nextBtn').onclick = $('nextCtrl').onclick = () => { stopPlay(); if (data && stepIndex < data.steps.length - 1) { stepIndex++; render(); } };
   $('stepSlider').oninput = e => { stopPlay(); stepIndex = Number(e.target.value); render(); };
   $('retry').onclick = loadSim;
-  $('loadSampleBtn').onclick = loadSim;
+  $('loadSampleBtn').onclick = () => { location.href = 'topology-editor.html'; };
+  window.addEventListener('storage', loadSim);
 
   // A11y: phím tắt bàn phím (Space = chạy/tạm dừng, ←/→ = chuyển bước)
   document.addEventListener('keydown', e => {
