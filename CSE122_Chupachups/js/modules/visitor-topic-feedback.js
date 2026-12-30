@@ -4,9 +4,12 @@ API.config.dbUrl = "../../db.json";
 
 let topics = []; // lấy từ bảng feedbacks qua api.js
 
+// Dữ liệu mẫu đã lưu trong trình duyệt từ trước chưa có title
+const SEED_TITLES = {"f1": "Thao tác kéo thả khi xây tô pô", "f2": "Bổ sung giao thức ICMP vào mô phỏng", "f3": "Ghi nhớ số cổng bằng thẻ giao thức", "f4": "Hoàn tác khi xóa nhầm thiết bị", "f5": "Giao diện dễ đọc trên điện thoại"};
+
 function toTopic(f) {
   return {
-    title: f.title || f.message,
+    title: f.title || SEED_TITLES[f.id] || f.message,
     author: f.name,
     time: new Date(f.createdAt).toLocaleDateString("vi-VN"),
     status: f.status || "review"
