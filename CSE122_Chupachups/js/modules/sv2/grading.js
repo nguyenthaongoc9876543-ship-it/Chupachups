@@ -4,7 +4,7 @@ const time = (iso) => `${iso.slice(11, 16)} · ${date(iso)}`;
 const titleOf = (s) => tasks.find((t) => t.id == s.assignmentId)?.title || 'Bài tập';
 
 load(head, () => Promise.all([api.get('submissions'), api.get('assignments')]), ([s, a]) => {
-  subs = s; tasks = a; current = subs[0];
+  tasks = a.filter((t) => t.mine); subs = s.filter((x) => tasks.some((t) => t.id == x.assignmentId)); current = subs[0];
   $('#content').innerHTML = head + '<div class="grade"><section class="card" id="queue"></section><section class="card" id="detail"></section></div>';
   drawQueue();
   drawDetail();
@@ -24,6 +24,7 @@ function drawQueue() {
 
 function drawDetail() {
   const s = current, box = $('#detail');
+  const max = (s && tasks.find((t) => t.id == s.assignmentId)?.maxScore) || 10;
   if (!s) return (box.innerHTML = '<h2>Chi tiết bài nộp</h2>' + emptyBox('Không có bài nộp để chấm', 'Khi có bài nộp, hãy chọn một bài trong danh sách để xem chi tiết.'));
   box.innerHTML = `<div class="row between"><h2>Chi tiết bài nộp</h2>${badge(...STATUS[s.status])}</div>
     <h3>${esc(titleOf(s))}</h3><small>${esc(s.student)} · Nộp lúc ${time(s.submittedAt)}</small>
@@ -35,10 +36,10 @@ function drawDetail() {
     <h3>Kết quả chấm</h3>
     <form id="form" novalidate>
       <div class="grid g2" style="margin:0;max-width:440px">
-        <label>Điểm (0–10)<input name="score" type="number" min="0" max="10" step="0.5"></label>
+        <label>Điểm (0–${max})<input name="score" type="number" min="0" max="${max}" step="0.5"></label>
         <label>Kết quả<select name="status"><option value="">Chọn kết quả</option><option value="pass">Đạt</option><option value="fail">Chưa đạt</option></select></label>
       </div>
-      <p><small>Gợi ý: điểm ≥ 5 là Đạt</small></p>
+      <p><small>Gợi ý: điểm ≥ ${num(max / 2)} là Đạt</small></p>
       <label>Nhận xét<textarea name="comment" rows="3" placeholder="Nhập nhận xét cho sinh viên…"></textarea></label>
       <div class="actions"><button type="button" id="cancel">Hủy</button><button class="primary">Lưu kết quả</button></div>
     </form>`;
@@ -46,14 +47,14 @@ function drawDetail() {
   f.score.value = s.score ?? '';
   f.status.value = s.status === 'pending' ? '' : s.status;
   f.comment.value = s.comment;
-  f.score.oninput = () => { if (f.score.value !== '') f.status.value = Number(f.score.value) >= 5 ? 'pass' : 'fail'; };
+  f.score.oninput = () => { if (f.score.value !== '') f.status.value = Number(f.score.value) >= max / 2 ? 'pass' : 'fail'; };
   $('#cancel').onclick = drawDetail;
   f.onsubmit = async (e) => {
     e.preventDefault();
     const score = Number(f.score.value);
-    const badScore = f.score.value === '' || score < 0 || score > 10;
+    const badScore = f.score.value === '' || score < 0 || score > max;
     const noNote = f.status.value === 'fail' && !f.comment.value.trim();
-    setError(f.score, badScore ? 'Điểm phải từ 0 đến 10' : '');
+    setError(f.score, badScore ? `Điểm phải từ 0 đến ${max}` : '');
     setError(f.status, f.status.value ? '' : 'Vui lòng chọn kết quả');
     setError(f.comment, noNote ? 'Vui lòng nhập nhận xét khi chọn Chưa đạt' : '');
     if (badScore || noNote || !f.status.value) return;

@@ -30,7 +30,7 @@ function applyTheme(theme) {
 
 function toast(text) {
   $('.toast')?.remove();
-  document.body.insertAdjacentHTML('beforeend', `<div class="toast" role="status">${esc(text)}</div>`);
+  document.body.insertAdjacentHTML('beforeend', `<div class="toast is-visible" role="status">${esc(text)}</div>`);
   setTimeout(() => $('.toast')?.remove(), 2500);
 }
 

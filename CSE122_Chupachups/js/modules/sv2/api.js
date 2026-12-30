@@ -38,7 +38,7 @@ const api = (function () {
   const assignments = {
     table: 'exercises',
     from: (e, ctx) => ({
-      id: e.id, title: e.title, type: TYPE[e.type] || e.type, due: (e.dueDate || '').slice(0, 10), active: e.status === 'active',
+      id: e.id, mine: e.createdBy === me(), title: e.title, type: TYPE[e.type] || e.type, due: (e.dueDate || '').slice(0, 10), active: e.status === 'active',
       content: e.question, answer: text(e.answer), solution: e.solution, maxScore: e.maxScore,
       topology: (ctx.topologies.find((t) => t.id === e.topologyId) || {}).title || ''
     }),

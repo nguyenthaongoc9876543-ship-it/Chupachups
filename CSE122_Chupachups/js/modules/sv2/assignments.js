@@ -4,7 +4,7 @@ const options = (list, first) => `<option value="">${first}</option>` + list.map
 let list = [], topologies = [], editing = null;
 
 load(head, () => Promise.all([api.get('assignments'), api.get('topologies')]), ([a, t]) => {
-  list = a; topologies = t;
+  list = a.filter((x) => x.mine); topologies = t;
   $('#content').innerHTML = head + `
     <div class="split"><section>
       <div class="toolbar">
