@@ -3,31 +3,24 @@
   const $ = id => document.getElementById(id);
   const TYPES = ['PC', 'Laptop', 'Switch', 'Router', 'Server', 'Hub'];
   const labId = new URLSearchParams(location.search).get('lab') || 'lab-03';
-  const STORAGE_KEY = `netwiz-topology-${labId}`;
+  const userId = () => {
+    const id = ((window.NetWizAuth && window.NetWizAuth.getSession()) || {}).id;
+    return !id || id === 'u-demo-sv' ? 'u4' : id;
+  };
+  const storageKey = () => `topology_${userId()}` + (labId === 'lab-03' ? '' : `_${labId}`);
+  // Bản lưu theo key cũ chỉ được nhận lại khi ghi rõ đúng chủ sở hữu
+  const readLocal = () => {
+    const own = JSON.parse(localStorage.getItem(storageKey()) || 'null');
+    if (own) return own;
+    const old = JSON.parse(localStorage.getItem(`netwiz-topology-${labId}`) || 'null');
+    return old && old.ownerId === userId() ? old : null;
+  };
 
   /* ---------- Dữ liệu sơ đồ mẫu Lab 03 ---------- */
   const DEFAULT_TOPOLOGY = {
     name: 'Lab 03 - Mạng văn phòng 2 VLAN',
-    nodes: [
-      { id: 'pc1', type: 'PC', name: 'PC1', ip: '192.168.10.10', mask: '255.255.255.0', ifs: {}, x: 110, y: 160 },
-      { id: 'pc2', type: 'Laptop', name: 'Laptop1', ip: '192.168.20.10', mask: '255.255.255.0', ifs: {}, x: 110, y: 340 },
-      { id: 'sw1', type: 'Switch', name: 'Switch1', ip: '', mask: '', ifs: {}, x: 290, y: 250 },
-      {
-        id: 'r1', type: 'Router', name: 'Router1', ip: '', mask: '',
-        ifs: {
-          'GigabitEthernet0/0': { ip: '192.168.10.1', mask: '255.255.255.0' },
-          'GigabitEthernet0/1': { ip: '10.0.0.1', mask: '255.255.255.0' }
-        },
-        x: 450, y: 250
-      },
-      { id: 'srv1', type: 'Server', name: 'Server1', ip: '10.0.0.50', mask: '255.255.255.0', ifs: {}, x: 600, y: 250 }
-    ],
-    links: [
-      ['pc1', 'sw1', {}],
-      ['pc2', 'sw1', {}],
-      ['sw1', 'r1', { r1: 'GigabitEthernet0/0' }],
-      ['r1', 'srv1', { r1: 'GigabitEthernet0/1' }]
-    ]
+    nodes: [],
+    links: []
   };
 
   /* ---------- Toast dự phòng khi không có ui.js ---------- */
@@ -55,20 +48,41 @@
     setTimeout(() => toast.remove(), 3200);
   };
 
+  // Lưu vào bảng topologies dùng chung (giảng viên đọc được) và giữ bản cục bộ cho trang mô phỏng
+  const me = userId;
+  const recordId = () => `t-${labId}-${me()}`;
+  const SX = 600 / 680, SY = 400 / 580; // khung sinh viên 680×580 → khung giảng viên 600×400
+
+  const toShared = data => ({
+    title: data.name, labId,
+    nodes: data.nodes.map(n => ({ ...n, type: n.type.toLowerCase(), x: Math.round(n.x * SX), y: Math.round(n.y * SY) })),
+    links: data.links.map(([from, to, ports], i) => ({ id: 'k' + (i + 1), from, to, ports: ports || {} }))
+  });
+  const fromShared = t => ({
+    name: t.title,
+    nodes: (t.nodes || []).map(n => ({ ...n, type: TYPES.find(x => x.toLowerCase() === n.type.toLowerCase()) || n.type, ifs: n.ifs || {}, x: n.x / SX, y: n.y / SY })),
+    links: (t.links || []).map(l => [l.from, l.to, l.ports || {}])
+  });
+  const findRecord = async () => {
+    NetWizAPI.config.dbUrl = '../../db.json';
+    await NetWizAPI.init();
+    return (await NetWizAPI.list('topologies')).find(t => t.id === recordId());
+  };
+
   const service = {
     load: async () => {
-      if (window.api && typeof window.api.getTopology === 'function') {
-        return await window.api.getTopology(labId);
-      }
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved);
-      return structuredClone(DEFAULT_TOPOLOGY);
+      const record = await findRecord();
+      const local = readLocal();
+      const data = record ? fromShared(record) : local || structuredClone(DEFAULT_TOPOLOGY);
+      if (record) localStorage.setItem(storageKey(), JSON.stringify({ ...data, ownerId: me() }));
+      return data;
     },
     save: async (data, draft) => {
-      if (window.api && typeof window.api.saveTopology === 'function') {
-        return await window.api.saveTopology(labId, data, { draft });
-      }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...data, name: $('labName').textContent }));
+      const full = { ...data, name: $('labName').textContent };
+      const body = { ...toShared(full), status: draft ? 'draft' : 'saved', updatedAt: new Date().toISOString() };
+      if (await findRecord()) await NetWizAPI.update('topologies', recordId(), body);
+      else await NetWizAPI.create('topologies', { id: recordId(), type: 'student', ownerId: me(), description: 'Bài làm của sinh viên', createdAt: body.updatedAt, ...body });
+      localStorage.setItem(storageKey(), JSON.stringify({ ...full, ownerId: me() }));
     }
   };
 
@@ -340,6 +354,8 @@
     const type = e.dataTransfer.getData('text/plain');
     if (TYPES.includes(type)) { const p = point(e); add(type, p.x, p.y); }
   };
+  // Điện thoại: chạm vào thiết bị để kéo, chạm vùng trống để cuộn khung vẽ
+  svg.addEventListener('touchstart', e => { if (e.target.closest('.node')) e.preventDefault(); }, { passive: false });
   svg.onpointerdown = e => {
     const id = e.target.closest('.node')?.dataset.id;
     if (!id) return;
