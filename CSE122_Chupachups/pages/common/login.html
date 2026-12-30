@@ -66,7 +66,37 @@
         <button class="auth-submit" type="submit">Đăng nhập</button>
       </form>
 
-      <p class="auth-footer">Chưa có tài khoản? <a class="auth-link" href="register.html">Đăng ký</a></p>
+      
+      <div class="auth-suggest" aria-labelledby="login-suggest-title">
+        <h2 class="auth-suggest__title" id="login-suggest-title">Tài khoản gợi ý — bấm để điền</h2>
+        <ul class="auth-suggest__list">
+          <li>
+            <button type="button" class="auth-account" data-login-fill="admin@netwiz.edu.vn" data-login-pass="123456">
+              <span class="auth-account__role auth-account__role--admin">Quản trị</span>
+              <span class="auth-account__email">admin@netwiz.edu.vn</span>
+              <span class="auth-account__pass">123456</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="auth-account" data-login-fill="an.nguyen@netwiz.edu.vn" data-login-pass="123456">
+              <span class="auth-account__role auth-account__role--teacher">Giảng viên</span>
+              <span class="auth-account__email">an.nguyen@netwiz.edu.vn</span>
+              <span class="auth-account__pass">123456</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="auth-account" data-login-fill="binh.tran@netwiz.edu.vn" data-login-pass="123456">
+              <span class="auth-account__role auth-account__role--student">Sinh viên</span>
+              <span class="auth-account__email">binh.tran@netwiz.edu.vn</span>
+              <span class="auth-account__pass">123456</span>
+            </button>
+          </li>
+        </ul>
+        <p class="auth-suggest__note" id="login-fill-note" role="status" aria-live="polite" hidden></p>
+        <p class="auth-suggest__note">Tài khoản dữ liệu mẫu — mật khẩu chung <code>123456</code>.</p>
+      </div>
+
+<p class="auth-footer">Chưa có tài khoản? <a class="auth-link" href="register.html">Đăng ký</a></p>
     </section>
   </main>
 
