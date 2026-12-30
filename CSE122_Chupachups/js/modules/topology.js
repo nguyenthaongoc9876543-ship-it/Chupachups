@@ -73,7 +73,7 @@
     load: async () => {
       const record = await findRecord();
       const local = readLocal();
-      const data = record ? fromShared(record) : local || structuredClone(DEFAULT_TOPOLOGY);
+      const data = record ? fromShared(record) : local || { name: 'Sơ đồ mới', nodes: [], links: [] };
       if (record) localStorage.setItem(storageKey(), JSON.stringify({ ...data, ownerId: me() }));
       return data;
     },
@@ -321,7 +321,7 @@
     try {
       const data = await service.load();
       state = { nodes: data?.nodes ?? [], links: data?.links ?? [] };
-      $('labName').textContent = data?.name ?? DEFAULT_TOPOLOGY.name;
+      $('labName').textContent = data?.name ?? 'Sơ đồ mới';
       history = [];
       $('editor').hidden = false;
       ['draft', 'save', 'check'].forEach(id => { $(id).disabled = false; });
