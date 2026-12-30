@@ -266,3 +266,9 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 [data-theme="dark"] .pdu-row.highlight { background: #1b2f55; border-color: #3b76f6; }
 .play-btn, .player-btn { flex-shrink: 0; }
 @media (max-width: 480px) { #stepSlider { min-width: 0; width: 0; } .speed-label { display: none; } .player-bar { gap: 8px; } }
+
+@media (max-width: 700px) {
+  .svg-wrap { overflow-x: auto; }
+  #simCanvas { min-width: 640px; }
+  .action-buttons { flex-wrap: wrap; }
+}
