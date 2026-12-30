@@ -1897,3 +1897,8 @@ a.icon-btn {
 [data-theme="dark"] .form-control[aria-invalid="true"]:focus {
   box-shadow: 0 0 0 3px rgb(248 113 113 / 0.3);
 }
+
+/* ---------- Tuyết rơi trong thanh header dashboard (js/snow-bar.js) ---------- */
+.header { overflow: hidden; }
+.snow-bar-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+@media (prefers-reduced-motion: reduce) { .snow-bar-canvas { display: none; } }
