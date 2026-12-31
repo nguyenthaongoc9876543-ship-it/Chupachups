@@ -387,6 +387,13 @@ samp {
   color: var(--color-sidebar-text-strong);
 }
 
+/* Trang con của lộ trình (lesson.html): active nhẹ để biết đang ở trang con của Tổng quan */
+.nav-link.is-active--soft {
+  background-color: var(--color-sidebar-bg-hover);
+  color: var(--color-sidebar-text-strong);
+  box-shadow: inset 3px 0 0 var(--color-primary-500);
+}
+
 .nav-link__icon {
   flex-shrink: 0;
   width: 20px;

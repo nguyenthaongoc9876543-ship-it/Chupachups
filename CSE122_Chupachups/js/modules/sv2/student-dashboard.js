@@ -29,7 +29,7 @@
     el("rows").textContent = "";
     list.forEach(function (s) {
       var tr = document.createElement("tr"), ex = find(s.exerciseId), mod = MODULES.find(function (m) { return m[0] === ex.type; }), td = document.createElement("td");
-      if (mod) { var a = node("a", ex.title); a.href = mod[2]; td.appendChild(a); } else td.textContent = ex.title;
+      if (mod) { var a = node("a", ex.title); a.href = mod[2] + "?id=" + encodeURIComponent(ex.id); td.appendChild(a); } else td.textContent = ex.title;
       tr.append(td, node("td", s.submittedAt ? new Date(s.submittedAt).toLocaleDateString("vi-VN") : "—"), statusCell(s.status), node("td", typeof s.score === "number" ? s.score + "/" + (ex.maxScore || 10) : "—"));
       el("rows").appendChild(tr);
     });
@@ -99,22 +99,20 @@
     var myChapters = chapters.filter(function (c) { return c.courseId === "c1"; }).sort(function (a, b) { return a.order - b.order; });
     var byCh = {};
     lessons.forEach(function (l) { (byCh[l.chapterId] = byCh[l.chapterId] || []).push(l); });
-    var MOD2TYPE = { protocol: ["port"], packet: ["packet-flow"], subnet: ["subnet"], topology: ["packet-flow"] };
-    var MOD2PAGE = {
-      protocol: ["protocol-flashcards.html", "Thẻ giao thức & trắc nghiệm"],
-      packet: ["packet-sim.html", "Mô phỏng gói tin"],
-      subnet: ["network-calculation.html", "Bài tập tính toán subnet"],
-      topology: ["topology-editor.html", "Xây tô pô"]
-    };
+    // Mỗi bài tập thuộc đúng một chương (trường chapterId) → tổng 5 chương = tổng KPI = tổng 3 module
     var TYPE_LABEL = { theory: "Lý thuyết", practice: "Thực hành" };
     var doneCh = 0;
+    // Bài đã đánh dấu học xong (lesson.html ghi cùng khóa netwiz_lesson_done_<me>)
+    var doneLessons = {};
+    try { doneLessons = JSON.parse(localStorage.getItem("netwiz_lesson_done_" + me()) || "{}"); } catch (e) { doneLessons = {}; }
+    var doneLessonTotal = 0, lessonTotal = 0;
     box.textContent = "";
     myChapters.forEach(function (ch) {
       var ls = (byCh[ch.id] || []).slice().sort(function (a, b) { return a.order - b.order; });
-      var types = {};
-      ls.forEach(function (l) { (MOD2TYPE[l.module] || []).forEach(function (t) { types[t] = true; }); });
-      var exs = active.filter(function (x) { return types[x.type]; });
+      var exs = active.filter(function (x) { return x.chapterId === ch.id; });
       var p = percent(exs);
+      var doneLs = ls.filter(function (l) { return doneLessons[l.id]; }).length;
+      doneLessonTotal += doneLs; lessonTotal += ls.length;
       if (p.total && p.done === p.total) doneCh++;
 
       var item = document.createElement("details");
@@ -124,21 +122,19 @@
       sum.appendChild(node("span", "Chương " + ch.order, "sd-path__no"));
       var main = node("div", "", "sd-path__main");
       main.appendChild(node("b", String(ch.title || "").replace(/^Chương\s*\d+\s*:\s*/i, ""), "sd-path__title"));
-      main.appendChild(node("small", ls.length + " bài học · " + (p.total ? p.done + "/" + p.total + " bài tập đạt" : "chưa có bài tập") + " · bấm để xem bài học", "sd-path__meta"));
+      main.appendChild(node("small", ls.length + " bài học · " + doneLs + "/" + ls.length + " bài đã học · " + (p.total ? p.done + "/" + p.total + " bài tập đạt" : "chưa có bài tập") + " · bấm để xem bài học", "sd-path__meta"));
       sum.appendChild(main);
       sum.appendChild(node("span", p.total ? p.value + "%" : "—", "sd-pill"));
       item.appendChild(sum);
 
       var ul = document.createElement("ul");
       ul.className = "sd-path__lessons";
-      var doneLessons = {};
-      try { doneLessons = JSON.parse(localStorage.getItem("netwiz_lesson_done_" + me()) || "{}"); } catch (e) { doneLessons = {}; }
       ls.forEach(function (l) {
         var li = document.createElement("li");
         var a = document.createElement("a");
         a.className = "sd-lesson-btn";
         a.href = "lesson.html?id=" + encodeURIComponent(l.id);
-        a.appendChild(node("span", l.order + ".", "sd-lesson__no"));
+        // Tiêu đề bài đã có số (vd. "1.1 Giới thiệu…") nên không thêm số thứ tự lần nữa
         a.appendChild(node("span", l.title, "sd-lesson__title"));
         a.appendChild(node("span", (TYPE_LABEL[l.type] || l.type) + " · " + (l.durationMin || 0) + " phút", "sd-lesson__meta"));
         if (doneLessons[l.id]) a.classList.add("is-done");
@@ -149,7 +145,10 @@
       item.appendChild(ul);
       box.appendChild(item);
     });
-    if (el("path-pill")) el("path-pill").textContent = doneCh + "/" + myChapters.length + " chương xong";
+    if (el("path-pill")) {
+      el("path-pill").textContent = doneCh + "/" + myChapters.length + " chương xong · " +
+        doneLessonTotal + "/" + lessonTotal + " bài đã học (" + (lessonTotal ? Math.round(doneLessonTotal / lessonTotal * 100) : 0) + "%)";
+    }
   }
 
   el("filter").onchange = rows;
