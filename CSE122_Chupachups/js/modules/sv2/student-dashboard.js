@@ -10,7 +10,12 @@
       .then(done).catch(function () { message("Không tải được dữ liệu.", "danger"); el("retry").hidden = false; });
   }
 
-  var MODULES = [["subnet", "Chia subnet", "network-calculation.html"], ["port", "Cổng dịch vụ", "protocol-flashcards.html"], ["packet-flow", "Mô phỏng gói tin", "packet-sim.html"]];
+  var MODULES = [["subnet", "Chia subnet", "network-calculation.html", "var(--sd-blue-fill)"], ["port", "Cổng dịch vụ", "protocol-flashcards.html", "var(--sd-purple-fill)"], ["packet-flow", "Mô phỏng gói tin", "packet-sim.html", "var(--sd-teal-fill)"]];
+  var ICONS = {
+    blue: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+    purple: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/>',
+    teal: '<path d="M9 11l3 3 8-8M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>'
+  };
   var STATUS = { pending: "Đang chờ", passed: "Đạt", failed: "Chưa đạt" };
   var exercises = [], mine = [];
   function find(id) { return exercises.find(function (x) { return x.id === id; }) || { title: "Bài đã xóa", maxScore: 10 }; }
@@ -25,15 +30,39 @@
     list.forEach(function (s) {
       var tr = document.createElement("tr"), ex = find(s.exerciseId), mod = MODULES.find(function (m) { return m[0] === ex.type; }), td = document.createElement("td");
       if (mod) { var a = node("a", ex.title); a.href = mod[2]; td.appendChild(a); } else td.textContent = ex.title;
-      tr.append(td, node("td", s.submittedAt ? new Date(s.submittedAt).toLocaleDateString("vi-VN") : "—"), node("td", STATUS[s.status] || s.status), node("td", typeof s.score === "number" ? s.score + "/" + (ex.maxScore || 10) : "—"));
+      tr.append(td, node("td", s.submittedAt ? new Date(s.submittedAt).toLocaleDateString("vi-VN") : "—"), statusCell(s.status), node("td", typeof s.score === "number" ? s.score + "/" + (ex.maxScore || 10) : "—"));
       el("rows").appendChild(tr);
     });
     if (!list.length) { var row = document.createElement("tr"), cell = node("td", "Chưa có bài nộp nào."); cell.colSpan = 4; row.appendChild(cell); el("rows").appendChild(row); }
   }
-  function bar(label, value, max, text) {
-    var box = node("div", "", "bar"), p = document.createElement("progress");
-    p.max = max; p.value = value; p.setAttribute("aria-label", label + ": " + text);
-    box.append(node("span", label), p, node("span", text));
+  function statusCell(status) {
+    var td = document.createElement("td");
+    var mark = { passed: "✓ ", pending: "◷ ", failed: "✗ " }[status] || "";
+    td.appendChild(node("span", mark + (STATUS[status] || status), STATUS[status] ? "sd-status sd-status--" + status : ""));
+    return td;
+  }
+  function moduleBar(m, p) {
+    var box = node("div", "", "sd-module"), top = node("div", "", "sd-module__top"), bar = document.createElement("progress");
+    bar.max = 100; bar.value = p.value; bar.setAttribute("aria-label", m[1] + ": " + p.value + "%, " + p.done + "/" + p.total + " bài đạt");
+    box.style.setProperty("--sd-fill", m[3]);
+    top.append(node("span", m[1]), node("span", p.value + "% · " + p.done + "/" + p.total, "sd-pill"));
+    box.append(top, bar);
+    return box;
+  }
+  function chart(graded) {
+    var box = node("div", "", "sd-chart"), axis = node("div", "", "sd-axis"), scroll = node("div", "", "sd-scroll"), list = node("ul", "", "sd-cols");
+    axis.setAttribute("aria-hidden", "true");
+    [0, 2.5, 5, 7.5, 10].forEach(function (v) { var t = node("span", String(v).replace(".", ",")); t.style.bottom = v * 10 + "%"; axis.appendChild(t); });
+    scroll.tabIndex = 0; scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "Biểu đồ cột điểm các bài đã chấm");
+    graded.forEach(function (s) {
+      var li = node("li", "", "sd-col"), plot = node("div", "", "sd-col__plot"), col = node("div", "", "sd-col__bar"), value = score10(s);
+      col.style.height = Math.min(100, Math.max(0, value * 10)) + "%";
+      col.appendChild(node("b", String(value).replace(".", ",")));
+      plot.appendChild(col);
+      li.append(plot, node("span", find(s.exerciseId).title, "sd-col__label"));
+      list.appendChild(li);
+    });
+    scroll.appendChild(list); box.append(axis, scroll);
     return box;
   }
   function start() {
@@ -45,19 +74,19 @@
       var all = percent(active);
       var avg = graded.length ? (graded.reduce(function (t, s) { return t + score10(s); }, 0) / graded.length).toFixed(1).replace(".", ",") : "—";
       el("stats").textContent = "";
-      [["Tiến độ học tập", all.value + "%"], ["Điểm trung bình", avg], ["Bài đã nộp", mine.length]].forEach(function (x) {
-        var card = node("div", "", "stat-card");
-        card.append(node("span", x[0], "stat-card__label"), node("p", x[1], "stat-card__value"));
+      [["Tiến độ học tập", all.value + "%", "blue", "Tiến độ tổng của các module"], ["Điểm trung bình", avg, "purple", "Từ các bài đã chấm"], ["Bài đã nộp", mine.length, "teal", "Bài nộp trong học kỳ"]].forEach(function (x) {
+        var card = node("div", "", "stat-card sd-stat sd-stat--" + x[2]), icon = node("span", "", "sd-stat__icon"), value = node("p", x[1], "stat-card__value");
+        icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[x[2]] + "</svg>";
+        if (x[2] === "purple" && graded.length) value.appendChild(node("small", " / 10"));
+        card.append(node("span", x[0], "stat-card__label"), icon, value, node("span", x[3], "sd-stat__note"));
         el("stats").appendChild(card);
       });
       el("modules").textContent = "";
       MODULES.forEach(function (m) {
-        var p = percent(active.filter(function (x) { return x.type === m[0]; }));
-        el("modules").appendChild(bar(m[1], p.value, 100, p.value + "% (" + p.done + "/" + p.total + " bài đạt)"));
+        el("modules").appendChild(moduleBar(m, percent(active.filter(function (x) { return x.type === m[0]; }))));
       });
       el("chart").textContent = "";
-      graded.forEach(function (s) { el("chart").appendChild(bar(find(s.exerciseId).title, score10(s), 10, String(score10(s)))); });
-      if (!graded.length) el("chart").appendChild(node("p", "Chưa có điểm để vẽ biểu đồ."));
+      el("chart").appendChild(graded.length ? chart(graded) : node("p", "Chưa có điểm để vẽ biểu đồ."));
       rows();
       el("state").hidden = true; el("app").hidden = false;
     });
