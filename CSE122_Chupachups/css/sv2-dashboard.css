@@ -70,3 +70,11 @@
   #content .sd-table td{padding:0;border:0}
   #content .sd-table td:first-child{flex-basis:100%}
 }
+
+/* Lộ trình 5 chương theo bài giảng D11740 */
+#content .sd-path__list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#content .sd-path__item{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface,#fff)}
+#content .sd-path__no{flex:none;width:64px;font-size:12px;font-weight:700;color:#1d4ed8;background:#dbeafe;border-radius:999px;padding:3px 8px;text-align:center}
+#content .sd-path__main{flex:1;min-width:0;display:flex;flex-direction:column}
+#content .sd-path__title{font-size:14px}
+#content .sd-path__meta{font-size:12px;color:var(--color-text-muted,#64748b)}

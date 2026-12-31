@@ -66,9 +66,10 @@
     return box;
   }
   function start() {
-    load(["exercises", "submissions"], function (r) {
+    load(["exercises", "submissions", "chapters", "lessons"], function (r) {
       exercises = r[0];
       mine = r[1].filter(function (s) { return s.studentId === me(); });
+      var chapters = r[2], lessons = r[3];
       var active = exercises.filter(function (x) { return x.status === "active"; });
       var graded = mine.filter(function (s) { return typeof s.score === "number"; });
       var all = percent(active);
@@ -88,8 +89,36 @@
       el("chart").textContent = "";
       el("chart").appendChild(graded.length ? chart(graded) : node("p", "Chưa có điểm để vẽ biểu đồ."));
       rows();
+      renderPath(chapters, lessons, active);
       el("state").hidden = true; el("app").hidden = false;
     });
+  }
+  function renderPath(chapters, lessons, active) {
+    var box = el("path");
+    if (!box) return;
+    var myChapters = chapters.filter(function (c) { return c.courseId === "c1"; }).sort(function (a, b) { return a.order - b.order; });
+    var byCh = {};
+    lessons.forEach(function (l) { (byCh[l.chapterId] = byCh[l.chapterId] || []).push(l); });
+    var MOD2TYPE = { protocol: ["port"], packet: ["packet-flow"], subnet: ["subnet"], topology: ["packet-flow"] };
+    var doneCh = 0;
+    box.textContent = "";
+    myChapters.forEach(function (ch) {
+      var ls = byCh[ch.id] || [];
+      var types = {};
+      ls.forEach(function (l) { (MOD2TYPE[l.module] || []).forEach(function (t) { types[t] = true; }); });
+      var exs = active.filter(function (x) { return types[x.type]; });
+      var p = percent(exs);
+      if (p.total && p.done === p.total) doneCh++;
+      var li = node("li", "", "sd-path__item");
+      li.appendChild(node("span", "Chương " + ch.order, "sd-path__no"));
+      var main = node("div", "", "sd-path__main");
+      main.appendChild(node("b", ch.title, "sd-path__title"));
+      main.appendChild(node("small", ls.length + " bài học · " + (p.total ? p.done + "/" + p.total + " bài tập đạt" : "chưa có bài tập"), "sd-path__meta"));
+      li.appendChild(main);
+      li.appendChild(node("span", p.total ? p.value + "%" : "—", "sd-pill"));
+      box.appendChild(li);
+    });
+    if (el("path-pill")) el("path-pill").textContent = doneCh + "/" + myChapters.length + " chương xong";
   }
   el("filter").onchange = rows;
   el("retry").onclick = start;

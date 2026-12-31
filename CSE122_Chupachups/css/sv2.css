@@ -134,3 +134,7 @@
 #content [hidden]{display:none!important}
 #content .canvas{height:560px}
 @media (max-width:600px){#content .canvas{height:480px}}
+
+.fc-layer-wrap{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+.fc-layer-wrap .form-label{margin:0;font-size:13px;font-weight:600}
+.fc-layer-wrap .form-control{max-width:220px}

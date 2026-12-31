@@ -29,7 +29,7 @@ let topics = []; // nạp từ db.json qua api.js
 function loadHome() {
   setState("loading");
   return Promise.all([
-    API.list("chapters", { where: { courseId: "c1" }, sortBy: "order", expand: ["course"], limit: 4 }),
+    API.list("chapters", { where: { courseId: "c1" }, sortBy: "order", expand: ["course"], limit: 6 }),
     API.count("topologies", { type: "template" }),
     API.count("exercises"),
     API.count("protocols")
