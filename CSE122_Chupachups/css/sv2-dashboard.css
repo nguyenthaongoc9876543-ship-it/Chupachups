@@ -78,3 +78,22 @@
 #content .sd-path__main{flex:1;min-width:0;display:flex;flex-direction:column}
 #content .sd-path__title{font-size:14px}
 #content .sd-path__meta{font-size:12px;color:var(--color-text-muted,#64748b)}
+
+/* Lộ trình: bấm chương để xem bài học, bấm bài để xem nội dung + mở công cụ */
+#content details.sd-path__item{display:block;padding:0}
+#content .sd-path__sum{display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer;list-style:none;border-radius:10px}
+#content .sd-path__sum::-webkit-details-marker{display:none}
+#content .sd-path__sum::after{content:"▸";color:#64748b;font-size:14px;transition:transform .15s}
+#content details[open] > .sd-path__sum::after{transform:rotate(90deg)}
+#content .sd-path__sum:hover{background:var(--color-surface-2,#f8fafc)}
+#content .sd-path__lessons{list-style:none;margin:0;padding:0 12px 12px 12px;display:grid;gap:6px}
+#content .sd-lesson-btn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--color-surface-2,#f8fafc);border:1px solid var(--color-border,#e2e8f0);border-radius:8px;padding:8px 10px;cursor:pointer;font:inherit;color:inherit}
+#content .sd-lesson-btn:hover{border-color:#2563eb;background:#eff6ff}
+#content .sd-lesson-btn.is-open{border-color:#2563eb}
+#content .sd-lesson__no{font-size:12px;color:#64748b;width:22px;flex:none}
+#content .sd-lesson__title{flex:1;font-size:13.5px;font-weight:600;min-width:0}
+#content .sd-lesson__meta{font-size:12px;color:#64748b;white-space:nowrap;flex:none}
+#content .sd-lesson__detail{margin:2px 0 6px;padding:10px 12px;border-left:3px solid #2563eb;background:#f8fbff;border-radius:0 8px 8px 0;font-size:13px}
+#content .sd-lesson__detail[hidden]{display:none}
+#content .sd-lesson__content{margin:0 0 6px;line-height:1.5}
+#content .sd-lesson__src{display:block;color:#64748b;font-size:12px;margin:0 0 8px}

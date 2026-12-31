@@ -100,26 +100,76 @@
     var byCh = {};
     lessons.forEach(function (l) { (byCh[l.chapterId] = byCh[l.chapterId] || []).push(l); });
     var MOD2TYPE = { protocol: ["port"], packet: ["packet-flow"], subnet: ["subnet"], topology: ["packet-flow"] };
+    var MOD2PAGE = {
+      protocol: ["protocol-flashcards.html", "Thẻ giao thức & trắc nghiệm"],
+      packet: ["packet-sim.html", "Mô phỏng gói tin"],
+      subnet: ["network-calculation.html", "Bài tập tính toán subnet"],
+      topology: ["topology-editor.html", "Xây tô pô"]
+    };
+    var TYPE_LABEL = { theory: "Lý thuyết", practice: "Thực hành" };
     var doneCh = 0;
     box.textContent = "";
     myChapters.forEach(function (ch) {
-      var ls = byCh[ch.id] || [];
+      var ls = (byCh[ch.id] || []).slice().sort(function (a, b) { return a.order - b.order; });
       var types = {};
       ls.forEach(function (l) { (MOD2TYPE[l.module] || []).forEach(function (t) { types[t] = true; }); });
       var exs = active.filter(function (x) { return types[x.type]; });
       var p = percent(exs);
       if (p.total && p.done === p.total) doneCh++;
-      var li = node("li", "", "sd-path__item");
-      li.appendChild(node("span", "Chương " + ch.order, "sd-path__no"));
+
+      var item = document.createElement("details");
+      item.className = "sd-path__item";
+      var sum = document.createElement("summary");
+      sum.className = "sd-path__sum";
+      sum.appendChild(node("span", "Chương " + ch.order, "sd-path__no"));
       var main = node("div", "", "sd-path__main");
       main.appendChild(node("b", ch.title, "sd-path__title"));
-      main.appendChild(node("small", ls.length + " bài học · " + (p.total ? p.done + "/" + p.total + " bài tập đạt" : "chưa có bài tập"), "sd-path__meta"));
-      li.appendChild(main);
-      li.appendChild(node("span", p.total ? p.value + "%" : "—", "sd-pill"));
-      box.appendChild(li);
+      main.appendChild(node("small", ls.length + " bài học · " + (p.total ? p.done + "/" + p.total + " bài tập đạt" : "chưa có bài tập") + " · bấm để xem bài học", "sd-path__meta"));
+      sum.appendChild(main);
+      sum.appendChild(node("span", p.total ? p.value + "%" : "—", "sd-pill"));
+      item.appendChild(sum);
+
+      var ul = document.createElement("ul");
+      ul.className = "sd-path__lessons";
+      ls.forEach(function (l) {
+        var li = document.createElement("li");
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sd-lesson-btn";
+        btn.setAttribute("aria-expanded", "false");
+        btn.appendChild(node("span", l.order + ".", "sd-lesson__no"));
+        btn.appendChild(node("span", l.title, "sd-lesson__title"));
+        btn.appendChild(node("span", (TYPE_LABEL[l.type] || l.type) + " · " + (l.durationMin || 0) + " phút", "sd-lesson__meta"));
+        var detail = node("div", "", "sd-lesson__detail");
+        detail.hidden = true;
+        btn.onclick = function () {
+          var open = detail.hidden;
+          detail.hidden = !open;
+          btn.setAttribute("aria-expanded", String(open));
+          btn.classList.toggle("is-open", open);
+          if (open && !detail.firstChild) {
+            detail.appendChild(node("p", l.content || "Chưa có nội dung bài học.", "sd-lesson__content"));
+            detail.appendChild(node("small", "Nguồn: " + (l.source || "D11740") + " · module " + (l.module || "—"), "sd-lesson__src"));
+            var mp = MOD2PAGE[l.module];
+            if (mp) {
+              var a = document.createElement("a");
+              a.href = mp[0];
+              a.className = "btn btn--primary btn--sm";
+              a.textContent = "Mở công cụ: " + mp[1] + " →";
+              detail.appendChild(a);
+            }
+          }
+        };
+        li.append(btn, detail);
+        ul.appendChild(li);
+      });
+      if (!ls.length) ul.appendChild(node("li", "Chương này chưa có bài học.", "sd-path__meta"));
+      item.appendChild(ul);
+      box.appendChild(item);
     });
     if (el("path-pill")) el("path-pill").textContent = doneCh + "/" + myChapters.length + " chương xong";
   }
+
   el("filter").onchange = rows;
   el("retry").onclick = start;
   start();
