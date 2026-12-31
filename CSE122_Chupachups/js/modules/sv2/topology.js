@@ -167,9 +167,9 @@ async function save(status) {
 }
 
 function drawSaved() {
-  $('#saved').innerHTML = `<div class="row between"><div><h3>Tô pô mẫu đã lưu</h3><small>Các sơ đồ đã tạo cho học phần CSE122</small></div>
+  $('#saved').innerHTML = `<div class="row between"><div><h3>Tô pô mẫu đã lưu</h3><small>Các sơ đồ mẫu bạn đã tạo</small></div>
       <div class="row"><small>${saved.length} tô pô</small><button id="fresh">Tạo mới</button></div></div>
-    ${saved.length ? `<div class="table-wrap"><table><tbody>${saved.map((t) => `<tr><td><b>${esc(t.name)}</b></td><td>${badge(...TOPO_STATUS[t.status])}</td><td>${date(t.date)}</td>
+    ${saved.length ? `<div class="table-wrap"><table><tbody>${saved.map((t) => `<tr><td><b>${esc(t.name)}</b></td><td>${badge(...(TOPO_STATUS[t.status] || ['', t.status || 'Không rõ']))}</td><td>${date(t.date)}</td>
       <td><button class="link" data-edit="${t.id}">Sửa</button>${t.status === 'archived' ? '' : `<button class="link gray" data-archive="${t.id}">Lưu trữ</button>`}</td></tr>`).join('')}</tbody></table></div>`
     : emptyBox('Chưa có tô pô mẫu nào', 'Sơ đồ đã lưu sẽ xuất hiện ở đây.')}`;
   const open = (t) => { topo = t; selected = null; linkFrom = null; $('#warning').innerHTML = ''; draw(); drawProps(); };
