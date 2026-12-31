@@ -131,3 +131,6 @@
   #content #table td, #content #saved td{ padding:0; border:0; }
   #content #table td:first-child, #content #saved td:first-child{ flex-basis:100%; }
 }
+#content [hidden]{display:none!important}
+#content .canvas{height:560px}
+@media (max-width:600px){#content .canvas{height:480px}}

@@ -4,7 +4,8 @@ const time = (iso) => `${iso.slice(11, 16)} · ${date(iso)}`;
 const titleOf = (s) => tasks.find((t) => t.id == s.assignmentId)?.title || 'Bài tập';
 
 load(head, () => Promise.all([api.get('submissions'), api.get('assignments')]), ([s, a]) => {
-  tasks = a.filter((t) => t.mine); subs = s.filter((x) => tasks.some((t) => t.id == x.assignmentId)); current = subs[0];
+  tasks = a.filter((t) => t.mine); subs = s.filter((x) => tasks.some((t) => t.id == x.assignmentId)); const wanted = new URLSearchParams(location.search).get('id');
+  current = subs.find((x) => x.id === wanted) || subs[0];
   $('#content').innerHTML = head + '<div class="grade"><section class="card" id="queue"></section><section class="card" id="detail"></section></div>';
   drawQueue();
   drawDetail();

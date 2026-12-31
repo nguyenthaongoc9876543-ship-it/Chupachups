@@ -41,6 +41,8 @@
     if (!iso) return "—";
     var d = new Date(iso);
     if (isNaN(d.getTime())) return "—";
+    // Hạn nộp lưu 23:59Z: giữ đúng ngày đã đặt, không đổi sang múi giờ máy
+    if (/T23:59:00(\.000)?Z$/.test(iso)) return iso.slice(0, 10).split("-").reverse().join("/");
     return pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear();
   }
   function fmtScore(n) {
@@ -208,6 +210,10 @@
     var filtered = state.exerciseId
       ? allSubs.filter(function (s) { return s.exerciseId === state.exerciseId; })
       : allSubs;
+    var days = Number((document.getElementById("ta-range") || {}).value || 0);
+    if (days) filtered = filtered.filter(function (s) { return Date.now() - new Date(s.submittedAt) <= days * 86400000; });
+    var sample = document.getElementById("ta-sample");
+    if (sample) sample.textContent = "Cỡ mẫu: " + filtered.length + " bài nộp, " + filtered.filter(function (s) { return s.status !== "pending"; }).length + " bài đã chấm. Số liệu ít nên chỉ mang tính tham khảo.";
 
     var graded = filtered.filter(function (s) { return s.status !== "pending"; });
     var pending = filtered.filter(function (s) { return s.status === "pending"; });
@@ -489,6 +495,9 @@
     });
   }
 
+  var range = document.getElementById("ta-range");
+  if (range && el.exerciseSel) range.addEventListener("change", function () { el.exerciseSel.dispatchEvent(new Event("change")); });
+  if (range && el.resetBtn) el.resetBtn.addEventListener("click", function () { range.value = ""; }, true);
   if (el.retry) el.retry.addEventListener("click", loadAll);
 
   window.NetWizTeacherClassAnalysis = { reload: loadAll, state: state };

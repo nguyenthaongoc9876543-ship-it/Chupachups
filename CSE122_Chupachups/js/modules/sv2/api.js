@@ -22,10 +22,11 @@ const api = (function () {
 
   const topologies = {
     table: 'topologies',
+    keep: (t) => t.type === 'template' && t.ownerId === me(), // chỉ sơ đồ mẫu của mình
     from: (t) => ({
       id: t.id, name: t.title, description: t.description, status: t.status, date: (t.updatedAt || t.createdAt || '').slice(0, 10),
       devices: (t.nodes || []).map((n) => ({ ...n, type: DEV[n.type] || n.type, x: n.x / 6, y: n.y / 4 })),
-      links: (t.links || []).map((l) => [l.from, l.to])
+      links: (t.links || []).filter((l) => [l.from, l.to].every((id) => (t.nodes || []).some((n) => n.id === id))).map((l) => [l.from, l.to])
     }),
     to: (b) => pick({
       title: b.name, description: b.description, status: b.status, updatedAt: now(),
@@ -92,12 +93,16 @@ const api = (function () {
   }
 
   return {
+    async courses() {
+      await NetWizAPI.init();
+      return (await NetWizAPI.list('courses')).filter((c) => c.teacherId === me()).map((c) => c.code).join(', ');
+    },
     async password(old, next) { await NetWizAPI.init(); return NetWizAPI.changePassword(me(), old, next); },
     async get(name) {
       if (name === 'profile' || name === 'settings') return account(name);
       const m = MAP[name];
       const [rows, ctx] = await Promise.all([http(m.table), context()]);
-      return rows.map((r) => m.from(r, ctx));
+      return rows.filter((r) => !m.keep || m.keep(r, ctx)).map((r) => m.from(r, ctx));
     },
     async create(name, body) {
       const m = MAP[name], ctx = await context();
