@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bài học | NetWiz</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="../../css/sv2.css">
+  <link rel="stylesheet" href="../../css/sv2-lesson.css">
+</head>
+<body data-page="lesson">
+  <main class="page" id="main">
+    <div id="content">
+      <p class="ls-crumb" id="ls-crumb"></p>
+      <div id="state" class="alert alert--info" role="status">Đang tải bài học…</div>
+      <button class="btn btn--outline" id="retry" type="button" hidden>Thử lại</button>
+      <article id="lesson" hidden>
+        <h1 id="ls-title"></h1>
+        <p class="ls-meta" id="ls-meta"></p>
+        <section class="card"><div class="card__body" id="ls-content"></div></section>
+        <section class="card ls-practice" id="ls-practice" aria-labelledby="ls-practice-title">
+          <div class="card__body">
+            <h2 id="ls-practice-title">Luyện tập</h2>
+            <div id="ls-practice-body"></div>
+          </div>
+        </section>
+        <div class="ls-actions">
+          <button class="btn btn--outline" id="ls-done" type="button"></button>
+          <a class="btn btn--outline" href="student-dashboard.html#h-path">← Về lộ trình học phần</a>
+        </div>
+        <nav class="ls-nav" aria-label="Bài học trước và sau">
+          <a id="ls-prev" class="ls-nav__btn"></a>
+          <a id="ls-next" class="ls-nav__btn"></a>
+        </nav>
+      </article>
+    </div>
+  </main>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/modules/sv2/lesson.js"></script>
+  <script src="../../js/snow-bar.js" defer></script>
+</body>
+</html>
