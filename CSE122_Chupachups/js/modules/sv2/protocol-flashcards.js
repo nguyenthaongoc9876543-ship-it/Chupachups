@@ -10,7 +10,7 @@
       .then(done).catch(function () { message("Không tải được dữ liệu.", "danger"); el("retry").hidden = false; });
   }
 
-  var cards = [], i = 0, back = false, known = {}, key, quiz = null;
+  var cards = [], allCards = [], i = 0, back = false, known = {}, key, quiz = null;
   function shuffle(a) { for (var j = a.length - 1; j > 0; j--) { var k = Math.floor(Math.random() * (j + 1)), t = a[j]; a[j] = a[k]; a[k] = t; } return a; }
   function show() {
     var c = cards[i], front = el("card-front"), rear = el("card-back"), facts = node("span", "", "fc-facts");
@@ -79,13 +79,25 @@
   }
   function start() {
     load(["protocols"], function (r) {
-      cards = r[0].filter(function (c) { return c.name && c.description; });
+      allCards = r[0].filter(function (c) { return c.name && c.description; });
+      cards = allCards;
       if (!cards.length) { message("Chưa có thẻ giao thức nào.", "info"); return; }
       key = "netwiz_flash_" + me();
       try { known = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { known = {}; }
-      el("state").hidden = true; el("app").hidden = false; show();
+      var layers = [];
+      allCards.forEach(function (c) { if (layers.indexOf(c.layer) === -1) layers.push(c.layer); });
+      var sel = el("fc-layer");
+      if (sel) { layers.forEach(function (l) { var o = document.createElement("option"); o.value = l; o.textContent = l; sel.appendChild(o); }); sel.onchange = applyLayer; }
+      applyLayer();
       if (cards.length < 4) { el("q-next").disabled = true; el("q-info").textContent = "Cần ít nhất 4 thẻ để chơi."; }
     });
+  }
+  function applyLayer() {
+    var sel = el("fc-layer"), layer = sel ? sel.value : "";
+    cards = allCards.filter(function (c) { return !layer || c.layer === layer; });
+    i = 0; back = false;
+    if (!cards.length) { message("Không có thẻ nào ở tầng này.", "info"); return; }
+    el("state").hidden = true; el("app").hidden = false; show();
   }
   el("card").onclick = function () { back = !back; face(); };
   el("prev").onclick = function () { move(-1); };
