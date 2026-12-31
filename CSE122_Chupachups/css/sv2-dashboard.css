@@ -97,3 +97,7 @@
 #content .sd-lesson__detail[hidden]{display:none}
 #content .sd-lesson__content{margin:0 0 6px;line-height:1.5}
 #content .sd-lesson__src{display:block;color:#64748b;font-size:12px;margin:0 0 8px}
+
+#content a.sd-lesson-btn{text-decoration:none}
+#content .sd-lesson-btn.is-done{border-color:#16a34a;background:#f0fdf4}
+#content .sd-lesson-btn.is-done::after{content:"✓";color:#16a34a;font-weight:700}

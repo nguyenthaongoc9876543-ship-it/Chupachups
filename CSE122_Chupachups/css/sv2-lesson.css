@@ -1,0 +1,25 @@
+/* NetWiz – sv2-lesson.css: trang Học bài (pages/student/lesson.html) */
+.ls-crumb{margin:0 0 4px;font-size:12.5px;font-weight:600;letter-spacing:.02em;color:#1d4ed8}
+.ls-crumb a{color:inherit}
+.ls-meta{margin:6px 0 14px;font-size:13px;color:var(--color-text-muted,#64748b)}
+#lesson h1{margin:0}
+#ls-content p{margin:0 0 10px;line-height:1.65;font-size:15px}
+#ls-content ul{margin:0 0 12px;padding-left:20px;line-height:1.65;font-size:15px}
+#ls-content li{margin-bottom:4px}
+.ls-practice{margin-top:14px}
+.ls-practice h2{margin:0 0 8px;font-size:16px}
+.ls-practice ul{margin:0 0 10px;padding-left:18px}
+.ls-practice li{margin-bottom:4px}
+.ls-practice .ls-pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;margin-right:6px}
+.ls-pill--passed{background:#dcfce7;color:#166534}
+.ls-pill--pending{background:#fef3c7;color:#854d0e}
+.ls-pill--failed{background:#fee2e2;color:#991b1b}
+.ls-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.ls-nav{display:flex;justify-content:space-between;gap:12px;margin-top:14px}
+.ls-nav__btn{flex:1;display:block;padding:10px 14px;border:1px solid var(--color-border,#e2e8f0);border-radius:10px;background:#fff;text-decoration:none;color:inherit;font-size:13.5px}
+.ls-nav__btn:hover{border-color:#2563eb}
+.ls-nav__btn small{display:block;color:#64748b;font-size:12px;margin-bottom:2px}
+.ls-nav__btn[hidden]{display:none}
+@media (max-width:600px){
+  .ls-nav{flex-direction:column}
+}

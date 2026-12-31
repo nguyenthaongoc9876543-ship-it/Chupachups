@@ -131,36 +131,18 @@
 
       var ul = document.createElement("ul");
       ul.className = "sd-path__lessons";
+      var doneLessons = {};
+      try { doneLessons = JSON.parse(localStorage.getItem("netwiz_lesson_done_" + me()) || "{}"); } catch (e) { doneLessons = {}; }
       ls.forEach(function (l) {
         var li = document.createElement("li");
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "sd-lesson-btn";
-        btn.setAttribute("aria-expanded", "false");
-        btn.appendChild(node("span", l.order + ".", "sd-lesson__no"));
-        btn.appendChild(node("span", l.title, "sd-lesson__title"));
-        btn.appendChild(node("span", (TYPE_LABEL[l.type] || l.type) + " · " + (l.durationMin || 0) + " phút", "sd-lesson__meta"));
-        var detail = node("div", "", "sd-lesson__detail");
-        detail.hidden = true;
-        btn.onclick = function () {
-          var open = detail.hidden;
-          detail.hidden = !open;
-          btn.setAttribute("aria-expanded", String(open));
-          btn.classList.toggle("is-open", open);
-          if (open && !detail.firstChild) {
-            detail.appendChild(node("p", l.content || "Chưa có nội dung bài học.", "sd-lesson__content"));
-            detail.appendChild(node("small", "Nguồn: " + (l.source || "D11740") + " · module " + (l.module || "—"), "sd-lesson__src"));
-            var mp = MOD2PAGE[l.module];
-            if (mp) {
-              var a = document.createElement("a");
-              a.href = mp[0];
-              a.className = "btn btn--primary btn--sm";
-              a.textContent = "Mở công cụ: " + mp[1] + " →";
-              detail.appendChild(a);
-            }
-          }
-        };
-        li.append(btn, detail);
+        var a = document.createElement("a");
+        a.className = "sd-lesson-btn";
+        a.href = "lesson.html?id=" + encodeURIComponent(l.id);
+        a.appendChild(node("span", l.order + ".", "sd-lesson__no"));
+        a.appendChild(node("span", l.title, "sd-lesson__title"));
+        a.appendChild(node("span", (TYPE_LABEL[l.type] || l.type) + " · " + (l.durationMin || 0) + " phút", "sd-lesson__meta"));
+        if (doneLessons[l.id]) a.classList.add("is-done");
+        li.appendChild(a);
         ul.appendChild(li);
       });
       if (!ls.length) ul.appendChild(node("li", "Chương này chưa có bài học.", "sd-path__meta"));
