@@ -13,15 +13,36 @@
   var cards = [], i = 0, back = false, known = {}, key, quiz = null;
   function shuffle(a) { for (var j = a.length - 1; j > 0; j--) { var k = Math.floor(Math.random() * (j + 1)), t = a[j]; a[j] = a[k]; a[k] = t; } return a; }
   function show() {
-    var c = cards[i], box = el("card");
-    box.textContent = "";
-    if (back) [c.description, "Tầng: " + c.layer, "Cổng: " + (c.port || "—"), "Giao vận: " + (c.transport || "—")].forEach(function (t) { box.appendChild(node("span", t)); });
-    else box.append(node("strong", c.name), node("span", c.fullName), node("small", "Bấm để lật thẻ"));
+    var c = cards[i], front = el("card-front"), rear = el("card-back"), facts = node("span", "", "fc-facts");
+    front.textContent = ""; rear.textContent = "";
+    [front, rear].forEach(function (side) {
+      var top = node("span", "", "fc-top");
+      top.append(node("span", "Tầng " + c.layer, "fc-tag"), node("span", "Thẻ " + (i + 1) + " / " + cards.length, "fc-tag"));
+      side.appendChild(top);
+    });
+    front.append(node("strong", c.name), node("span", c.fullName, "fc-full"), node("small", "↻ Bấm để lật thẻ"));
+    ["Cổng: " + (c.port || "—"), "Giao vận: " + (c.transport || "—")].forEach(function (t) { facts.appendChild(node("span", t)); });
+    rear.append(node("span", c.description, "fc-desc"), facts, node("small", "↻ Bấm để lật lại"));
     var n = cards.filter(function (x) { return known[x.id]; }).length;
     el("progress").max = cards.length; el("progress").value = n;
-    el("progress-text").textContent = "Thẻ " + (i + 1) + "/" + cards.length + " · Đã nhớ " + n + "/" + cards.length + (c.id in known ? (known[c.id] ? " · Thẻ này: đã nhớ" : " · Thẻ này: chưa nhớ") : "");
+    el("known-count").textContent = n + " / " + cards.length + " thẻ";
+    el("known-state").textContent = "Đã nhớ" + (c.id in known ? (known[c.id] ? " · thẻ này: đã nhớ" : " · thẻ này: chưa nhớ") : "");
+    face();
   }
-  function move(step) { i = (i + step + cards.length) % cards.length; back = false; show(); }
+  // Chỉ đổi mặt, không vẽ lại thẻ, để hiệu ứng lật chạy được
+  function face() {
+    var shown = el(back ? "card-back" : "card-front");
+    el("card").classList.toggle("is-flipped", back);
+    el("card-front").setAttribute("aria-hidden", String(back));
+    el("card-back").setAttribute("aria-hidden", String(!back));
+    el("card-live").textContent = Array.prototype.map.call(shown.querySelectorAll("strong, small, span:not(.fc-facts):not(.fc-top)"), function (x) { return x.textContent; }).join(". ");
+  }
+  // Sang thẻ khác: úp về mặt trước ngay, không để lộ đáp án của thẻ mới trong lúc xoay
+  function move(step) {
+    var inner = el("card").firstElementChild;
+    i = (i + step + cards.length) % cards.length; back = false;
+    inner.style.transition = "none"; show(); void inner.offsetWidth; inner.style.transition = "";
+  }
   function mark(value) {
     known[cards[i].id] = value;
     try { localStorage.setItem(key, JSON.stringify(known)); } catch (e) { /* chỉ mất tiến độ đã lưu */ }
@@ -29,8 +50,13 @@
   }
   function ask() {
     el("q-result").textContent = ""; el("q-options").textContent = ""; el("q-next").hidden = true;
+    el("q-summary").hidden = true; el("q-summary").textContent = "";
+    el("q-progress").hidden = false; el("q-progress").max = quiz.list.length; el("q-progress").value = quiz.at;
     if (quiz.at >= quiz.list.length) {
-      el("q-text").textContent = "Kết thúc: bạn được " + quiz.score + "/" + quiz.list.length + " điểm.";
+      el("q-info").textContent = "Hoàn thành " + quiz.list.length + "/" + quiz.list.length + " câu";
+      el("q-text").textContent = "";
+      el("q-summary").append(node("span", "Kết thúc! Bạn được"), node("strong", quiz.score + "/" + quiz.list.length), node("span", "điểm"));
+      el("q-summary").hidden = false;
       el("q-next").textContent = "Chơi lại"; el("q-next").hidden = false; quiz.done = true; el("q-next").focus(); return;
     }
     var c = quiz.list[quiz.at];
@@ -42,11 +68,11 @@
       b.onclick = function () {
         var ok = o.id === c.id;
         if (ok) quiz.score++;
-        el("q-options").querySelectorAll("button").forEach(function (x) { x.disabled = true; if (x.textContent === c.name) x.textContent = "✓ " + c.name; });
-        if (!ok) b.textContent = "✗ " + o.name;
+        el("q-options").querySelectorAll("button").forEach(function (x) { x.disabled = true; if (x.textContent === c.name) { x.textContent = "✓ " + c.name; x.classList.add("is-right"); } });
+        if (!ok) { b.textContent = "✗ " + o.name; b.classList.add("is-wrong"); }
         el("q-result").textContent = ok ? "Đúng!" : "Sai. Đáp án đúng là " + c.name + ".";
         el("q-info").textContent = "Câu " + (quiz.at + 1) + "/" + quiz.list.length + " · Điểm: " + quiz.score;
-        quiz.at++; el("q-next").textContent = quiz.at < quiz.list.length ? "Câu tiếp" : "Xem tổng điểm"; el("q-next").hidden = false; el("q-next").focus();
+        quiz.at++; el("q-progress").value = quiz.at; el("q-next").textContent = quiz.at < quiz.list.length ? "Câu tiếp" : "Xem tổng điểm"; el("q-next").hidden = false; el("q-next").focus();
       };
       el("q-options").appendChild(b);
     });
@@ -61,7 +87,7 @@
       if (cards.length < 4) { el("q-next").disabled = true; el("q-info").textContent = "Cần ít nhất 4 thẻ để chơi."; }
     });
   }
-  el("card").onclick = function () { back = !back; show(); };
+  el("card").onclick = function () { back = !back; face(); };
   el("prev").onclick = function () { move(-1); };
   el("next").onclick = function () { move(1); };
   el("yes").onclick = function () { mark(true); };
