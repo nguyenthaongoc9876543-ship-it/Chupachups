@@ -78,7 +78,7 @@
     });
   }
   function start() {
-    load(["protocols"], function (r) {
+    load(["protocols", "exercises"], function (r) {
       allCards = r[0].filter(function (c) { return c.name && c.description; });
       cards = allCards;
       if (!cards.length) { message("Chưa có thẻ giao thức nào.", "info"); return; }
@@ -89,6 +89,15 @@
       var sel = el("fc-layer");
       if (sel) { layers.forEach(function (l) { var o = document.createElement("option"); o.value = l; o.textContent = l; sel.appendChild(o); }); sel.onchange = applyLayer; }
       applyLayer();
+      // Link từ trang bài học/protocol-flashcards.html?id=e5 → mở thẳng thẻ giao thức của bài tập đó (hoặc id giao thức p2)
+      var want = new URLSearchParams(location.search).get("id");
+      if (want) {
+        var ex = (r[1] || []).filter(function (e) { return e.id === want; })[0];
+        var pid = ex && ex.params && ex.params.protocolId ? ex.params.protocolId : want;
+        var fi = cards.map(function (c) { return c.id; }).indexOf(pid);
+        if (fi === -1 && sel && sel.value) { sel.value = ""; applyLayer(); fi = cards.map(function (c) { return c.id; }).indexOf(pid); }
+        if (fi !== -1) { i = fi; back = false; show(); }
+      }
       if (cards.length < 4) { el("q-next").disabled = true; el("q-info").textContent = "Cần ít nhất 4 thẻ để chơi."; }
     });
   }

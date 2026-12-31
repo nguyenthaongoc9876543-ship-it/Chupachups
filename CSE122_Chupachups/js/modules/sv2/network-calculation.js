@@ -90,6 +90,9 @@ if (typeof document !== "undefined") (function () {
       if (!exercises.length) { el("state").textContent = "Chưa có bài tập subnet nào."; return; }
       el("exercise").textContent = "";
       exercises.forEach(function (x) { var o = node("option", x.title); o.value = x.id; el("exercise").appendChild(o); });
+      // Link từ trang bài học dạng network-calculation.html?id=e2 → chọn sẵn bài tập đó
+      var want = new URLSearchParams(location.search).get("id");
+      if (want && exercises.some(function (x) { return x.id === want; })) el("exercise").value = want;
       el("state").hidden = true; el("submit-form").hidden = false; show();
     }).catch(function () { fail("Không tải được bài tập."); });
   }

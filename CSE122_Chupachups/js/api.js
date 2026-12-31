@@ -21,7 +21,7 @@
   // ---------- Cấu hình ----------
   var config = {
     dbUrl: 'data/db.json',        // đường dẫn tới db.json, tính từ trang HTML
-    storageKey: 'netwiz_db_v2',   // khóa localStorage chứa dữ liệu
+    storageKey: 'netwiz_db_v3',   // khóa localStorage chứa dữ liệu (tăng v3 khi db.json thêm blocks/quiz)
     sessionKey: 'netwiz_session', // khóa sessionStorage chứa userId đang đăng nhập
     latencyMs: 0                  // đặt 200-400 để giả lập mạng chậm khi demo trạng thái "Đang tải"
   };
