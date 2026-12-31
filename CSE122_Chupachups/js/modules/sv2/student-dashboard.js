@@ -123,7 +123,7 @@
       sum.className = "sd-path__sum";
       sum.appendChild(node("span", "Chương " + ch.order, "sd-path__no"));
       var main = node("div", "", "sd-path__main");
-      main.appendChild(node("b", ch.title, "sd-path__title"));
+      main.appendChild(node("b", String(ch.title || "").replace(/^Chương\s*\d+\s*:\s*/i, ""), "sd-path__title"));
       main.appendChild(node("small", ls.length + " bài học · " + (p.total ? p.done + "/" + p.total + " bài tập đạt" : "chưa có bài tập") + " · bấm để xem bài học", "sd-path__meta"));
       sum.appendChild(main);
       sum.appendChild(node("span", p.total ? p.value + "%" : "—", "sd-pill"));

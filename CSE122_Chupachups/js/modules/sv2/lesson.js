@@ -64,7 +64,8 @@
         var idx = siblings.map(function (l) { return l.id; }).indexOf(lesson.id);
 
         document.title = (lesson.title || "Bài học") + " | NetWiz";
-        $("ls-crumb").innerHTML = '<a href="student-dashboard.html#h-path">← Lộ trình học phần</a> · Chương ' + esc(ch.order || "") + ": " + esc(ch.title || "");
+        var chTitle = String(ch.title || "").replace(/^Chương\s*\d+\s*:\s*/i, "");
+        $("ls-crumb").innerHTML = '<a href="student-dashboard.html#h-path">← Lộ trình học phần</a> · Chương ' + esc(ch.order || "") + ": " + esc(chTitle);
         $("ls-title").textContent = lesson.title || "Bài học";
         $("ls-meta").textContent = (TYPE_LABEL[lesson.type] || lesson.type || "") + " · " + (lesson.durationMin || 0) + " phút · Nguồn: " + (lesson.source || "D11740");
         renderContent(lesson.content);
