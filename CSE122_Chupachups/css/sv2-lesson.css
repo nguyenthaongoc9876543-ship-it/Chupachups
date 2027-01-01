@@ -184,7 +184,7 @@
 .ls-int .s-link { fill: none; stroke: var(--ls-svg-edge); stroke-width: 2; }
 .ls-int .s-link--dash { stroke-dasharray: 5 5; }
 .ls-int .s-label { font-size: 11px; font-weight: 700; text-anchor: middle; }
-.ls-int .s-label--sm { font-size: 9.5px; font-weight: 600; fill: var(--color-text-muted); }
+.ls-int .s-label--sm { font-size: 9.5px; font-weight: 600; fill: var(--color-text-muted); paint-order: stroke; stroke: var(--ls-svg-bg); stroke-width: 3px; stroke-linejoin: round; }
 .ls-int .s-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--color-text-muted); }
 .ls-int__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
 .ls-int__btns { display: inline-flex; align-items: center; gap: 6px; }

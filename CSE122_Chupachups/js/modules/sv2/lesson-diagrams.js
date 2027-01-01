@@ -96,12 +96,13 @@
   function buildInternetTiers(stage, block) {
     var tiers = block.tiers || [];
     var svg = '<svg viewBox="0 0 760 300" role="img" aria-label="' + esc(block.title || "Sơ đồ 3 tầng Internet") + '">';
-    // 4 khung tầng
+    // 4 khung tầng (nhãn ngắn: bỏ phần trong ngoặc để không tràn khung 170px; tên đầy đủ ở panel giải thích)
     tiers.forEach(function (t) {
       var g = TIER_GEOM[t.id] || { x: 10, label: t.name || t.id };
+      var shortName = String(t.name || g.label || "").replace(/\s*\(.*\)\s*$/, "");
       svg += '<g class="node" data-tier="' + esc(t.id) + '">' +
         '<rect x="' + g.x + '" y="52" width="170" height="176" rx="16" class="s-node fill-box"/>' +
-        '<text x="' + (g.x + 85) + '" y="76" class="s-tag" text-anchor="middle">' + esc(t.name || "") + "</text>" +
+        '<text x="' + (g.x + 85) + '" y="76" class="s-tag" text-anchor="middle">' + esc(shortName) + "</text>" +
         tierIcon(t.id, g.x + 85, 130) +
         "</g>";
     });
@@ -348,14 +349,14 @@
     content: { x: 60, y: 236, w: 210, h: 54, id: "content", text: "Content Provider / CDN" },
     access: { x: 420, y: 236, w: 190, h: 54, id: "access", text: "Access ISP" }
   };
-  // Các đường nối giữa các khối (bấm vào khối nào thì đường nối sáng lên nhờ CSS)
+  // Các đường nối: xuất phát/đến đúng tâm cạnh của từng khối (tâm các khối: Tier-1 A 190,53 · B 570,53 · Tier-2 380,159 · IXP 641,159 · Content 165,263 · Access 515,263)
   var ISP_EDGES = [
     ["M290 53H344", "peering"], ["M416 53H470", "peering"],
-    ["M150 80C150 110 310 100 330 132", "tier1"], ["M610 80C610 110 470 100 440 132", "tier1"],
+    ["M190 80C190 108 300 108 344 132", "tier1"], ["M570 80C570 108 460 108 416 132", "tier1"],
     ["M470 159H566", "ixp"],
-    ["M270 263C360 263 470 230 566 180", "content"],
-    ["M566 236V186", "access"], ["M420 263C400 230 360 200 340 186", "access"],
-    ["M515 290V310", "access"]
+    ["M270 263C360 263 480 212 566 172", "content"],
+    ["M515 236C515 214 610 212 641 186", "access"], ["M420 263C390 246 381 220 381 186", "access"],
+    ["M515 290V308", "access"]
   ];
 
   function buildIspHierarchy(stage, block) {
@@ -374,12 +375,11 @@
         '<text x="' + (b.x + b.w / 2) + '" y="' + (b.y + b.h / 2 + (b.pill ? 3.5 : 4)) + '" class="' + (b.pill ? "s-label--sm" : "s-label") + '" text-anchor="middle">' + esc(b.text) + "</text>" +
         "</g>";
     });
-    // Chú thích mũi tên quan hệ: nhà cung cấp / khách hàng
-    svg += '<text x="150" y="112" class="s-label--sm" text-anchor="middle">trả tiền cho</text>';
-    svg += '<text x="610" y="112" class="s-label--sm" text-anchor="middle">trả tiền cho</text>';
+    // Chú thích mũi tên quan hệ: nhà cung cấp / khách hàng (đặt giữa đường nối Tier-1 ↔ Tier-2)
+    svg += '<text x="262" y="106" class="s-label--sm" text-anchor="middle">trả tiền cho</text>';
+    svg += '<text x="498" y="106" class="s-label--sm" text-anchor="middle">trả tiền cho</text>';
     // Người dùng cuối (không bấm được)
-    svg += '<rect x="425" y="310" width="180" height="0" fill="none"/>';
-    svg += '<text x="515" y="322" class="s-label" text-anchor="middle">Người dùng cuối</text>';
+    svg += '<text x="515" y="324" class="s-label" text-anchor="middle">Người dùng cuối</text>';
     svg += "</svg>";
 
     mount(stage, svg);
