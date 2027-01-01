@@ -273,3 +273,46 @@ body {
 @media (max-width: 380px) { .navbar .brand span { display: none; } }
 
 @media (max-width: 640px) { .navbar, .navbar .nav-inner { height: auto; min-height: 60px; } }
+
+/* Giao diện mới (trang khách) */
+body{--primary:#1765e8;--primary-hover:#0f52c4;--bg-page:#f3f7fe;--text-main:#0b1d45;--text-muted:#4d5d7e;--border:#dde6f5;--radius:16px;--font:"Be Vietnam Pro",system-ui,sans-serif;background:#f3f7fe;color:#0b1d45;font-family:var(--font)}
+body .navbar{background:#fff;border-bottom:1px solid #dde6f5}
+body .brand{color:#0b1d45}body .brand-badge{background:#2563eb;color:#fff;border-radius:8px}
+body .nav-links a{background:none;border-radius:0;border-bottom:2px solid transparent}
+body .nav-links a.active{background:none;border-bottom-color:#f5a524;font-weight:700}
+@media(min-width:769px){body:has(.hero) .navbar{background:#081640;border-color:#1c2f66}body:has(.hero) .brand,body:has(.hero) .nav-links a,body:has(.hero) .nav-actions .btn{color:#fff}body:has(.hero) .nav-actions .btn:not(.btn-primary){background:transparent;border-color:transparent}}
+body .btn,body .tab-btn,body .submit-btn,body .player-bar button{border-radius:10px;font-weight:700}
+body .btn-primary,body .submit-btn,body .playBtn,body .play-btn{background:#1765e8;border-color:#1765e8;color:#fff;box-shadow:0 4px 0 #0d47b5}
+body .card,body .stage-card,body .guide-card,body .form-card,body .list-card{background:#fff;color:#0b1d45;border:1px solid #dde6f5;border-radius:16px;box-shadow:0 5px 0 #d5e3fa,0 14px 32px #1c459614}
+body .page-head{background:linear-gradient(100deg,#e4f3ff,#bfdcff 60%,#cdf3ee);box-shadow:0 0 0 100vmax #cfe6ff;clip-path:inset(0 -100vmax);padding-block:32px}
+body .page-head h1{color:#0b2a63;font-size:2.2rem}
+body .field input,body .field select,body .field textarea{border:1px solid #cbd8f0;border-radius:10px;background:#f8faff}
+body .submit-btn{width:100%}
+body .topic-item{border-bottom:1px solid #e5ecf8;padding-block:14px}
+body .status-badge,body .topic-count{border-radius:20px;font-weight:700}
+
+/* Góp ý theo bản thiết kế */
+.flow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 28px}.flow span{background:#fff;color:#1456c8;font-weight:700;border-radius:20px;padding:8px 20px;box-shadow:0 4px 0 #a9ccf5}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cats button,.filters button,.vote{border:1px solid #cbd8f0;border-radius:10px;background:#fff;padding:10px;font:inherit;font-weight:700;cursor:pointer}
+.cats button[aria-pressed=true],.vote[aria-pressed=true],.filters .on{background:#1765e8;color:#fff}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}#topicSearch{width:100%;padding:12px;border:1px solid #cbd8f0;border-radius:10px;background:#f8faff}
+body .topic-item{display:flex;gap:14px;align-items:center}body .topic-meta{flex:1}.avatar{width:52px;height:52px;flex:none;border-radius:12px;display:grid;place-items:center;background:#dce9ff;color:#1747a6;font-weight:800}.vote{color:#1456c8;box-shadow:0 4px 0 #d5e3fa;font-size:13px}
+#descCount{display:block;text-align:right;color:#4d5d7e}
+body .page-head{min-height:190px;background:url(../assets/images/iso-gopy.svg) right center/min(380px,35%) no-repeat,linear-gradient(100deg,#e4f3ff,#bfdcff 60%,#cdf3ee)}
+@media(max-width:700px){body .page-head{background:#cfe6ff}}
+.topic-meta::after{content:"";display:block;width:260px;max-width:100%;height:6px;margin-top:8px;background:linear-gradient(90deg,#2f6df0 31%,transparent 31% 34%,#f5a524 34% 65%,transparent 65% 68%,#e3e9f6 68%)}
+.topic-item:nth-child(5n+1) .avatar{background:#e8e0ff;color:#5b3fc4}.topic-item:nth-child(5n+3) .avatar{background:#dcf7e8;color:#0f6b47}.topic-item:nth-child(5n+4) .avatar{background:#ffedbf;color:#8a5a00}
+body .page-main{padding-top:0}body .page-head{margin-bottom:20px}
+.cats button::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;background:#5b3fc4}.cats button:nth-child(2)::before{background:#1747a6}.cats button:nth-child(3)::before{background:#0f6b47}.cats button:nth-child(4)::before{background:#8a5a00}
+.topic-meta em{font-style:normal;font-weight:700;border-radius:12px;padding:2px 10px;margin-right:6px;background:#dce9ff;color:#1747a6}em[data-c="Giao diện"]{background:#e8e0ff;color:#5b3fc4}em[data-c="Bài học"]{background:#dcf7e8;color:#0f6b47}em[data-c="Giao thức"]{background:#ffedbf;color:#8a5a00}
+
+/* Co giãn: desktop, tablet, mobile */
+body .page-head{box-shadow:none;clip-path:none;margin-inline:calc(50% - 50vw);padding-inline:max(16px,calc(50vw - 550px))}
+body main,body .container,body .card{min-width:0}
+@media(max-width:900px){body .hero-grid,body .topics-grid{grid-template-columns:minmax(0,1fr)}body .cta-card{display:block}}
+@media(max-width:700px){
+body .layer-row{grid-template-columns:minmax(0,1fr)}.layer-box{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+body #normalState:not([hidden]){grid-template-columns:minmax(0,1fr)}
+body .topic-item{flex-wrap:wrap}body .topic-meta{flex:1 1 60%;min-width:0}body .topic-item .status-badge{order:3}body .vote{order:4;margin-left:auto}
+.hop-bar{font-size:12px;grid-template-columns:repeat(2,1fr)}
+}

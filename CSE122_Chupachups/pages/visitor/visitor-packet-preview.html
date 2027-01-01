@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
   <link rel="stylesheet" href="../../css/visitor-packet-preview.css" />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
   <header class="navbar">
@@ -92,15 +93,17 @@
           <ol class="guide-list" id="guideList"></ol>
           <a href="../common/login.html" class="btn btn-primary guide-cta">Đăng nhập để tự tạo sơ đồ</a>
         </aside>
+<div class="extra"><div class="card"><h2>Gói tin lớn dần qua từng tầng</h2><div id="growList"></div></div><div class="card"><h2 id="headerTitle"></h2><div id="headerBody"></div></div></div>
       </section>
     </div>
   </main>
 
-  <script src="../../js/api.js"></script>
+<script src="../../js/api.js"></script>
   <script src="../../js/main.js"></script>
   <script src="../../js/ui.js"></script>
   <script src="../../js/modules/visitor-packet-preview.js"></script>
   <script src="../../js/modules/visitor-nav.js"></script>
   <script src="../../js/snow-bar.js" defer></script>
+<script>if (location.protocol === "file:") document.body.insertAdjacentHTML("afterbegin", "<p role=\"alert\" style=\"background:#fff1d9;color:#7a4b00;padding:12px;text-align:center;font-weight:700\">Trang đang mở trực tiếp từ file nên không đọc được db.json. Hãy chạy chay-web.bat hoặc Live Server.</p>");</script>
 </body>
 </html>

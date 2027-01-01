@@ -342,3 +342,59 @@ body.is-error #normalState .progress-track {
 @media (max-width: 380px) { .navbar .brand span { display: none; } }
 
 @media (max-width: 640px) { .navbar, .navbar .nav-inner { height: auto; min-height: 60px; } }
+
+/* Giao diện mới (trang khách) */
+body{--primary:#1765e8;--primary-hover:#0f52c4;--bg-page:#f3f7fe;--text-main:#0b1d45;--text-muted:#4d5d7e;--border:#dde6f5;--radius:16px;--font:"Be Vietnam Pro",system-ui,sans-serif;background:#f3f7fe;color:#0b1d45;font-family:var(--font)}
+body .navbar{background:#fff;border-bottom:1px solid #dde6f5}
+body .brand{color:#0b1d45}body .brand-badge{background:#2563eb;color:#fff;border-radius:8px}
+body .nav-links a{background:none;border-radius:0;border-bottom:2px solid transparent}
+body .nav-links a.active{background:none;border-bottom-color:#f5a524;font-weight:700}
+@media(min-width:769px){body:has(.hero) .navbar{background:#081640;border-color:#1c2f66}body:has(.hero) .brand,body:has(.hero) .nav-links a,body:has(.hero) .nav-actions .btn{color:#fff}body:has(.hero) .nav-actions .btn:not(.btn-primary){background:transparent;border-color:transparent}}
+body .btn-primary,body .submit-btn,body .playBtn,body .play-btn{background:#1765e8;border-color:#1765e8;color:#fff;box-shadow:0 4px 0 #0d47b5}
+body .card,body .stage-card,body .guide-card,body .form-card,body .list-card{background:#fff;color:#0b1d45;border:1px solid #dde6f5;border-radius:16px;box-shadow:0 5px 0 #d5e3fa,0 14px 32px #1c459614}
+body .page-head{background:linear-gradient(100deg,#e4f3ff,#bfdcff 60%,#cdf3ee);box-shadow:0 0 0 100vmax #cfe6ff;clip-path:inset(0 -100vmax);padding-block:32px}
+body .page-head h1{color:#0b2a63;font-size:2.2rem}
+body .tab-btn.active{background:#1765e8;color:#fff}
+body .step-badge,body .stepBadge{background:#ffb648;color:#0b1d45;border-radius:20px}
+body .layer-row{border:2px dashed #b8c7e3;border-radius:12px;background:#fff}
+body .layer-row.active{border:2px solid #f5a524;background:#fff6e4;box-shadow:0 0 22px #f5a52455}
+body .guide-item{border-radius:12px}body .guide-item.active{background:#fff1d9}
+body .progressFill,body .progress-fill{background:#f5a524}
+
+/* Mô phỏng theo bản thiết kế */
+body .container{max-width:1100px}
+body .normal-state,body #normalState:not([hidden]){display:block}
+body .layer-row{display:grid;grid-template-columns:150px 1fr 150px;gap:24px;align-items:center;border:0;background:none;box-shadow:none;padding:6px 0;cursor:pointer}
+.layer-box{display:grid;grid-template-columns:140px 1fr;gap:12px;padding:18px;border:2px solid #b8c9ee;border-radius:12px;background:#f5f9ff;text-align:left}
+.ghost .layer-box{border-style:dashed;background:#fff;color:#5b6a8a}.cur .layer-box{border-color:#f5a524;background:#fff6e4;box-shadow:0 0 22px #f5a52455}
+.plate{position:relative;height:80px;display:grid;place-items:center;font-weight:800;color:#0b1d45}
+.plate::before{content:"";position:absolute;width:76px;height:76px;transform:scaleY(.55) rotate(45deg);background:#8fbcff;box-shadow:10px 10px 0 #2d68d8}.plate span{position:relative}
+.plate.cur::before{background:#ffd991;box-shadow:10px 10px 0 #d9921b,0 0 30px #f5a524}.plate.ghost{color:#5b6a8a}.plate.ghost::before{background:none;box-shadow:none;border:1px dashed #8fa0c4}
+.wire{display:flex;align-items:center;gap:20px;text-align:center;padding:20px 30px}.wire i{flex:1;border-bottom:5px dotted #7c9be0;font-style:normal;font-size:13px}
+.extra{display:grid;gap:16px;margin-top:16px}.extra .card{padding:20px}
+.grow{display:flex;gap:4px;align-items:center;padding:8px;border-radius:10px;font-size:12px}.grow b{width:72px}.grow span{background:#e3e9f6;border-radius:6px;padding:6px 8px}.grow span:last-child{flex:1}.grow.cur{background:#fff6e4;outline:2px solid #f5a524}.grow.ghost{color:#5b6a8a}
+#headerBody p{display:flex;justify-content:space-between;border-bottom:1px solid #e5ecf8;padding:6px 0}
+@media(max-width:700px){body .layer-row{grid-template-columns:1fr}.plate{display:none}.grow{flex-wrap:wrap}}
+.wire b.pc{padding-top:92px;background:url(../assets/images/iso-pc.svg) top center/auto 88px no-repeat;min-width:90px}
+body .progress-track{display:none}body .progress-wrap{flex:1}#progressLabel{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+#progressLabel i{font-style:normal;font-size:12px;border-top:5px solid #e3e9f6;padding-top:6px;color:#4d5d7e}#progressLabel .done{border-color:#1765e8}#progressLabel .cur{border-color:#f5a524;color:#8a5a00;font-weight:700}
+body .page-main{padding-top:0}body .page-head{margin-bottom:24px}
+body .layer-row.active{border:0;background:none;box-shadow:none}
+body #stageTitle{color:#0b1d45;font-family:var(--font);font-size:18px}
+body .player-bar #nextBtn{background:#fff;color:#1456c8;border:1px solid #cbd8f0}
+body .normal-state,body #normalState:not([hidden]){display:grid;grid-template-columns:1fr 1.3fr;gap:16px;align-items:start}
+body #normalState>.stage-card{grid-column:1/-1}.extra{margin-top:0}.extra h2{font-size:16px}
+body .scenario-tabs{display:flex;justify-content:flex-end;margin-top:-86px;margin-bottom:46px;position:relative}
+@media(max-width:900px){body #normalState:not([hidden]){grid-template-columns:1fr}body .scenario-tabs{margin:0 0 16px;justify-content:flex-start;flex-wrap:wrap}}
+
+/* Co giãn: desktop, tablet, mobile */
+body .page-head{box-shadow:none;clip-path:none;margin-inline:calc(50% - 50vw);padding-inline:max(16px,calc(50vw - 550px))}
+body main,body .container,body .card{min-width:0}
+@media(max-width:900px){body .hero-grid,body .topics-grid{grid-template-columns:minmax(0,1fr)}body .cta-card{display:block}}
+@media(max-width:700px){
+body .layer-row{grid-template-columns:minmax(0,1fr)}.layer-box{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+body #normalState:not([hidden]){grid-template-columns:minmax(0,1fr)}
+body .topic-item{flex-wrap:wrap}body .topic-meta{flex:1 1 60%;min-width:0}body .topic-item .status-badge{order:3}body .vote{order:4;margin-left:auto}
+.hop-bar{font-size:12px;grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:700px){body #scenarioTabs{flex-wrap:wrap;overflow:visible}body .player-bar{flex-wrap:wrap}body .progress-wrap{flex-basis:100%}#progressLabel{gap:4px}#progressLabel i{overflow-wrap:anywhere}}

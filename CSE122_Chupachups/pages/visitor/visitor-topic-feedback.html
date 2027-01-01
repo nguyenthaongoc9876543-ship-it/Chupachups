@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
   <link rel="stylesheet" href="../../css/visitor-topic-feedback.css" />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
   <header class="navbar">
@@ -64,7 +65,8 @@
         <div class="card list-card is-skeleton"></div>
       </section>
 
-      <section class="topic-grid" id="normalState">
+      <div class="flow"><span>1. Bạn gửi</span> → <span>2. Giảng viên xem xét</span> → <span>3. NetWiz bổ sung</span></div>
+<section class="topic-grid" id="normalState">
         <div class="card form-card">
           <h2>Đề xuất chủ đề mới</h2>
           <form id="proposalForm" novalidate>
@@ -74,18 +76,12 @@
             </div>
             <div class="field">
               <label for="topicCategory">Phân loại</label>
-              <select id="topicCategory" name="topicCategory" required>
-                <option value="" selected disabled>Chọn phân loại</option>
-                <option value="Định tuyến">Định tuyến</option>
-                <option value="Địa chỉ & IP">Địa chỉ & IP</option>
-                <option value="Giao thức tầng ứng dụng">Giao thức tầng ứng dụng</option>
-                <option value="Chuyển mạch & VLAN">Chuyển mạch & VLAN</option>
-                <option value="Bảo mật mạng">Bảo mật mạng</option>
-              </select>
+              <select id="topicCategory" name="topicCategory" hidden><option value=""></option><option>Giao diện</option><option>Tính năng</option><option>Bài học</option><option>Giao thức</option></select>
+<div class="cats"><button type="button" aria-pressed="false">Giao diện</button><button type="button" aria-pressed="false">Tính năng</button><button type="button" aria-pressed="false">Bài học</button><button type="button" aria-pressed="false">Giao thức</button></div>
             </div>
             <div class="field">
               <label for="topicDesc">Mô tả chi tiết</label>
-              <textarea id="topicDesc" name="topicDesc" rows="4" placeholder="Bạn muốn học điều gì về chủ đề này?"></textarea>
+              <textarea id="topicDesc" name="topicDesc" rows="6" maxlength="500" placeholder="Bạn muốn học điều gì về chủ đề này?"></textarea><small id="descCount">0 / 500</small>
             </div>
             <div class="form-feedback" id="formFeedback" role="status" aria-live="polite" hidden></div>
             <button type="submit" class="btn btn-primary submit-btn" id="submitBtn">Gửi đề xuất</button>
@@ -97,17 +93,20 @@
             <h2>Chủ đề đã góp ý</h2>
             <span class="topic-count" id="topicCount"></span>
           </div>
-          <ul class="topic-list" id="topicList"></ul>
+          <div class="filters"><button type="button" data-f="" class="on">Tất cả</button><button type="button" data-f="review">Đang xem xét</button><button type="button" data-f="added">Đã bổ sung</button></div>
+<input type="search" id="topicSearch" placeholder="Tìm theo tên chủ đề" aria-label="Tìm theo tên chủ đề">
+<ul class="topic-list" id="topicList"></ul>
         </aside>
       </section>
     </div>
   </main>
 
-  <script src="../../js/api.js"></script>
+<script src="../../js/api.js"></script>
   <script src="../../js/main.js"></script>
   <script src="../../js/ui.js"></script>
   <script src="../../js/modules/visitor-topic-feedback.js"></script>
   <script src="../../js/modules/visitor-nav.js"></script>
   <script src="../../js/snow-bar.js" defer></script>
+<script>if (location.protocol === "file:") document.body.insertAdjacentHTML("afterbegin", "<p role=\"alert\" style=\"background:#fff1d9;color:#7a4b00;padding:12px;text-align:center;font-weight:700\">Trang đang mở trực tiếp từ file nên không đọc được db.json. Hãy chạy chay-web.bat hoặc Live Server.</p>");</script>
 </body>
 </html>
