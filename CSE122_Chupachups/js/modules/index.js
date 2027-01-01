@@ -32,11 +32,13 @@ function loadHome() {
     API.list("chapters", { where: { courseId: "c1" }, sortBy: "order", expand: ["course"], limit: 6 }),
     API.count("topologies", { type: "template" }),
     API.count("exercises"),
-    API.count("protocols")
+    API.count("protocols"),
+    API.list("lessons")
   ])
-    .then(([chapters, topologies, exercises, protocols]) => {
+    .then(([chapters, topologies, exercises, protocols, lessons]) => {
       topics = chapters.map((ch) => ({
         title: ch.title,
+        count: lessons.filter((l) => l.chapterId === ch.id).length,
         meta: ch.description,
         level: ch.course ? ch.course.level : "Cơ bản"
       }));
@@ -70,15 +72,7 @@ function renderTools() {
 
 function renderTopics() {
   const el = document.getElementById("topicsGrid");
-  el.innerHTML = topics.map(
-    (t) => `
-      <article class="card topic-card">
-        <h3>${t.title}</h3>
-        <p>${t.meta}</p>
-        <span class="badge ${BADGES[t.level] || "badge-basic"}">${t.level}</span>
-      </article>
-    `
-  ).join("");
+el.innerHTML = topics.map((t) => `<article class="card lesson"><b>${t.count}<small>bài học</small></b><div><h3>${t.title} <em>${t.level}</em></h3><p>${t.meta}</p></div></article>`).join("");
 }
 
 function setState(state) {
@@ -134,4 +128,13 @@ document.addEventListener("DOMContentLoaded", () => {
   if (retryBtn) {
     retryBtn.addEventListener("click", loadHome);
   }
+});
+
+// Bài chia subnet thử nhanh trên trang chủ
+document.querySelectorAll("#quizBtns button").forEach((b) => {
+  b.addEventListener("click", () => {
+    const ok = b.textContent.endsWith(".63");
+    b.classList.toggle("ok", ok);
+    document.getElementById("quizResult").textContent = ok ? "Đúng. Dải host hợp lệ là .1 đến .62, tổng cộng 62 host." : "Chưa đúng, hãy thử lại.";
+  });
 });
