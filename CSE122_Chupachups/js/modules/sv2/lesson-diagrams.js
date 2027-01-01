@@ -763,4 +763,363 @@
     if (items.length) toggle(0);
   }
   B.interactive["timeline"] = buildTimeline;
+
+  /* =====================================================================
+     Khối minh họa Chương 2 – Tầng ứng dụng (l6 · l7 · l8 · l9)
+     Tất cả dựng bằng HTML/CSS flex/grid → mobile 390px tự co, không cuộn ngang.
+     ===================================================================== */
+
+  // Hộp ghi chú kiểu ".ls-proto" (vàng nhạt, 2 cột) dùng chung cho các khối Chương 2
+  function protoBox(note, titleFallback) {
+    var box = mk("div", "ls-proto");
+    var t = mk("p", "ls-proto__title");
+    t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>';
+    t.appendChild(document.createTextNode((note && note.title) || titleFallback || "Ghi chú"));
+    box.appendChild(t);
+    if (note && note.text) box.appendChild(B.para(note.text));
+    if (note && note.columns && note.columns.length) {
+      var cols = mk("div", "ls-proto__cols");
+      note.columns.forEach(function (col) {
+        var c = mk("div", "ls-proto__col");
+        c.appendChild(mk("h4", "", col.title || ""));
+        c.appendChild(B.listEl(col.steps || [], "ol"));
+        cols.appendChild(c);
+      });
+      box.appendChild(cols);
+    }
+    return box;
+  }
+
+  // Thanh điều hướng cho "luồng": ← Bước trước · Bước i/n · Bước tiếp →
+  function flowNav(stage, pfx, onGo) {
+    var bar = mk("div", "ls-flow__nav");
+    var prev = mk("button", "ls-btn-soft", "← Bước trước"); prev.type = "button";
+    var next = mk("button", "ls-btn-soft", "Bước tiếp →"); next.type = "button";
+    var cnt = mk("span", "ls-flow__count"); cnt.id = pfx + "flow-count";
+    prev.onclick = function () { onGo(-1); };
+    next.onclick = function () { onGo(1); };
+    bar.appendChild(prev); bar.appendChild(cnt); bar.appendChild(next);
+    stage.appendChild(bar);
+    return { prev: prev, next: next, count: cnt };
+  }
+
+  /* ---------- 2.1.2 client-socket-server: Process ↔ Socket ↔ TCP/UDP ↔ Internet ↔ Socket đích ↔ Process ---------- */
+  function buildSocketFlow(stage, block) {
+    var steps = block.steps || [];
+    var wrap = mk("div", "ls-flow ls-flow--socket");
+    var btns = [];
+    steps.forEach(function (s, i) {
+      if (i) wrap.appendChild(mk("span", "ls-flow__arrow", "↔"));
+      var b = mk("button", "ls-flow__step");
+      b.type = "button";
+      b.setAttribute("aria-pressed", "false");
+      b.appendChild(mk("span", "ls-flow__idx", String(i + 1)));
+      b.appendChild(mk("span", "ls-flow__name", s.label || ""));
+      if (s.sub) b.appendChild(mk("span", "ls-flow__sub", s.sub));
+      wrap.appendChild(b);
+      btns.push(b);
+    });
+    stage.appendChild(wrap);
+    if (block.example) {
+      var ex = mk("p", "ls-flow__example");
+      B.appendRich(ex, block.example);
+      stage.appendChild(ex);
+    }
+    var show = makePanel(stage);
+    function select(i) {
+      btns.forEach(function (b, j) { b.classList.toggle("is-active", j === i); b.setAttribute("aria-pressed", String(j === i)); });
+      var s = steps[i];
+      if (s) show({ name: s.label + (s.sub ? " — " + s.sub : ""), desc: s.desc });
+    }
+    btns.forEach(function (b, i) { b.onclick = function () { select(i); }; });
+    if (btns.length) select(0);
+  }
+  B.interactive["client-socket-server"] = buildSocketFlow;
+
+  /* ---------- 2.3.2 email-flow: User Agent → SMTP 25 → Mail Server → SMTP 25 → Mail Server → IMAP/POP3 → User Agent ---------- */
+  function buildEmailFlow(stage, block) {
+    var pfx = prefix(block), steps = block.steps || [], at = 0;
+    var wrap = mk("div", "ls-flow ls-flow--email");
+    var btns = steps.map(function (s, i) {
+      var b = mk("button", "ls-flow__step");
+      b.type = "button";
+      b.setAttribute("aria-pressed", "false");
+      b.appendChild(mk("span", "ls-flow__idx", String(i + 1)));
+      b.appendChild(mk("span", "ls-flow__name", s.label || ""));
+      if (s.sub) b.appendChild(mk("span", "ls-flow__sub", s.sub));
+      b.onclick = function () { go(i); };
+      wrap.appendChild(b);
+      return b;
+    });
+    stage.appendChild(wrap);
+    var show = makePanel(stage);
+    var nav = flowNav(stage, pfx, function (d) { go(at + d); });
+    function render() {
+      btns.forEach(function (b, j) { b.classList.toggle("is-active", j === at); b.setAttribute("aria-pressed", String(j === at)); });
+      nav.count.textContent = "Bước " + (at + 1) + "/" + steps.length;
+      nav.prev.disabled = at === 0;
+      nav.next.disabled = at === steps.length - 1;
+      var s = steps[at];
+      if (s) show({ name: s.label + (s.sub ? " — " + s.sub : ""), desc: s.desc });
+    }
+    function go(i) { at = Math.max(0, Math.min(steps.length - 1, i)); render(); }
+    if (block.pushPull) stage.appendChild(protoBox(block.pushPull, "Push vs Pull"));
+    if (block.popImap) stage.appendChild(protoBox(block.popImap, "POP3 vs IMAP"));
+    if (steps.length) render();
+  }
+  B.interactive["email-flow"] = buildEmailFlow;
+
+  /* ---------- 2.3.3 dns-lookup: Iterative / Recursive + Bước tiếp + TTL cache ---------- */
+  function buildDnsLookup(stage, block) {
+    var pfx = prefix(block), nodes = block.nodes || [], modes = block.modes || [];
+    var modeAt = 0, at = 0;
+    var tabs = mk("div", "ls-tabs");
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", block.title || "Chế độ phân giải DNS");
+    stage.appendChild(tabs);
+    var descEl = mk("div", "ls-sw__desc");
+    stage.appendChild(descEl);
+    var wrap = mk("div", "ls-flow ls-flow--dns");
+    var nodeBtns = nodes.map(function (n) {
+      var b = mk("button", "ls-flow__step");
+      b.type = "button";
+      b.setAttribute("aria-pressed", "false");
+      b.appendChild(mk("span", "ls-flow__name", n.label || ""));
+      if (n.sub) b.appendChild(mk("span", "ls-flow__sub", n.sub));
+      wrap.appendChild(b);
+      return b;
+    });
+    nodeBtns.forEach(function (b, i) { if (i) wrap.insertBefore(mk("span", "ls-flow__arrow", "→"), b); });
+    stage.appendChild(wrap);
+    var show = makePanel(stage);
+    var nav = flowNav(stage, pfx, function (d) { go(at + d); });
+    var tabBtns = modes.map(function (m, i) {
+      var b = mk("button", "ls-tabs__btn", m.label || ("Chế độ " + (i + 1)));
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.onclick = function () { setMode(i); };
+      tabs.appendChild(b);
+      return b;
+    });
+    function mode() { return modes[modeAt] || { steps: [] }; }
+    function render() {
+      var m = mode(), steps = m.steps || [];
+      tabBtns.forEach(function (b, j) { b.setAttribute("aria-selected", String(j === modeAt)); b.tabIndex = j === modeAt ? 0 : -1; });
+      descEl.textContent = "";
+      if (m.desc) descEl.appendChild(B.para(m.desc));
+      var s = steps[at];
+      nodeBtns.forEach(function (b, j) { var on = !!s && nodes[j] && nodes[j].id === s.node; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
+      nav.count.textContent = "Bước " + (steps.length ? at + 1 : 0) + "/" + steps.length;
+      nav.prev.disabled = at === 0;
+      nav.next.disabled = at >= steps.length - 1;
+      if (s) show({ name: s.title || "", desc: s.desc });
+    }
+    function go(i) { var steps = mode().steps || []; at = Math.max(0, Math.min(steps.length - 1, i)); render(); }
+    function setMode(i) { modeAt = i; at = 0; render(); }
+    if (block.note) stage.appendChild(protoBox(block.note, "DNS 53"));
+    if (block.cache) stage.appendChild(protoBox(block.cache, "TTL cache"));
+    if (modes.length) setMode(0);
+  }
+  B.interactive["dns-lookup"] = buildDnsLookup;
+
+  /* ---------- 2.2.2 http-message: xem bản tin Request / Response, bấm từng dòng ---------- */
+  function buildHttpMessage(stage, block) {
+    var modes = block.modes || [], modeAt = 0, lineBtns = [];
+    var tabs = mk("div", "ls-tabs");
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", block.title || "Loại bản tin HTTP");
+    stage.appendChild(tabs);
+    var msg = mk("ol", "ls-hmsg");
+    stage.appendChild(msg);
+    var show = makePanel(stage);
+    var tabBtns = modes.map(function (m, i) {
+      var b = mk("button", "ls-tabs__btn", m.label || ("Bản tin " + (i + 1)));
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.onclick = function () { setMode(i); };
+      tabs.appendChild(b);
+      return b;
+    });
+    function select(i) {
+      var line = (modes[modeAt].lines || [])[i];
+      if (!line) return;
+      lineBtns.forEach(function (b, j) { b.classList.toggle("is-active", j === i); b.setAttribute("aria-pressed", String(j === i)); });
+      show({ name: (line.tag || "") + (line.blank ? "" : " — " + line.text), desc: line.desc || "" });
+    }
+    function render() {
+      var m = modes[modeAt] || { lines: [] };
+      tabBtns.forEach(function (b, j) { b.setAttribute("aria-selected", String(j === modeAt)); b.tabIndex = j === modeAt ? 0 : -1; });
+      msg.textContent = "";
+      lineBtns = [];
+      (m.lines || []).forEach(function (line, i) {
+        var li = mk("li", "ls-hmsg__row");
+        var b = mk("button", "ls-hmsg__line" + (line.blank ? " is-blank" : "") + (line.muted ? " is-muted" : ""));
+        b.type = "button";
+        b.setAttribute("aria-pressed", "false");
+        b.appendChild(mk("code", "ls-hmsg__text", line.blank ? "(dòng trống)" : (line.text || "")));
+        if (line.tag) b.appendChild(mk("span", "ls-hmsg__tag", line.tag));
+        b.onclick = function () { select(i); };
+        li.appendChild(b);
+        msg.appendChild(li);
+        lineBtns.push(b);
+      });
+      if (lineBtns.length) select(0);
+    }
+    function setMode(i) { modeAt = i; render(); }
+    if (modes.length) setMode(0);
+  }
+  B.interactive["http-message"] = buildHttpMessage;
+
+  /* ---------- 2.2.4 http-timing: Lab N đối tượng & RTT — Non-persistent (2+2N) vs Persistent (2+N) ---------- */
+  function buildHttpTiming(stage, block) {
+    var pfx = prefix(block), lab = block.lab || {}, d = lab.defaults || { N: 3, RTT: 100 };
+    function grp(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+    var box = mk("div", "ls-lab");
+    box.innerHTML = '<div class="ls-lab__grid">' +
+      '<label class="ls-calc__field">Số đối tượng con N<input id="' + pfx + 'ht-n" type="number" min="1" max="50" step="1" value="' + (d.N || 3) + '"></label>' +
+      '<label class="ls-calc__field">RTT (ms)<input id="' + pfx + 'ht-rtt" type="number" min="1" max="5000" step="10" value="' + (d.RTT || 100) + '"></label></div>' +
+      '<div class="ls-prob__hint"><span>' + esc(lab.hint || "Thử đổi số đối tượng N và RTT") + "</span></div>" +
+      '<div id="' + pfx + 'ht-desc"></div>' +
+      '<div class="ls-prob__formula">' + esc(lab.formula || "Non-persistent: (2 + 2N) RTT  ·  Persistent: (2 + N) RTT") + "</div>" +
+      '<div class="ls-results">' +
+      '<div class="ls-result ls-result--circuit"><h5>Non-persistent — mỗi đối tượng 2 RTT</h5><b class="ls-result__big" id="' + pfx + 'ht-out-a"></b><p id="' + pfx + 'ht-note-a"></p></div>' +
+      '<div class="ls-result ls-result--packet"><h5>Persistent — mỗi đối tượng 1 RTT</h5><b class="ls-result__big" id="' + pfx + 'ht-out-b"></b><p id="' + pfx + 'ht-note-b"></p></div></div>' +
+      '<div class="ls-bar"><div class="ls-bar__head" id="' + pfx + 'ht-head"></div><div class="ls-bar__track"><i class="ls-bar__seg" id="' + pfx + 'ht-seg-a"></i><i class="ls-bar__seg is-alt" id="' + pfx + 'ht-seg-b"></i></div>' +
+      '<div class="ls-bar__legend"><span id="' + pfx + 'ht-leg-a"></span><span id="' + pfx + 'ht-leg-b"></span></div></div>' +
+      '<p class="ls-prob__note" id="' + pfx + 'ht-note"></p>';
+    stage.appendChild(box);
+    var $ = function (s) { return box.querySelector("#" + pfx + s); };
+    function calc() {
+      var N = Math.max(1, Math.min(50, Math.round(+$("ht-n").value || 1)));
+      var RTT = Math.max(1, +$("ht-rtt").value || 100);
+      var nonRtt = 2 + 2 * N, perRtt = 2 + N;
+      var nonMs = nonRtt * RTT, perMs = perRtt * RTT;
+      var desc = $("ht-desc"); desc.textContent = "";
+      B.appendRich(desc, String(lab.desc || "").replace(/\{\{rtt\}\}/g, grp(RTT)).replace(/\{\{n\}\}/g, N));
+      $("ht-out-a").textContent = grp(nonMs) + " ms";
+      $("ht-out-b").textContent = grp(perMs) + " ms";
+      $("ht-note-a").textContent = "(" + nonRtt + " RTT × " + grp(RTT) + " ms)";
+      $("ht-note-b").textContent = "(" + perRtt + " RTT × " + grp(RTT) + " ms)";
+      $("ht-seg-a").style.flexGrow = String(nonRtt);
+      $("ht-seg-b").style.flexGrow = String(perRtt);
+      $("ht-leg-a").innerHTML = '<i class="ls-bar__swatch"></i>Non-persistent: ' + grp(nonMs) + " ms (100%)";
+      $("ht-leg-b").innerHTML = '<i class="ls-bar__swatch is-alt"></i>Persistent: ' + grp(perMs) + " ms (" + Math.round(perMs / nonMs * 100) + "%)";
+      $("ht-head").textContent = "Persistent tiết kiệm " + (100 - Math.round(perMs / nonMs * 100)) + "% thời gian với N = " + N + " đối tượng";
+      $("ht-note").textContent = lab.note || "";
+    }
+    $("ht-n").addEventListener("input", calc);
+    $("ht-rtt").addEventListener("input", calc);
+    calc();
+    if (block.cookie) stage.appendChild(protoBox(block.cookie, "Cookie"));
+    if (block.cache) stage.appendChild(protoBox(block.cache, "Web cache"));
+  }
+  B.interactive["http-timing"] = buildHttpTiming;
+
+  /* ---------- 2.4.2 flashcards: bộ thẻ lật nhanh 8 giao thức tầng ứng dụng (l9) ---------- */
+  function buildFlashcards(stage, block) {
+    var pfx = prefix(block), all = (block.cards || []).slice();
+    var sid = ((window.NetWizAuth && window.NetWizAuth.getSession()) || {}).id;
+    var me = /^u\d+$/.test(sid) ? sid : "guest";
+    var key = "netwiz_lesson_flash_" + me;
+    var known = {};
+    try { known = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { known = {}; }
+    function saveKnown() { try { localStorage.setItem(key, JSON.stringify(known)); } catch (e) { /* bỏ qua */ } }
+
+    var box = mk("div", "ls-fc");
+    stage.appendChild(box);
+    // bộ lọc
+    var bar = mk("div", "ls-fc__bar");
+    var tabs = mk("div", "ls-tabs");
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", "Lọc thẻ theo giao vận");
+    var filters = [["all", "Tất cả"], ["TCP", "TCP"], ["UDP", "UDP"]];
+    var tabBtns = filters.map(function (f) {
+      var b = mk("button", "ls-tabs__btn", f[1]);
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.onclick = function () { filter = f[0]; at = 0; flipped = false; applyFilter(); render(); };
+      tabs.appendChild(b);
+      return b;
+    });
+    bar.appendChild(tabs);
+    var knownCount = mk("span", "ls-fc__known");
+    knownCount.id = pfx + "fc-known";
+    bar.appendChild(knownCount);
+    box.appendChild(bar);
+
+    // thẻ
+    var card = mk("button", "ls-fc__card");
+    card.type = "button";
+    card.id = pfx + "fc-card";
+    box.appendChild(card);
+
+    // điều khiển
+    var nav = mk("div", "ls-fc__nav");
+    var prev = mk("button", "ls-btn-soft", "← Trước"); prev.type = "button";
+    var counter = mk("span", "ls-fc__count"); counter.id = pfx + "fc-count";
+    var next = mk("button", "ls-btn-soft", "Sau →"); next.type = "button";
+    var shuf = mk("button", "ls-btn-soft", "Xáo trộn"); shuf.type = "button";
+    var knowBtn = mk("button", "ls-btn-soft ls-fc__know", "Đánh dấu đã nhớ"); knowBtn.type = "button";
+    nav.appendChild(prev); nav.appendChild(counter); nav.appendChild(next); nav.appendChild(shuf); nav.appendChild(knowBtn);
+    box.appendChild(nav);
+
+    var filter = "all", list = all.slice(), at = 0, flipped = false;
+    function applyFilter() { list = all.filter(function (c) { return filter === "all" || c.transport === filter; }); if (at >= list.length) at = 0; }
+    function shuffle() {
+      for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = list[i]; list[i] = list[j]; list[j] = t; }
+      at = 0; flipped = false;
+    }
+    function render() {
+      if (!list.length) {
+        card.textContent = "";
+        card.appendChild(mk("span", "ls-fc__hint", "Không có thẻ nào trong nhóm này."));
+        counter.textContent = "0/0"; prev.disabled = true; next.disabled = true; knowBtn.disabled = true;
+        return;
+      }
+      if (at >= list.length) at = 0;
+      var c = list[at];
+      tabBtns.forEach(function (b, j) { b.setAttribute("aria-selected", String(filters[j][0] === filter)); b.tabIndex = filters[j][0] === filter ? 0 : -1; });
+      var nKnown = all.filter(function (x) { return known[x.id]; }).length;
+      knownCount.textContent = "Đã nhớ: " + nKnown + "/" + all.length;
+      card.textContent = "";
+      card.classList.toggle("is-flipped", flipped);
+      card.classList.toggle("is-known", !!known[c.id]);
+      card.setAttribute("aria-pressed", String(flipped));
+      card.setAttribute("aria-label", c.name + (flipped ? " — mặt sau: cổng " + c.port + ", " + c.transport + ". Bấm để lật lại" : " — bấm để lật thẻ"));
+      if (!flipped) {
+        var f = mk("span", "ls-fc__face ls-fc__front");
+        f.appendChild(mk("span", "ls-fc__idx", "Thẻ " + (at + 1) + "/" + list.length + (known[c.id] ? " · ✓ đã nhớ" : "")));
+        f.appendChild(mk("b", "ls-fc__name", c.name || ""));
+        f.appendChild(mk("span", "ls-fc__full", c.fullName || ""));
+        f.appendChild(mk("span", "ls-fc__hint", "↻ Bấm để lật thẻ"));
+        card.appendChild(f);
+      } else {
+        var bk = mk("span", "ls-fc__face ls-fc__back");
+        bk.appendChild(mk("span", "ls-fc__idx", "Thẻ " + (at + 1) + "/" + list.length + " · " + (c.name || "") + (known[c.id] ? " · ✓ đã nhớ" : "")));
+        bk.appendChild(mk("span", "ls-fc__full", c.fullName || ""));
+        var line = mk("span", "ls-fc__ports");
+        line.appendChild(mk("b", "ls-fc__port", "Cổng: " + (c.port || "—")));
+        line.appendChild(mk("span", "ls-tag ls-tag--" + (c.transport === "UDP" ? "amber" : "blue"), c.transport || "—"));
+        bk.appendChild(line);
+        bk.appendChild(mk("span", "ls-fc__desc", c.desc || ""));
+        bk.appendChild(mk("span", "ls-fc__hint", "↻ Bấm để lật lại"));
+        card.appendChild(bk);
+      }
+      counter.textContent = "Thẻ " + (at + 1) + "/" + list.length;
+      prev.disabled = list.length < 2;
+      next.disabled = list.length < 2;
+      knowBtn.disabled = false;
+      knowBtn.classList.toggle("is-on", !!known[c.id]);
+      knowBtn.textContent = known[c.id] ? "✓ Đã nhớ (bấm để bỏ)" : "Đánh dấu đã nhớ";
+      knowBtn.setAttribute("aria-pressed", String(!!known[c.id]));
+    }
+    card.onclick = function () { flipped = !flipped; render(); };
+    prev.onclick = function () { at = (at - 1 + list.length) % list.length; flipped = false; render(); };
+    next.onclick = function () { at = (at + 1) % list.length; flipped = false; render(); };
+    shuf.onclick = function () { shuffle(); render(); };
+    knowBtn.onclick = function () { var c = list[at]; if (!c) return; if (known[c.id]) delete known[c.id]; else known[c.id] = true; saveKnown(); render(); };
+    applyFilter();
+    render();
+  }
+  B.interactive["flashcards"] = buildFlashcards;
 })();

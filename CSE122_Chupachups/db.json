@@ -2623,10 +2623,448 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "Ứng dụng mạng chạy trên thiết bị đầu cuối và giao tiếp qua socket.\n• Mô hình client–server: trình duyệt gửi yêu cầu, máy chủ trả lời.\n• Mô hình P2P: các máy ngang hàng chia sẻ trực tiếp.\n• Giao thức tầng ứng dụng định nghĩa cú pháp, ngữ nghĩa và thứ tự trao đổi thông điệp."
+          "id": "kien-truc-ung-dung",
+          "type": "tabs",
+          "eyebrow": "PHẦN 1 · 2.1.1",
+          "toc": "1. Kiến trúc ứng dụng",
+          "title": "Kiến trúc ứng dụng: Client–Server vs P2P",
+          "tabs": [
+            {
+              "id": "client-server",
+              "label": "Client–Server",
+              "paragraph": "Trong mô hình **Client–Server**, có một máy chủ luôn hoạt động (always-on host) với địa chỉ IP cố định, phục vụ yêu cầu từ nhiều máy khách. Web, email, ngân hàng trực tuyến… đều dùng mô hình này.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Máy chủ luôn hoạt động",
+                  "desc": "Server bật 24/7, có địa chỉ IP cố định để client luôn tìm thấy."
+                },
+                {
+                  "no": "2",
+                  "title": "Client chủ động gửi yêu cầu",
+                  "desc": "Trình duyệt/ứng dụng khách gửi yêu cầu, máy chủ xử lý và trả lời."
+                },
+                {
+                  "no": "3",
+                  "title": "Ví dụ điển hình",
+                  "desc": "Web (browser ↔ web server), email, ngân hàng trực tuyến, mua sắm điện tử."
+                },
+                {
+                  "no": "4",
+                  "title": "Ưu và nhược điểm",
+                  "desc": "Dễ quản lý, bảo mật, kiểm soát tập trung — nhưng máy chủ dễ quá tải khi lượng truy cập tăng."
+                }
+              ],
+              "note": {
+                "title": "Khi nào chọn Client–Server, khi nào chọn P2P?",
+                "text": "Không có kiến trúc nào “tốt hơn tuyệt đối”: lựa chọn phụ thuộc vào nhu cầu chia sẻ dữ liệu, khả năng mở rộng và yêu cầu quản lý.",
+                "columns": [
+                  {
+                    "title": "Client–Server phù hợp khi…",
+                    "steps": [
+                      "Cần quản lý tập trung, phân quyền, sao lưu",
+                      "Dữ liệu nhạy cảm cần bảo mật",
+                      "Ví dụ: web bán hàng, email"
+                    ]
+                  },
+                  {
+                    "title": "P2P phù hợp khi…",
+                    "steps": [
+                      "Chia sẻ tệp lớn giữa nhiều người",
+                      "Muốn tiết kiệm chi phí máy chủ",
+                      "Ví dụ: BitTorrent, blockchain"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "p2p",
+              "label": "P2P",
+              "paragraph": "Trong mạng **ngang hàng (Peer-to-Peer)**, các máy tính (peer) kết nối trực tiếp và chia sẻ tài nguyên cho nhau — mỗi peer vừa là client vừa là server, không cần một máy chủ trung tâm luôn bật.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Các peer ngang hàng",
+                  "desc": "Mỗi máy vừa yêu cầu vừa cung cấp dữ liệu cho các máy khác."
+                },
+                {
+                  "no": "2",
+                  "title": "Không cần máy chủ trung tâm",
+                  "desc": "Hệ thống vẫn chạy khi một vài máy rời đi (thay đổi kết nối liên tục)."
+                },
+                {
+                  "no": "3",
+                  "title": "Khả năng mở rộng tốt",
+                  "desc": "Càng nhiều peer tham gia, tổng băng thông chia sẻ càng tăng (scalable)."
+                },
+                {
+                  "no": "4",
+                  "title": "Nhược điểm cần biết",
+                  "desc": "Khó quản lý, khó kiểm soát bảo mật, chất lượng phụ thuộc máy của từng peer."
+                }
+              ],
+              "note": {
+                "title": "Vì sao P2P mở rộng tốt khi tải tệp lớn?",
+                "text": "Client–Server phải phục vụ mọi người bằng băng thông của một máy chủ; còn P2P chia tệp thành nhiều phần và mỗi peer tải lên cho peer khác — tổng băng thông tăng theo số peer.",
+                "columns": [
+                  {
+                    "title": "Client–Server",
+                    "steps": [
+                      "Máy chủ chịu toàn bộ tải",
+                      "Nhiều đỉnh truy cập → nghẽn",
+                      "Chi phí nâng cấp máy chủ lớn"
+                    ]
+                  },
+                  {
+                    "title": "P2P",
+                    "steps": [
+                      "Các peer vừa tải vừa chia sẻ",
+                      "Thêm peer → thêm băng thông",
+                      "Không cần nâng cấp một máy chủ"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "socket",
+          "type": "interactive",
+          "kind": "client-socket-server",
+          "eyebrow": "PHẦN 2 · 2.1.2",
+          "toc": "2. Giao tiếp qua Socket",
+          "title": "Giao tiếp giữa tiến trình qua Socket",
+          "intro": "Một tiến trình chạy trên máy này muốn nói chuyện với tiến trình trên máy khác thì phải gửi dữ liệu qua **socket**. Bấm vào từng khối để xem vai trò của nó.",
+          "example": "Địa chỉ tiến trình = **IP + Port**: ví dụ client 192.168.1.10 : 50000 gửi tới web server 203.0.113.5 : 80",
+          "steps": [
+            {
+              "id": "p-client",
+              "label": "Process (Client)",
+              "sub": "Tiến trình gửi — ví dụ trình duyệt",
+              "desc": "Ứng dụng trên máy khách (trình duyệt, ứng dụng email…) tạo dữ liệu cần gửi đi."
+            },
+            {
+              "id": "s-client",
+              "label": "Socket (IP + Port)",
+              "sub": "192.168.1.10 : 50000",
+              "desc": "Socket là cổng giao tiếp giữa ứng dụng và mạng. Cổng được ghép với địa chỉ IP tạo thành địa chỉ tiến trình: IP + Port."
+            },
+            {
+              "id": "transport",
+              "label": "TCP / UDP",
+              "sub": "Tầng giao vận",
+              "desc": "Ứng dụng chọn TCP (tin cậy, có thứ tự) hoặc UDP (nhanh, không đảm bảo) để gửi dữ liệu xuống tầng mạng."
+            },
+            {
+              "id": "internet",
+              "label": "Internet",
+              "sub": "Mạng chuyển mạch gói",
+              "desc": "Dữ liệu được đóng gói thành gói tin IP, đi qua các router trên mạng tới máy đích."
+            },
+            {
+              "id": "s-server",
+              "label": "Socket đích",
+              "sub": "203.0.113.5 : 80",
+              "desc": "Socket của tiến trình máy chủ: địa chỉ IP của máy chủ + cổng dịch vụ mà server đang lắng nghe (ví dụ HTTP cổng 80)."
+            },
+            {
+              "id": "p-server",
+              "label": "Process (Server)",
+              "sub": "Tiến trình nhận — ví dụ web server",
+              "desc": "Web server nhận dữ liệu từ socket, xử lý yêu cầu rồi gửi phản hồi ngược lại theo chiều ngược lại."
+            }
+          ]
+        },
+        {
+          "id": "yeu-cau-van-tai",
+          "type": "table",
+          "eyebrow": "PHẦN 3 · 2.1.3",
+          "toc": "3. Yêu cầu dịch vụ & TCP/UDP",
+          "title": "Yêu cầu dịch vụ giao vận & Lựa chọn TCP/UDP",
+          "intro": "Mỗi ứng dụng có yêu cầu riêng về mất mát dữ liệu, độ trễ và thông lượng — đó là lý do có ứng dụng chọn TCP, có ứng dụng chọn UDP.",
+          "columns": [
+            "Ứng dụng",
+            "Yêu cầu chính",
+            "Giao vận",
+            "Lý do"
+          ],
+          "rows": [
+            [
+              "Web / Email / FTP",
+              "Tin cậy, đúng thứ tự",
+              {
+                "text": "TCP",
+                "tone": "blue"
+              },
+              "Mất gói phải truyền lại: HTTP, SMTP, FTP đều cần đủ dữ liệu."
+            ],
+            [
+              "Truyền tệp",
+              "Toàn vẹn từng byte",
+              {
+                "text": "TCP",
+                "tone": "blue"
+              },
+              "Tệp tải về phải giống hệt bản gốc, không chấp nhận lỗi."
+            ],
+            [
+              "Video streaming",
+              "Thông lượng cao, mượt",
+              {
+                "text": "TCP",
+                "tone": "blue"
+              },
+              "Thường dùng HTTP/TCP kèm bộ đệm để đủ dữ liệu phát."
+            ],
+            [
+              "VoIP (gọi thoại)",
+              "Độ trễ thấp",
+              {
+                "text": "UDP",
+                "tone": "amber"
+              },
+              "Chấp nhận mất ít gói để tiếng nói đến ngay, không chờ truyền lại."
+            ],
+            [
+              "Game trực tuyến",
+              "Độ trễ thấp, tức thời",
+              {
+                "text": "UDP",
+                "tone": "amber"
+              },
+              "Vị trí cập nhật nhanh quan trọng hơn việc nhận đủ mọi gói cũ."
+            ],
+            [
+              "DNS (truy vấn thường)",
+              "Nhanh, gọn",
+              {
+                "text": "UDP",
+                "tone": "amber"
+              },
+              "Một câu hỏi – một câu trả lời nhỏ; dùng TCP 53 khi dữ liệu lớn hoặc zone transfer."
+            ]
+          ],
+          "caption": "Ghi nhớ nhanh: cần đúng từng byte → TCP; cần nhanh, chấp nhận mất ít → UDP."
+        },
+        {
+          "id": "quy-dinh-giao-thuc",
+          "type": "tabs",
+          "eyebrow": "PHẦN 4 · 2.1.4",
+          "toc": "4. Giao thức ứng dụng quy định gì?",
+          "title": "Giao thức tầng ứng dụng cần quy định gì?",
+          "tabs": [
+            {
+              "id": "thanh-phan",
+              "label": "Thành phần giao thức",
+              "paragraph": "Một giao thức tầng ứng dụng quy định **4 yếu tố** để hai tiến trình hiểu nhau: loại thông điệp, cú pháp, ngữ nghĩa và thời điểm gửi/nhận.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Loại thông điệp",
+                  "desc": "Ví dụ: yêu cầu (request) và phản hồi (response); hoặc thông điệp hello, data…"
+                },
+                {
+                  "no": "2",
+                  "title": "Cú pháp (Syntax)",
+                  "desc": "Các trường dữ liệu nằm ở đâu, độ dài bao nhiêu, định dạng thế nào."
+                },
+                {
+                  "no": "3",
+                  "title": "Ngữ nghĩa (Semantics)",
+                  "desc": "Mỗi trường có ý nghĩa gì — ví dụ trường Host chỉ máy chủ đích."
+                },
+                {
+                  "no": "4",
+                  "title": "Thời điểm gửi / nhận",
+                  "desc": "Khi nào gửi thông điệp, khi nào chờ phản hồi, xử lý ra sao."
+                }
+              ],
+              "note": {
+                "title": "Ví dụ: HTTP yêu cầu lấy trang web",
+                "text": "Client gửi **request** theo đúng cú pháp HTTP, server xử lý rồi trả **response** có mã trạng thái và nội dung — tất cả nhờ 4 yếu tố trên.",
+                "columns": [
+                  {
+                    "title": "Request của client",
+                    "steps": [
+                      "GET /index.html HTTP/1.1",
+                      "Host: www.example.com",
+                      "Chờ phản hồi từ server"
+                    ]
+                  },
+                  {
+                    "title": "Response của server",
+                    "steps": [
+                      "HTTP/1.1 200 OK",
+                      "Content-Type: text/html",
+                      "Nội dung trang web"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "chuan-mo",
+              "label": "Chuẩn mở vs Độc quyền",
+              "paragraph": "Giao thức tầng ứng dụng có thể là **chuẩn mở** (công khai theo RFC, ai cũng cài đặt được) hoặc **độc quyền** (do một hãng phát triển, không công bố chi tiết).",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Chuẩn mở",
+                  "desc": "Đặc tả công khai trong RFC; nhiều sản phẩm khác nhau tương tác được với nhau."
+                },
+                {
+                  "no": "2",
+                  "title": "Độc quyền",
+                  "desc": "Do một công ty phát triển, chi tiết không công bố; chỉ ứng dụng của hãng đó dùng được."
+                },
+                {
+                  "no": "3",
+                  "title": "Ví dụ chuẩn mở",
+                  "desc": "HTTP, HTTPS, SMTP, DNS, FTP, SSH."
+                },
+                {
+                  "no": "4",
+                  "title": "Ví dụ độc quyền",
+                  "desc": "Skype (phiên bản đầu), nhiều ứng dụng nhắn tin, gọi video riêng của từng hãng."
+                }
+              ],
+              "note": {
+                "title": "Vì sao chuẩn mở quan trọng?",
+                "text": "Chuẩn mở giúp các nhà sản xuất khác nhau làm ra thiết bị, ứng dụng **tương tác được** với nhau — nền tảng để Internet phát triển rộng khắp.",
+                "columns": [
+                  {
+                    "title": "Chuẩn mở",
+                    "steps": [
+                      "Ai cũng đọc được đặc tả (RFC)",
+                      "Nhiều hãng cùng cài đặt",
+                      "Trình duyệt nói chuyện được với mọi web server"
+                    ]
+                  },
+                  {
+                    "title": "Độc quyền",
+                    "steps": [
+                      "Chỉ hãng phát triển biết đặc tả",
+                      "Chỉ ứng dụng của hãng dùng với nhau",
+                      "Khó mở rộng, khó thay thế"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · TỔNG KẾT & THỰC HÀNH",
+          "toc": "5. Tổng kết & Luyện tập",
+          "title": "Từ khóa cần nhớ & Luyện tập đúng chủ đề",
+          "chips": [
+            "Client–Server",
+            "P2P",
+            "Socket",
+            "IP + Port",
+            "TCP",
+            "UDP",
+            "RFC",
+            "Stateless"
+          ],
+          "items": [
+            {
+              "term": "Client–Server",
+              "def": "Mô hình có máy chủ luôn hoạt động phục vụ yêu cầu từ nhiều client."
+            },
+            {
+              "term": "P2P",
+              "def": "Mạng ngang hàng: các peer vừa là client vừa là server, chia sẻ trực tiếp."
+            },
+            {
+              "term": "Socket",
+              "def": "Giao diện lập trình giữa ứng dụng và tầng giao vận — cửa để gửi/nhận dữ liệu."
+            },
+            {
+              "term": "IP + Port",
+              "def": "Địa chỉ của một tiến trình trên mạng: địa chỉ IP của máy + cổng dịch vụ."
+            },
+            {
+              "term": "TCP",
+              "def": "Giao thức giao vận tin cậy, có thứ tự, hướng kết nối."
+            },
+            {
+              "term": "UDP",
+              "def": "Giao thức giao vận nhanh, không kết nối, không đảm bảo đủ dữ liệu."
+            },
+            {
+              "term": "RFC",
+              "def": "Tài liệu đặc tả chuẩn Internet công khai (Request for Comments)."
+            },
+            {
+              "term": "Stateless",
+              "def": "Không lưu trạng thái giữa các yêu cầu — như HTTP (cần cookie để nhớ phiên)."
+            }
+          ]
+        }
+      ],
+      "heroSub": "Bài mở đầu Chương 2: ứng dụng mạng chạy trên thiết bị đầu cuối và giao tiếp qua socket — so sánh Client–Server với P2P, tìm hiểu yêu cầu dịch vụ giao vận (TCP/UDP) và những gì một giao thức tầng ứng dụng phải quy định.",
+      "typeLabel": "Lý thuyết cơ bản",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 2",
+      "quiz": [
+        {
+          "q": "Ứng dụng mạng giao tiếp với nhau qua thành phần nào?",
+          "options": [
+            "Router biên của nhà cung cấp mạng",
+            "Socket — giao diện lập trình mạng (IP + Port)",
+            "Địa chỉ MAC của card mạng",
+            "Tệp cấu hình hệ thống DNS"
+          ],
+          "answer": 1,
+          "explain": "Ứng dụng gửi/nhận dữ liệu qua socket. Cùng địa chỉ IP + Port xác định đúng tiến trình nhận."
+        },
+        {
+          "q": "Trong mô hình Client–Server, nhận định nào đúng?",
+          "options": [
+            "Các máy ngang hàng vừa là client vừa là server",
+            "Không cần máy chủ luôn bật",
+            "Máy chủ luôn hoạt động và trả lời yêu cầu của client",
+            "Client phải có IP cố định công khai"
+          ],
+          "answer": 2,
+          "explain": "Máy chủ luôn hoạt động (always-on) với IP cố định, chờ và trả lời yêu cầu từ các client."
+        },
+        {
+          "q": "Đặc điểm nào đúng với mạng ngang hàng (P2P)?",
+          "options": [
+            "Cần một máy chủ trung tâm luôn bật 24/7",
+            "Chỉ chạy được trong mạng cục bộ LAN",
+            "Không có nhược điểm nào về bảo mật",
+            "Các peer ngang hàng tự chia sẻ dữ liệu, dễ mở rộng quy mô"
+          ],
+          "answer": 3,
+          "explain": "P2P không có máy chủ trung tâm luôn bật; mỗi peer vừa tải vừa chia sẻ nên tổng băng thông tăng khi có thêm peer."
+        },
+        {
+          "q": "Vì sao VoIP và game trực tuyến thường dùng UDP thay vì TCP?",
+          "options": [
+            "Chấp nhận mất ít gói để có độ trễ thấp, không cần truyền lại",
+            "UDP đảm bảo dữ liệu đến đầy đủ và đúng thứ tự",
+            "UDP có kết nối nên nhanh hơn TCP",
+            "TCP không hỗ trợ cổng dịch vụ"
+          ],
+          "answer": 0,
+          "explain": "VoIP và game cần dữ liệu đến ngay; chờ truyền lại gói mất sẽ làm tiếng/khung hình giật, nên dùng UDP."
+        },
+        {
+          "q": "Bốn yếu tố một giao thức tầng ứng dụng cần quy định là:",
+          "options": [
+            "Địa chỉ MAC, IP, cổng, VLAN",
+            "Tốc độ, băng thông, độ trễ, jitter",
+            "Loại thông điệp, cú pháp, ngữ nghĩa, thời điểm gửi/nhận",
+            "Tên miền, IP, subnet mask, gateway"
+          ],
+          "answer": 2,
+          "explain": "Giao thức tầng ứng dụng quy định: loại thông điệp, cú pháp (định dạng), ngữ nghĩa và thời điểm gửi/nhận."
         }
       ]
     },
@@ -2645,10 +3083,547 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "HTTP là giao thức không trạng thái, chạy trên TCP cổng 80 (HTTPS: 443).\n• Yêu cầu: GET, POST, PUT, DELETE.\n• Phản hồi: 200 OK, 301, 404, 500.\n• Cookie lưu trạng thái người dùng; web cache giảm độ trễ."
+          "id": "http-tong-quan",
+          "type": "tabs",
+          "eyebrow": "PHẦN 1 · 2.2.1",
+          "toc": "1. Tổng quan HTTP & HTTPS",
+          "title": "HTTP & HTTPS — Đặc điểm và chế độ kết nối",
+          "tabs": [
+            {
+              "id": "dac-diem",
+              "label": "Đặc điểm HTTP/HTTPS",
+              "paragraph": "**HTTP** (HyperText Transfer Protocol) là giao thức tầng ứng dụng dùng để tải trang web. HTTP chạy trên **TCP**, gửi yêu cầu và nhận phản hồi dạng văn bản có cấu trúc.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "HTTP — TCP cổng 80",
+                  "desc": "Trình duyệt mở kết nối TCP tới máy chủ cổng 80, gửi request, nhận response."
+                },
+                {
+                  "no": "2",
+                  "title": "HTTPS — TLS cổng 443",
+                  "desc": "HTTPS = HTTP chạy trên TLS: dữ liệu được mã hóa, xác thực máy chủ (ổ khóa trên trình duyệt)."
+                },
+                {
+                  "no": "3",
+                  "title": "Stateless — không nhớ trạng thái",
+                  "desc": "Máy chủ không lưu các yêu cầu trước; mỗi yêu cầu được xử lý độc lập."
+                },
+                {
+                  "no": "4",
+                  "title": "Cookie để bù stateless",
+                  "desc": "Để nhớ đăng nhập, giỏ hàng… HTTP dùng cookie gửi kèm mỗi yêu cầu."
+                }
+              ],
+              "note": {
+                "title": "Stateless có ưu và nhược gì?",
+                "text": "Không nhớ trạng thái giúp máy chủ **đơn giản, dễ mở rộng** (nhân bản nhiều server). Đổi lại, muốn nhớ phiên đăng nhập phải dùng thêm cookie/session.",
+                "columns": [
+                  {
+                    "title": "Ưu điểm",
+                    "steps": [
+                      "Server không cần bộ nhớ phiên",
+                      "Dễ mở rộng, cân bằng tải",
+                      "Mỗi yêu cầu độc lập"
+                    ]
+                  },
+                  {
+                    "title": "Cần bù thêm",
+                    "steps": [
+                      "Cookie / session id",
+                      "Web cache",
+                      "Token xác thực"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "rtp",
+              "label": "Non-persistent vs Persistent",
+              "paragraph": "HTTP có hai kiểu kết nối: **non-persistent** (mỗi đối tượng một kết nối TCP mới) và **persistent** (một kết nối TCP dùng cho nhiều đối tượng). HTTP/1.1 dùng persistent mặc định.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Non-persistent — 2 RTT/object",
+                  "desc": "Mỗi đối tượng (HTML, ảnh, CSS…) cần mở kết nối TCP mới: 1 RTT bắt tay + 1 RTT yêu cầu/phản hồi."
+                },
+                {
+                  "no": "2",
+                  "title": "Persistent — 1 RTT/object",
+                  "desc": "Sau 2 RTT cho trang HTML chính, mỗi đối tượng con chỉ cần thêm 1 RTT trên cùng kết nối."
+                },
+                {
+                  "no": "3",
+                  "title": "HTTP/1.1 mặc định persistent",
+                  "desc": "Giảm đáng kể số RTT và thời gian tải trang khi có nhiều đối tượng."
+                },
+                {
+                  "no": "4",
+                  "title": "RTT là gì?",
+                  "desc": "Round-Trip Time — thời gian để một gói đi từ client tới server và quay lại."
+                }
+              ],
+              "note": {
+                "title": "Cách tính số RTT tải một trang có N đối tượng",
+                "text": "**Non-persistent** = 2 RTT (trang HTML chính) + 2 RTT × N đối tượng. **Persistent** = 2 RTT (trang HTML chính) + 1 RTT × N đối tượng. Thử kéo thanh tính ở Phần 4 để so sánh.",
+                "columns": [
+                  {
+                    "title": "Non-persistent",
+                    "steps": [
+                      "Trang HTML chính: 2 RTT",
+                      "Mỗi đối tượng con: 2 RTT",
+                      "Tổng = 2 + 2N RTT"
+                    ]
+                  },
+                  {
+                    "title": "Persistent",
+                    "steps": [
+                      "Trang HTML chính: 2 RTT",
+                      "Mỗi đối tượng con: 1 RTT",
+                      "Tổng = 2 + N RTT"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "http-message",
+          "type": "interactive",
+          "kind": "http-message",
+          "eyebrow": "PHẦN 2 · 2.2.2",
+          "toc": "2. Cấu trúc bản tin HTTP",
+          "title": "Cấu trúc bản tin HTTP Request / Response",
+          "intro": "HTTP trao đổi qua hai loại bản tin đều có dạng văn bản: **Request** (client gửi) và **Response** (server trả). Chuyển tab và bấm vào từng dòng để xem giải thích.",
+          "modes": [
+            {
+              "id": "request",
+              "label": "Request",
+              "lines": [
+                {
+                  "text": "GET /index.html HTTP/1.1",
+                  "tag": "Dòng yêu cầu (Request line)",
+                  "desc": "Gồm phương thức **GET**, đường dẫn **/index.html** và phiên bản **HTTP/1.1**."
+                },
+                {
+                  "text": "Host: www.example.com",
+                  "tag": "Header",
+                  "desc": "Tên miền máy chủ đích — cần thiết vì một địa chỉ IP có thể phục vụ nhiều website."
+                },
+                {
+                  "text": "User-Agent: Mozilla/5.0",
+                  "tag": "Header",
+                  "desc": "Thông tin trình duyệt/ứng dụng gửi yêu cầu."
+                },
+                {
+                  "text": "Accept: text/html",
+                  "tag": "Header",
+                  "desc": "Định dạng nội dung client có thể nhận (HTML, JSON, ảnh…)."
+                },
+                {
+                  "text": "",
+                  "blank": true,
+                  "tag": "Dòng trống",
+                  "desc": "Dòng trống (CRLF) đánh dấu kết thúc phần header."
+                },
+                {
+                  "text": "(Body – thường rỗng với GET)",
+                  "tag": "Body",
+                  "desc": "Phần thân thông điệp. Với GET thường không có body; POST/PUT sẽ chứa dữ liệu gửi lên.",
+                  "muted": true
+                }
+              ]
+            },
+            {
+              "id": "response",
+              "label": "Response",
+              "lines": [
+                {
+                  "text": "HTTP/1.1 200 OK",
+                  "tag": "Dòng trạng thái (Status line)",
+                  "desc": "Phiên bản HTTP, **mã trạng thái 200** và mô tả ngắn **OK** — yêu cầu thành công."
+                },
+                {
+                  "text": "Content-Type: text/html",
+                  "tag": "Header",
+                  "desc": "Kiểu dữ liệu của phần thân — trình duyệt dùng để hiển thị đúng (HTML, ảnh PNG, JSON…)."
+                },
+                {
+                  "text": "Content-Length: 1256",
+                  "tag": "Header",
+                  "desc": "Kích thước phần thân (byte) để client biết khi nào nhận đủ."
+                },
+                {
+                  "text": "Date: Mon, 01 Jan 2027 10:00:00 GMT",
+                  "tag": "Header",
+                  "desc": "Thời điểm máy chủ tạo phản hồi."
+                },
+                {
+                  "text": "",
+                  "blank": true,
+                  "tag": "Dòng trống",
+                  "desc": "Dòng trống đánh dấu kết thúc header, tiếp theo là phần thân."
+                },
+                {
+                  "text": "<html>… nội dung trang …</html>",
+                  "tag": "Body",
+                  "desc": "Nội dung thực sự của đối tượng: mã HTML, dữ liệu ảnh, JSON…"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "phuong-thuc-ma",
+          "type": "tabs",
+          "eyebrow": "PHẦN 3 · 2.2.3",
+          "toc": "3. Phương thức & mã trạng thái",
+          "title": "Phương thức & Mã trạng thái HTTP",
+          "intro": "Hai bảng tra nhanh: các **phương thức** (method) trong dòng yêu cầu và các **mã trạng thái** trong dòng phản hồi.",
+          "tabs": [
+            {
+              "id": "methods",
+              "label": "Phương thức (Method)",
+              "paragraph": "Phương thức cho máy chủ biết client muốn **làm gì** với tài nguyên. **Idempotent** nghĩa là gửi lại nhiều lần cùng kết quả như gửi một lần.",
+              "table": {
+                "columns": [
+                  "Phương thức",
+                  "Công dụng",
+                  "Idempotent",
+                  "Ghi chú"
+                ],
+                "rows": [
+                  [
+                    "GET",
+                    "Lấy tài nguyên",
+                    {
+                      "text": "Có",
+                      "tone": "green"
+                    },
+                    "Chỉ đọc; tham số đặt trên URL"
+                  ],
+                  [
+                    "POST",
+                    "Gửi dữ liệu mới lên",
+                    {
+                      "text": "Không",
+                      "tone": "amber"
+                    },
+                    "Dùng cho form; thường tạo tài nguyên mới"
+                  ],
+                  [
+                    "PUT",
+                    "Thay thế toàn bộ tài nguyên",
+                    {
+                      "text": "Có",
+                      "tone": "green"
+                    },
+                    "Gửi lại cùng nội dung → kết quả không đổi"
+                  ],
+                  [
+                    "PATCH",
+                    "Cập nhật một phần tài nguyên",
+                    {
+                      "text": "Không",
+                      "tone": "amber"
+                    },
+                    "Chỉ gửi các trường cần sửa"
+                  ],
+                  [
+                    "DELETE",
+                    "Xóa tài nguyên",
+                    {
+                      "text": "Có",
+                      "tone": "green"
+                    },
+                    "Gửi lại nhiều lần vẫn cùng kết quả"
+                  ]
+                ]
+              }
+            },
+            {
+              "id": "status",
+              "label": "Mã trạng thái (Status)",
+              "paragraph": "Mã trạng thái gồm 3 chữ số, chữ số đầu cho biết **nhóm**: 2xx thành công, 3xx chuyển hướng, 4xx lỗi phía client, 5xx lỗi phía server.",
+              "table": {
+                "columns": [
+                  "Mã",
+                  "Nhóm",
+                  "Ý nghĩa",
+                  "Ghi chú"
+                ],
+                "rows": [
+                  [
+                    "200 OK",
+                    {
+                      "text": "2xx Thành công",
+                      "tone": "green"
+                    },
+                    "Yêu cầu thành công, nội dung nằm trong body",
+                    "Phổ biến nhất"
+                  ],
+                  [
+                    "301 Moved Permanently",
+                    {
+                      "text": "3xx Chuyển hướng",
+                      "tone": "amber"
+                    },
+                    "Tài nguyên đã chuyển vĩnh viễn sang URL mới",
+                    "Header Location chỉ URL mới"
+                  ],
+                  [
+                    "304 Not Modified",
+                    {
+                      "text": "3xx Chuyển hướng",
+                      "tone": "amber"
+                    },
+                    "Tài nguyên không đổi — dùng bản cache",
+                    "Dùng với If-Modified-Since"
+                  ],
+                  [
+                    "400 Bad Request",
+                    {
+                      "text": "4xx Lỗi client",
+                      "tone": "red"
+                    },
+                    "Yêu cầu sai cú pháp hoặc thiếu dữ liệu",
+                    "Client cần sửa yêu cầu"
+                  ],
+                  [
+                    "401 Unauthorized",
+                    {
+                      "text": "4xx Lỗi client",
+                      "tone": "red"
+                    },
+                    "Chưa xác thực (cần đăng nhập)",
+                    "Gửi lại kèm Authorization"
+                  ],
+                  [
+                    "403 Forbidden",
+                    {
+                      "text": "4xx Lỗi client",
+                      "tone": "red"
+                    },
+                    "Đã xác thực nhưng không có quyền",
+                    "Khác 401: không cho phép truy cập"
+                  ],
+                  [
+                    "404 Not Found",
+                    {
+                      "text": "4xx Lỗi client",
+                      "tone": "red"
+                    },
+                    "Không tìm thấy tài nguyên tại URL",
+                    "Sai đường dẫn hoặc đã bị xóa"
+                  ],
+                  [
+                    "500 Internal Server Error",
+                    {
+                      "text": "5xx Lỗi server",
+                      "tone": "red"
+                    },
+                    "Lỗi bên trong máy chủ",
+                    "Client gửi lại sau vẫn lỗi"
+                  ],
+                  [
+                    "502 Bad Gateway",
+                    {
+                      "text": "5xx Lỗi server",
+                      "tone": "red"
+                    },
+                    "Gateway/proxy nhận phản hồi sai từ server gốc",
+                    "Thường gặp sau proxy/load balancer"
+                  ],
+                  [
+                    "503 Service Unavailable",
+                    {
+                      "text": "5xx Lỗi server",
+                      "tone": "red"
+                    },
+                    "Máy chủ quá tải hoặc đang bảo trì",
+                    "Có thể gửi lại sau"
+                  ]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "http-timing",
+          "type": "interactive",
+          "kind": "http-timing",
+          "eyebrow": "PHẦN 4 · 2.2.4",
+          "toc": "4. Cookie, Cache & Lab RTT",
+          "title": "Cookie, Session, Web Cache & Lab tính số RTT",
+          "intro": "Đổi số đối tượng **N** và **RTT** để so sánh thời gian tải trang Non-persistent vs Persistent. Bên dưới là 2 hộp giải thích Cookie và Web Cache.",
+          "lab": {
+            "title": "Lab: Non-persistent vs Persistent HTTP",
+            "hint": "Thử đổi số đối tượng N và RTT",
+            "defaults": {
+              "N": 3,
+              "RTT": 100
+            },
+            "desc": "Một trang HTML có **N** đối tượng con (ảnh, CSS, JS). Mỗi **RTT** (round-trip time) mất **{{rtt}} ms** — xem tổng thời gian tải trang theo hai chế độ.",
+            "formula": "Non-persistent: (2 + 2N) RTT  ·  Persistent: (2 + N) RTT",
+            "note": "Non-persistent mở kết nối TCP mới cho từng đối tượng (2 RTT/đối tượng). Persistent tái dùng một kết nối TCP (1 RTT/đối tượng sau 2 RTT trang chính)."
+          },
+          "cookie": {
+            "title": "Cookie gồm 4 thành phần",
+            "text": "Cookie là các tệp nhỏ lưu trên trình duyệt để HTTP (vốn stateless) nhớ trạng thái phiên của bạn.",
+            "columns": [
+              {
+                "title": "Phía máy chủ (tạo & gửi)",
+                "steps": [
+                  "Header phản hồi: Set-Cookie: id=abc123",
+                  "Kèm hạn dùng, tên miền, đường dẫn",
+                  "Lưu mã phiên trong bộ nhớ server"
+                ]
+              },
+              {
+                "title": "Phía trình duyệt (lưu & gửi lại)",
+                "steps": [
+                  "Lưu 1 tệp cookie trên máy khách",
+                  "Mỗi yêu cầu sau tự gửi: Cookie: id=abc123",
+                  "Server đối chiếu để biết là bạn"
+                ]
+              }
+            ]
+          },
+          "cache": {
+            "title": "If-Modified-Since → 304 Not Modified",
+            "text": "Web cache (proxy) giữ bản sao đối tượng để giảm độ trễ và băng thông. Client gửi **If-Modified-Since** kèm thời điểm bản cache được tạo/cập nhật lần cuối.",
+            "columns": [
+              {
+                "title": "Chưa thay đổi (trả 304)",
+                "steps": [
+                  "Server trả 304 Not Modified",
+                  "Không gửi lại nội dung",
+                  "Client dùng bản cache sẵn có"
+                ]
+              },
+              {
+                "title": "Đã thay đổi (trả 200)",
+                "steps": [
+                  "Server trả 200 OK",
+                  "Kèm nội dung mới",
+                  "Cache cập nhật bản mới"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · TỔNG KẾT & THỰC HÀNH",
+          "toc": "5. Tổng kết & Luyện tập",
+          "title": "Từ khóa cần nhớ & Luyện tập đúng chủ đề",
+          "chips": [
+            "HTTP",
+            "HTTPS",
+            "Stateless",
+            "Cookie",
+            "RTT",
+            "Persistent HTTP",
+            "Web Cache",
+            "304 Not Modified"
+          ],
+          "items": [
+            {
+              "term": "HTTP",
+              "def": "Giao thức truyền trang web: request/response trên TCP cổng 80."
+            },
+            {
+              "term": "HTTPS",
+              "def": "HTTP chạy trên TLS — mã hóa dữ liệu, cổng 443."
+            },
+            {
+              "term": "Stateless",
+              "def": "Máy chủ không lưu trạng thái giữa các yêu cầu của client."
+            },
+            {
+              "term": "Cookie",
+              "def": "Tệp nhỏ lưu trên trình duyệt, gửi kèm yêu cầu để server nhớ phiên."
+            },
+            {
+              "term": "RTT",
+              "def": "Round-Trip Time — thời gian một gói đi từ client tới server và quay lại."
+            },
+            {
+              "term": "Persistent HTTP",
+              "def": "Dùng một kết nối TCP cho nhiều đối tượng: 1 RTT mỗi đối tượng sau trang chính."
+            },
+            {
+              "term": "Web Cache",
+              "def": "Bộ nhớ đệm (proxy) giữ bản sao đối tượng để trả lời nhanh, giảm băng thông."
+            },
+            {
+              "term": "304 Not Modified",
+              "def": "Mã trạng thái: tài nguyên không thay đổi, client dùng tiếp bản trong cache."
+            }
+          ]
+        }
+      ],
+      "heroSub": "HTTP là nền tảng của Web: chỉ có hai loại bản tin Request/Response, chạy trên TCP cổng 80 (HTTPS: TLS cổng 443), không trạng thái nên cần cookie; hiểu thêm persistent vs non-persistent, web cache và các mã trạng thái.",
+      "typeLabel": "Lý thuyết chuyên sâu",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 2",
+      "quiz": [
+        {
+          "q": "HTTP chạy trên giao thức nào và cổng mặc định nào?",
+          "options": [
+            "UDP, cổng 80",
+            "TCP, cổng 443",
+            "TCP, cổng 80",
+            "UDP, cổng 443"
+          ],
+          "answer": 2,
+          "explain": "HTTP chạy trên TCP, cổng 80. HTTPS (HTTP trên TLS) dùng cổng 443."
+        },
+        {
+          "q": "HTTPS khác HTTP chủ yếu ở điểm nào?",
+          "options": [
+            "HTTPS dùng UDP để nhanh hơn",
+            "HTTPS không hỗ trợ cookie",
+            "HTTPS là HTTP phiên bản 2 nên nhanh hơn",
+            "HTTPS chạy HTTP trên TLS, cổng 443 và có mã hóa dữ liệu"
+          ],
+          "answer": 3,
+          "explain": "HTTPS = HTTP chạy trên TLS: dữ liệu được mã hóa, xác thực máy chủ; cổng mặc định 443."
+        },
+        {
+          "q": "HTTP được gọi là giao thức không trạng thái (stateless) vì:",
+          "options": [
+            "Máy chủ không lưu trạng thái các yêu cầu trước của client",
+            "Máy chủ không bao giờ gửi mã lỗi",
+            "Client không được lưu cache",
+            "Mỗi yêu cầu đều dùng UDP"
+          ],
+          "answer": 0,
+          "explain": "Stateless: server xử lý mỗi yêu cầu độc lập, không nhớ các yêu cầu trước đó — muốn nhớ phiên phải dùng cookie."
+        },
+        {
+          "q": "Để giữ trạng thái đăng nhập khi HTTP vốn không trạng thái, người ta dùng cơ chế nào?",
+          "options": [
+            "Web cache ở proxy",
+            "Cookie / session id gửi kèm mỗi yêu cầu",
+            "Mã trạng thái 304",
+            "Header Host"
+          ],
+          "answer": 1,
+          "explain": "Server gửi Set-Cookie chứa session id; các yêu cầu sau trình duyệt tự gửi lại cookie để server nhận ra bạn."
+        },
+        {
+          "q": "Non-persistent HTTP cần bao nhiêu RTT cho mỗi đối tượng sau trang HTML chính?",
+          "options": [
+            "0 RTT",
+            "1 RTT",
+            "3 RTT",
+            "2 RTT (1 RTT thiết lập TCP + 1 RTT yêu cầu/phản hồi)"
+          ],
+          "answer": 3,
+          "explain": "Non-persistent mở kết nối TCP mới cho từng đối tượng: 2 RTT mỗi đối tượng; persistent chỉ cần 1 RTT."
         }
       ]
     },
@@ -2667,10 +3642,606 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "FTP truyền tệp qua cổng 21 (điều khiển) và 20 (dữ liệu).\n• SMTP gửi thư (cổng 25), POP3/IMAP nhận thư.\n• DNS phân giải tên miền thành địa chỉ IP (cổng 53)."
+          "id": "ftp",
+          "type": "tabs",
+          "eyebrow": "PHẦN 1 · 2.3.1",
+          "toc": "1. FTP – kênh điều khiển & dữ liệu",
+          "title": "FTP: hai kết nối TCP tách biệt (out-of-band)",
+          "tabs": [
+            {
+              "id": "dieu-khien",
+              "label": "Kênh điều khiển (21)",
+              "paragraph": "FTP dùng **hai kết nối TCP song song**: kênh **điều khiển** (control, cổng 21) chuyển lệnh và phản hồi, còn kênh **dữ liệu** (data) truyền nội dung tệp.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Cổng TCP 21 — lệnh & phản hồi",
+                  "desc": "Gửi lệnh như USER, PASS, LIST, RETR và nhận mã phản hồi của server."
+                },
+                {
+                  "no": "2",
+                  "title": "Mở suốt cả phiên",
+                  "desc": "Kết nối điều khiển được giữ suốt phiên làm việc — FTP là giao thức có trạng thái (stateful)."
+                },
+                {
+                  "no": "3",
+                  "title": "out-of-band (ngoài dải)",
+                  "desc": "Lệnh điều khiển được gửi trên một kết nối riêng, tách khỏi kênh dữ liệu."
+                },
+                {
+                  "no": "4",
+                  "title": "Vai trò của nó",
+                  "desc": "Quy định cổng của kênh dữ liệu cần mở cho từng lần truyền tệp."
+                }
+              ],
+              "note": {
+                "title": "Vì sao FTP dùng 2 kết nối?",
+                "text": "Tách kênh điều khiển khỏi kênh dữ liệu giúp người dùng gửi lệnh (đổi thư mục, liệt kê, hủy…) trong lúc tệp đang được truyền — như một điện thoại riêng cho người chỉ huy.",
+                "columns": [
+                  {
+                    "title": "Kênh điều khiển (TCP 21)",
+                    "steps": [
+                      "Lệnh: USER, PASS, RETR, STOR",
+                      "Phản hồi: mã 3 chữ số",
+                      "Giữ suốt phiên"
+                    ]
+                  },
+                  {
+                    "title": "Kênh dữ liệu",
+                    "steps": [
+                      "TCP 20 (active) hoặc cổng ngẫu nhiên",
+                      "Mỗi tệp một kết nối mới",
+                      "Đóng khi tệp truyền xong"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "du-lieu",
+              "label": "Kênh dữ liệu (20) & bảo mật",
+              "paragraph": "**Kênh dữ liệu** mở một kết nối TCP mới cho **mỗi tệp** cần truyền (cổng TCP 20 ở chế độ active, hoặc cổng ngẫu nhiên ở chế độ passive), rồi đóng lại khi tệp truyền xong.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Cổng TCP 20 (active) / cổng ngẫu nhiên (passive)",
+                  "desc": "Cổng dữ liệu có thể khác nhau tùy chế độ và từng phiên."
+                },
+                {
+                  "no": "2",
+                  "title": "Mỗi tệp một kết nối",
+                  "desc": "Một lệnh RETR/STOR mở kênh dữ liệu, truyền tệp rồi đóng."
+                },
+                {
+                  "no": "3",
+                  "title": "FTP không mã hóa",
+                  "desc": "Lệnh và dữ liệu gửi dạng văn bản rõ — có thể bị đọc lén."
+                },
+                {
+                  "no": "4",
+                  "title": "Bản bảo mật: SFTP & FTPS",
+                  "desc": "SFTP chạy trên SSH (cổng 22); FTPS là FTP chạy trên TLS."
+                }
+              ],
+              "note": {
+                "title": "Lưu ý bảo mật khi dùng FTP",
+                "text": "Trên Internet ngày nay nên dùng **SFTP** (SSH, cổng 22) hoặc **FTPS** (FTP + TLS) thay cho FTP thường để bảo vệ mật khẩu và dữ liệu.",
+                "columns": [
+                  {
+                    "title": "FTP — không an toàn",
+                    "steps": [
+                      "Mật khẩu gửi dạng văn bản rõ",
+                      "Dữ liệu không mã hóa",
+                      "Dễ bị nghe lén"
+                    ]
+                  },
+                  {
+                    "title": "SFTP / FTPS",
+                    "steps": [
+                      "SFTP: TCP 22, chạy trên SSH",
+                      "FTPS: TLS trên kênh điều khiển & dữ liệu",
+                      "Có xác thực và mã hóa"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "email",
+          "type": "interactive",
+          "kind": "email-flow",
+          "eyebrow": "PHẦN 2 · 2.3.2",
+          "toc": "2. Thư điện tử: SMTP, POP3, IMAP",
+          "title": "Hệ thống thư điện tử — luồng gửi và nhận",
+          "intro": "Thư được **đẩy (push)** từ người gửi tới mailbox bằng **SMTP**, sau đó người nhận **kéo (pull)** thư về bằng **POP3** hoặc **IMAP**. Bấm “Bước tiếp →” hoặc vào từng bước để theo dõi.",
+          "steps": [
+            {
+              "id": "ua-send",
+              "label": "User Agent (người gửi)",
+              "sub": "Ứng dụng email",
+              "desc": "Người dùng soạn thư trong ứng dụng email (Outlook, Gmail web…)."
+            },
+            {
+              "id": "smtp-push",
+              "label": "SMTP · 25",
+              "sub": "Đẩy thư — push",
+              "desc": "UA kết nối tới mail server của nhà cung cấp bằng **SMTP cổng 25** để đẩy thư đi (lệnh MAIL FROM, RCPT TO, DATA)."
+            },
+            {
+              "id": "ms-send",
+              "label": "Mail Server gửi",
+              "sub": "Hàng đợi gửi thư",
+              "desc": "Mail server của người gửi nhận thư, xếp vào hàng đợi và chuẩn bị chuyển tiếp."
+            },
+            {
+              "id": "smtp-transfer",
+              "label": "SMTP · 25",
+              "sub": "Chuyển giữa hai mail server",
+              "desc": "SMTP là giao thức **push**: mail server gửi chủ động đẩy thư sang mail server nhận."
+            },
+            {
+              "id": "ms-recv",
+              "label": "Mail Server nhận",
+              "sub": "Hòm thư người nhận",
+              "desc": "Mail server của người nhận lưu thư vào hộp thư (mailbox) của tài khoản người nhận."
+            },
+            {
+              "id": "pull",
+              "label": "IMAP · 143 / POP3 · 110",
+              "sub": "Kéo thư — pull",
+              "desc": "Ứng dụng email của người nhận **kéo** thư về bằng **IMAP (cổng 143)** hoặc **POP3 (cổng 110)**."
+            },
+            {
+              "id": "ua-recv",
+              "label": "User Agent (người nhận)",
+              "sub": "Đọc thư",
+              "desc": "Người nhận mở ứng dụng email để đọc thư — có thể chỉ đọc tiêu đề/đính kèm trước rồi tải về sau."
+            }
+          ],
+          "pushPull": {
+            "title": "Push (đẩy) vs Pull (kéo)",
+            "text": "**SMTP** là giao thức **push**: bên gửi chủ động đẩy thư tới mail server nhận. **POP3/IMAP** là giao thức **pull**: ứng dụng email của người nhận chủ động kéo thư từ mail server về.",
+            "columns": [
+              {
+                "title": "SMTP — push (cổng 25)",
+                "steps": [
+                  "Người gửi → mail server",
+                  "Mail server gửi → mail server nhận",
+                  "Ai đẩy thì chủ động"
+                ]
+              },
+              {
+                "title": "POP3/IMAP — pull",
+                "steps": [
+                  "UA người nhận → mail server nhận",
+                  "Người nhận chủ động kéo về",
+                  "Đọc theo cách của mình"
+                ]
+              }
+            ]
+          },
+          "popImap": {
+            "title": "POP3 hay IMAP?",
+            "text": "Cả hai đều nhận thư từ mail server (pull), nhưng cách quản lý hộp thư khác nhau — đây là câu hỏi hay gặp trong đề thi.",
+            "columns": [
+              {
+                "title": "POP3 (cổng 110) — tải về rồi xóa",
+                "steps": [
+                  "Tải thư về máy rồi thường xóa khỏi server",
+                  "Chưa có đồng bộ tốt: trạng thái nằm ở một máy",
+                  "Ít lưu lượng server"
+                ]
+              },
+              {
+                "title": "IMAP (cổng 143) — đồng bộ nhiều máy",
+                "steps": [
+                  "Thư nằm trên server, UA chỉ xem tiêu đề trước",
+                  "Thao tác (đọc/xóa/gắn thẻ) đồng bộ trên nhiều thiết bị",
+                  "Phù hợp điện thoại + laptop cùng lúc"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dns",
+          "type": "interactive",
+          "kind": "dns-lookup",
+          "eyebrow": "PHẦN 3 · 2.3.3",
+          "toc": "3. DNS – phân giải tên miền",
+          "title": "DNS: Phân giải tên miền (Iterative vs Recursive)",
+          "intro": "DNS dịch tên miền dễ nhớ (**www.example.com**) thành địa chỉ IP. Chuyển hai chế độ **Iterative** / **Recursive** rồi bấm “Bước tiếp →” để xem resolver đi tìm câu trả lời thế nào.",
+          "nodes": [
+            {
+              "id": "client",
+              "label": "Client",
+              "sub": "Trình duyệt",
+              "desc": "Ứng dụng cần biết địa chỉ IP của tên miền nên hỏi DNS resolver (cấu hình trong máy)."
+            },
+            {
+              "id": "resolver",
+              "label": "Local Resolver",
+              "sub": "DNS của ISP / router nhà",
+              "desc": "Máy chủ đệm (cache) gần nhất — nhận truy vấn, tự đi hỏi các server DNS khác và trả kết quả cho client."
+            },
+            {
+              "id": "root",
+              "label": "Root (.)",
+              "sub": "Hệ thống 13 cụm server gốc",
+              "desc": "Biết ai quản lý TLD (.com, .org, .vn…). Root không biết IP của tên miền cụ thể, chỉ trả lời tới TLD."
+            },
+            {
+              "id": "tld",
+              "label": "TLD (.com)",
+              "sub": "Quản lý tên miền bậc nhất",
+              "desc": "Biết ai là Authoritative của tên miền example.com — trả lời tới server Authoritative."
+            },
+            {
+              "id": "auth",
+              "label": "Authoritative",
+              "sub": "ns.example.com",
+              "desc": "Server chứa dữ liệu DNS chính thức của tên miền — trả lời đúng địa chỉ IP cần tìm (bản ghi A)."
+            }
+          ],
+          "modes": [
+            {
+              "id": "iterative",
+              "label": "Iterative (lặp)",
+              "desc": "**Iterative**: resolver hỏi lần lượt từng server; mỗi server trả lời bằng **gợi ý chuyển tuyến (referral)** tới server kế tiếp — resolver tự đi hỏi tiếp.",
+              "steps": [
+                {
+                  "node": "client",
+                  "title": "1. Client → Resolver",
+                  "desc": "Client gửi truy vấn **www.example.com** tới DNS resolver cấu hình sẵn trên máy."
+                },
+                {
+                  "node": "root",
+                  "title": "2. Resolver → Root (.)",
+                  "desc": "Nếu cache chưa có, resolver hỏi Root. Root trả **referral**: “tôi không biết IP, hãy hỏi TLD .com”."
+                },
+                {
+                  "node": "tld",
+                  "title": "3. Resolver → TLD (.com)",
+                  "desc": "Resolver hỏi TLD .com → nhận referral: hãy hỏi **Authoritative ns.example.com**."
+                },
+                {
+                  "node": "auth",
+                  "title": "4. Resolver → Authoritative",
+                  "desc": "Resolver hỏi Authoritative → nhận địa chỉ IP (bản ghi **A** / AAAA) — đây mới là câu trả lời chính thức."
+                },
+                {
+                  "node": "client",
+                  "title": "5. Resolver → Client",
+                  "desc": "Resolver trả IP cho client và **lưu vào cache** (theo TTL) để lần sau khỏi hỏi lại."
+                }
+              ]
+            },
+            {
+              "id": "recursive",
+              "label": "Recursive (đệ quy)",
+              "desc": "**Recursive**: client gửi một truy vấn duy nhất và **nhận câu trả lời cuối cùng**; resolver chịu trách nhiệm tự đi hỏi Root → TLD → Authoritative rồi trả kết quả.",
+              "steps": [
+                {
+                  "node": "client",
+                  "title": "1. Client → Resolver",
+                  "desc": "Client gửi truy vấn **đệ quy**: “hãy trả lời tôi chính xác www.example.com ở đâu”, resolver nhận trách nhiệm trả lời trọn vẹn."
+                },
+                {
+                  "node": "root",
+                  "title": "2. Resolver → Root (.)",
+                  "desc": "Resolver tự đi hỏi Root thay cho client; Root trả gợi ý TLD .com."
+                },
+                {
+                  "node": "tld",
+                  "title": "3. Resolver → TLD (.com)",
+                  "desc": "Resolver tự hỏi tiếp TLD .com → nhận gợi ý tới Authoritative."
+                },
+                {
+                  "node": "auth",
+                  "title": "4. Resolver → Authoritative",
+                  "desc": "Resolver hỏi Authoritative → nhận địa chỉ IP cuối cùng."
+                },
+                {
+                  "node": "client",
+                  "title": "5. Resolver → Client",
+                  "desc": "Resolver chỉ trả **một câu trả lời cuối cùng** cho client (dù đã tự hỏi 3 server) và lưu cache theo TTL."
+                }
+              ]
+            }
+          ],
+          "note": {
+            "title": "DNS cổng 53 — UDP hay TCP?",
+            "text": "Truy vấn DNS thông thường dùng **UDP cổng 53** vì nhanh, gọn. **TCP cổng 53** được dùng khi phản hồi quá lớn (> 512 byte), khi chuyển vùng tên miền (zone transfer) hoặc DNSSEC.",
+            "columns": [
+              {
+                "title": "UDP 53 (mặc định)",
+                "steps": [
+                  "Một gói hỏi – một gói trả lời (thường < 512 byte)",
+                  "Nhanh, ít trễ",
+                  "Không bắt tay"
+                ]
+              },
+              {
+                "title": "TCP 53 (khi cần)",
+                "steps": [
+                  "Phản hồi lớn, zone transfer",
+                  "DNSSEC",
+                  "Bắt tay TCP tin cậy"
+                ]
+              }
+            ]
+          },
+          "cache": {
+            "title": "TTL — bộ nhớ đệm DNS (cache)",
+            "text": "Mỗi bản ghi DNS có thời gian sống **TTL** (time-to-live, tính bằng giây). Resolver và trình duyệt lưu lại câu trả lời trong thời gian này để các truy vấn sau **không phải đi lại** từ Root → TLD → Auth.",
+            "columns": [
+              {
+                "title": "Cache còn hạn (trong TTL)",
+                "steps": [
+                  "Trả ngay từ bộ nhớ đệm",
+                  "Không hỏi Root/TLD/Auth",
+                  "Thời gian gần như tức thời"
+                ]
+              },
+              {
+                "title": "Cache hết hạn (quá TTL)",
+                "steps": [
+                  "Phải hỏi lại từ đầu",
+                  "Bản ghi thay đổi mới có hiệu lực",
+                  "TTL nhỏ → cập nhật nhanh nhưng hỏi nhiều hơn"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "bang-cong-dns",
+          "type": "tabs",
+          "eyebrow": "PHẦN 4 · 2.3.4",
+          "toc": "4. Bảng cổng & bản ghi DNS",
+          "title": "Bảng tổng hợp cổng dịch vụ & bản ghi DNS",
+          "intro": "Hai bảng tra cứu tổng hợp: **cổng dịch vụ** của các giao thức vừa học và **các loại bản ghi DNS** thường gặp.",
+          "tabs": [
+            {
+              "id": "ports",
+              "label": "Cổng dịch vụ",
+              "paragraph": "Ghi nhớ cổng + giao vận của từng giao thức: cổng dịch vụ nằm trong bảng tính chuẩn của IANA và là câu hỏi thi rất hay gặp.",
+              "table": {
+                "columns": [
+                  "Giao thức",
+                  "Cổng",
+                  "Giao vận",
+                  "Vai trò",
+                  "Ghi chú"
+                ],
+                "rows": [
+                  [
+                    "FTP",
+                    "21 (điều khiển) · 20 (dữ liệu)",
+                    {
+                      "text": "TCP",
+                      "tone": "blue"
+                    },
+                    "Truyền tệp",
+                    "2 kết nối tách biệt; bản bảo mật SFTP 22 / FTPS"
+                  ],
+                  [
+                    "SMTP",
+                    "25",
+                    {
+                      "text": "TCP",
+                      "tone": "blue"
+                    },
+                    "Gửi thư điện tử (push)",
+                    "Người gửi → mail server → mail server nhận"
+                  ],
+                  [
+                    "POP3",
+                    "110",
+                    {
+                      "text": "TCP",
+                      "tone": "blue"
+                    },
+                    "Nhận thư (pull) — tải về rồi xóa",
+                    "Chưa đồng bộ tốt nhiều máy"
+                  ],
+                  [
+                    "IMAP",
+                    "143",
+                    {
+                      "text": "TCP",
+                      "tone": "blue"
+                    },
+                    "Nhận thư (pull) — đồng bộ nhiều máy",
+                    "Thư nằm trên server, UA xem theo nhu cầu"
+                  ],
+                  [
+                    "DNS",
+                    "53",
+                    {
+                      "text": "UDP",
+                      "tone": "amber"
+                    },
+                    "Phân giải tên miền → IP",
+                    "TCP 53 khi dữ liệu lớn / zone transfer"
+                  ]
+                ]
+              }
+            },
+            {
+              "id": "records",
+              "label": "Bản ghi DNS",
+              "paragraph": "**Bản ghi tài nguyên (Resource Record – RR)** lưu một thông tin về tên miền: bản ghi A cho IP v4, AAAA cho IPv6, CNAME cho bí danh…",
+              "table": {
+                "columns": [
+                  "Loại bản ghi",
+                  "Ý nghĩa",
+                  "Ví dụ",
+                  "Ghi chú"
+                ],
+                "rows": [
+                  [
+                    "A",
+                    "Ánh xạ tên miền → địa chỉ IPv4",
+                    {
+                      "text": "www.example.com → 93.184.216.34",
+                      "tone": "blue"
+                    },
+                    "Bản ghi phổ biến nhất"
+                  ],
+                  [
+                    "AAAA",
+                    "Ánh xạ tên miền → địa chỉ IPv6",
+                    {
+                      "text": "www.example.com → 2606:2800:…",
+                      "tone": "blue"
+                    },
+                    "Gấp 4 lần A (6 nhóm thay cho 4 số)"
+                  ],
+                  [
+                    "CNAME",
+                    "Bí danh (alias) trỏ sang tên miền khác",
+                    {
+                      "text": "blog.example.com → www.example.com",
+                      "tone": "amber"
+                    },
+                    "Là tên miền, không phải địa chỉ IP"
+                  ],
+                  [
+                    "MX",
+                    "Máy chủ nhận thư cho tên miền",
+                    {
+                      "text": "example.com → mx.example.com (ưu tiên 10)",
+                      "tone": "amber"
+                    },
+                    "Dùng khi gửi email; có số ưu tiên"
+                  ],
+                  [
+                    "NS",
+                    "Máy chủ tên (name server) của vùng",
+                    {
+                      "text": "example.com → ns1.example.com",
+                      "tone": "amber"
+                    },
+                    "Ai là Authoritative của tên miền"
+                  ]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · TỔNG KẾT & THỰC HÀNH",
+          "toc": "5. Tổng kết & Luyện tập",
+          "title": "Từ khóa cần nhớ & Luyện tập đúng chủ đề",
+          "chips": [
+            "FTP 21/20",
+            "Out-of-band",
+            "SMTP 25",
+            "POP3 110",
+            "IMAP 143",
+            "DNS 53",
+            "Iterative / Recursive",
+            "TTL"
+          ],
+          "items": [
+            {
+              "term": "FTP 21/20",
+              "def": "FTP dùng kênh điều khiển TCP 21 và kênh dữ liệu TCP 20 (active) / cổng ngẫu nhiên (passive)."
+            },
+            {
+              "term": "Out-of-band",
+              "def": "Lệnh điều khiển gửi trên kết nối riêng, tách khỏi kênh dữ liệu (như FTP)."
+            },
+            {
+              "term": "SMTP 25",
+              "def": "Giao thức gửi (push) thư điện tử trên TCP cổng 25."
+            },
+            {
+              "term": "POP3 110",
+              "def": "Giao thức nhận (pull) thư, tải thư về máy rồi thường xóa khỏi server."
+            },
+            {
+              "term": "IMAP 143",
+              "def": "Giao thức nhận (pull) thư có đồng bộ trạng thái trên nhiều thiết bị."
+            },
+            {
+              "term": "DNS 53",
+              "def": "Giao thức phân giải tên miền: thường UDP 53, dùng TCP 53 khi dữ liệu lớn / zone transfer."
+            },
+            {
+              "term": "Iterative / Recursive",
+              "def": "Iterative: resolver tự đi hỏi lần lượt từng server; Recursive: client gửi 1 truy vấn và nhận câu trả lời cuối cùng."
+            },
+            {
+              "term": "TTL",
+              "def": "Thời gian sống của bản ghi/cache DNS (giây) — hết hạn thì phải truy vấn lại."
+            }
+          ]
+        }
+      ],
+      "heroSub": "Ba giao thức kinh điển của tầng ứng dụng: FTP tách riêng kênh điều khiển (21) và kênh dữ liệu (20); thư điện tử dùng SMTP (25) để đẩy thư và POP3 (110) / IMAP (143) để kéo về; DNS (53) phân giải tên miền thành địa chỉ IP.",
+      "typeLabel": "Lý thuyết chuyên sâu",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 2",
+      "quiz": [
+        {
+          "q": "FTP sử dụng bao nhiêu kết nối TCP và ở cổng nào?",
+          "options": [
+            "1 kết nối TCP duy nhất ở cổng 21",
+            "2 kết nối UDP ở cổng 21 và 20",
+            "1 kết nối TCP ở cổng 20 cho mọi thứ",
+            "2 kết nối TCP: điều khiển (21) và dữ liệu (20)"
+          ],
+          "answer": 3,
+          "explain": "FTP tách kênh điều khiển (TCP 21, giữ suốt phiên) và kênh dữ liệu (TCP 20 hoặc cổng ngẫu nhiên, mở cho từng tệp)."
+        },
+        {
+          "q": "Giao thức nào dùng để GỬI thư điện tử (push)?",
+          "options": [
+            "SMTP (cổng 25)",
+            "POP3 (cổng 110)",
+            "IMAP (cổng 143)",
+            "FTP (cổng 21)"
+          ],
+          "answer": 0,
+          "explain": "SMTP (TCP 25) dùng để đẩy (push) thư từ UA tới mail server và giữa các mail server."
+        },
+        {
+          "q": "Điểm khác biệt chính giữa IMAP và POP3 là gì?",
+          "options": [
+            "IMAP dùng UDP, POP3 dùng TCP",
+            "IMAP đồng bộ thư trên nhiều thiết bị; POP3 tải thư về một máy",
+            "POP3 mã hóa dữ liệu, IMAP thì không",
+            "IMAP dùng cổng 25, POP3 dùng cổng 143"
+          ],
+          "answer": 1,
+          "explain": "IMAP (TCP 143) giữ thư trên server và đồng bộ trạng thái nhiều thiết bị; POP3 (TCP 110) tải thư về máy rồi thường xóa khỏi server."
+        },
+        {
+          "q": "DNS truy vấn thông thường dùng giao thức và cổng nào?",
+          "options": [
+            "TCP, cổng 53",
+            "UDP, cổng 67",
+            "UDP, cổng 53",
+            "TCP, cổng 110"
+          ],
+          "answer": 2,
+          "explain": "Truy vấn DNS thông thường dùng UDP cổng 53 cho nhanh; TCP 53 dùng khi phản hồi lớn hoặc zone transfer."
+        },
+        {
+          "q": "Bản ghi MX dùng để làm gì?",
+          "options": [
+            "Chỉ ra máy chủ nhận thư cho tên miền",
+            "Ánh xạ tên miền sang địa chỉ IPv4",
+            "Ánh xạ tên miền sang địa chỉ IPv6",
+            "Đặt bí danh (alias) cho tên miền"
+          ],
+          "answer": 0,
+          "explain": "MX (Mail Exchange) chỉ ra mail server nhận thư cho tên miền (có số ưu tiên). A/AAAA là IPv4/IPv6, CNAME là bí danh."
         }
       ]
     },
@@ -2689,10 +4260,501 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "Ôn tập các giao thức tầng ứng dụng (HTTP, HTTPS, FTP, SSH, SMTP, DNS, DHCP, TFTP) bằng thẻ lật và trắc nghiệm.\n• Ghi nhớ: tên giao thức, cổng và giao vận (TCP/UDP).\n• Làm bài trắc nghiệm để kiểm tra."
+          "id": "huong-dan",
+          "type": "tabs",
+          "eyebrow": "PHẦN 1 · HƯỚNG DẪN",
+          "toc": "1. Hướng dẫn & mẹo nhớ",
+          "title": "Hướng dẫn & Mẹo nhớ nhóm TCP vs UDP",
+          "tabs": [
+            {
+              "id": "meo-nho",
+              "label": "Mẹo nhớ TCP/UDP",
+              "paragraph": "Trước khi lật thẻ, nắm chắc **quy tắc phân nhóm** giúp bạn đoán được giao vận của hầu hết giao thức tầng ứng dụng.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Nhóm TCP — cần tin cậy",
+                  "desc": "Cần đúng từng byte, đúng thứ tự: HTTP, HTTPS, FTP, SSH, SMTP."
+                },
+                {
+                  "no": "2",
+                  "title": "Nhóm UDP — cần nhanh",
+                  "desc": "Trao đổi ngắn, một câu hỏi – đáp hoặc dữ liệu chấp nhận mất ít: DNS, DHCP, TFTP."
+                },
+                {
+                  "no": "3",
+                  "title": "Mẹo nhớ",
+                  "desc": "Web/Mail/Tệp/Đăng nhập → TCP; hỏi đáp ngắn, cấp IP, tải tệp nhỏ không xác thực → UDP."
+                },
+                {
+                  "no": "4",
+                  "title": "Chú ý giao thức “hai mặt”",
+                  "desc": "DNS thường là UDP 53 nhưng chuyển sang TCP 53 khi dữ liệu lớn hoặc zone transfer."
+                }
+              ],
+              "note": {
+                "title": "Nhóm theo giao vận",
+                "text": "Bảng nhớ nhanh 8 giao thức bài này thành **hai nhóm**: TCP (5 giao thức) và UDP (3 giao thức).",
+                "columns": [
+                  {
+                    "title": "TCP (5)",
+                    "steps": [
+                      "HTTP 80 · HTTPS 443",
+                      "FTP 21/20 · SSH 22",
+                      "SMTP 25"
+                    ]
+                  },
+                  {
+                    "title": "UDP (3)",
+                    "steps": [
+                      "DNS 53 (khi dữ liệu lớn: TCP 53)",
+                      "DHCP 67/68",
+                      "TFTP 69"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "cach-dung",
+              "label": "Cách dùng thẻ lật",
+              "paragraph": "Bộ thẻ ở Phần 2 giúp bạn tự luyện: **bấm thẻ để lật**, lọc theo nhóm, xáo trộn thứ tự và đánh dấu các thẻ đã nhớ.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Bấm thẻ để lật",
+                  "desc": "Mặt trước là tên giao thức; mặt sau là cổng, giao vận và mô tả."
+                },
+                {
+                  "no": "2",
+                  "title": "Lọc Tất cả / TCP / UDP",
+                  "desc": "Chọn nhóm để luyện tập trung — nhớ nhóm TCP hay UDP trước khi nhớ cổng."
+                },
+                {
+                  "no": "3",
+                  "title": "← Trước · Sau → · Xáo trộn",
+                  "desc": "Duyệt theo thứ tự hoặc bấm Xáo trộn để kiểm tra thật sự."
+                },
+                {
+                  "no": "4",
+                  "title": "Đã nhớ (lưu trên trình duyệt)",
+                  "desc": "Đánh dấu thẻ đã nhớ — trạng thái được lưu localStorage trên máy này."
+                }
+              ],
+              "note": {
+                "title": "Ghi nhớ 3 thông tin cho mỗi giao thức",
+                "text": "Mỗi thẻ có **3 thông tin cần nhớ**: tên viết tắt, **cổng** – **giao vận**, và mô tả ngắn. Hãy tự trả lời trước khi lật thẻ.",
+                "columns": [
+                  {
+                    "title": "Tên & cổng",
+                    "steps": [
+                      "HTTP → 80",
+                      "DNS → 53",
+                      "DHCP → 67/68"
+                    ]
+                  },
+                  {
+                    "title": "Giao vận & vai trò",
+                    "steps": [
+                      "HTTP, HTTPS, FTP, SSH, SMTP → TCP",
+                      "DNS, DHCP, TFTP → UDP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "flashcards",
+          "type": "interactive",
+          "kind": "flashcards",
+          "eyebrow": "PHẦN 2 · BỘ THẺ LẬT NHANH",
+          "toc": "2. Bộ thẻ lật nhanh",
+          "title": "Bộ thẻ lật nhanh — 8 giao thức tầng ứng dụng",
+          "intro": "Bấm vào thẻ để lật xem mặt sau (cổng, giao vận, mô tả). Dùng bộ lọc, nút Trước/Sau/Xáo trộn và đánh dấu **Đã nhớ**.",
+          "cards": [
+            {
+              "id": "p1",
+              "name": "HTTP",
+              "fullName": "HyperText Transfer Protocol",
+              "port": "80",
+              "transport": "TCP",
+              "desc": "Truyền trang web giữa trình duyệt và máy chủ, không mã hóa."
+            },
+            {
+              "id": "p2",
+              "name": "HTTPS",
+              "fullName": "HTTP Secure",
+              "port": "443",
+              "transport": "TCP",
+              "desc": "HTTP chạy trên TLS để mã hóa dữ liệu."
+            },
+            {
+              "id": "p3",
+              "name": "FTP",
+              "fullName": "File Transfer Protocol",
+              "port": "21",
+              "transport": "TCP",
+              "desc": "Truyền tệp: cổng 21 cho điều khiển, cổng 20 cho dữ liệu."
+            },
+            {
+              "id": "p4",
+              "name": "SSH",
+              "fullName": "Secure Shell",
+              "port": "22",
+              "transport": "TCP",
+              "desc": "Đăng nhập và điều khiển máy từ xa có mã hóa."
+            },
+            {
+              "id": "p5",
+              "name": "SMTP",
+              "fullName": "Simple Mail Transfer Protocol",
+              "port": "25",
+              "transport": "TCP",
+              "desc": "Gửi thư điện tử giữa các máy chủ mail."
+            },
+            {
+              "id": "p6",
+              "name": "DNS",
+              "fullName": "Domain Name System",
+              "port": "53",
+              "transport": "UDP",
+              "desc": "Phân giải tên miền thành địa chỉ IP; truy vấn thường dùng UDP, TCP khi dữ liệu lớn."
+            },
+            {
+              "id": "p7",
+              "name": "DHCP",
+              "fullName": "Dynamic Host Configuration Protocol",
+              "port": "67/68",
+              "transport": "UDP",
+              "desc": "Tự động cấp địa chỉ IP, subnet mask, gateway cho máy trạm."
+            },
+            {
+              "id": "p8",
+              "name": "TFTP",
+              "fullName": "Trivial File Transfer Protocol",
+              "port": "69",
+              "transport": "UDP",
+              "desc": "Truyền tệp đơn giản, không xác thực."
+            }
+          ]
+        },
+        {
+          "id": "bang-tra-cuu",
+          "type": "table",
+          "eyebrow": "PHẦN 3 · BẢNG TRA CỨU",
+          "toc": "3. Bảng tra cứu nhanh 8 giao thức",
+          "title": "Bảng tra cứu nhanh 8 giao thức tầng ứng dụng",
+          "intro": "Tổng hợp 8 giao thức tầng ứng dụng có trong dữ liệu môn học — đối chiếu với bộ thẻ ở Phần 2.",
+          "columns": [
+            "Giao thức",
+            "Cổng",
+            "Giao vận",
+            "Vai trò",
+            "Bảo mật / Ghi chú"
+          ],
+          "rows": [
+            [
+              "HTTP",
+              "80",
+              {
+                "text": "TCP",
+                "tone": "blue"
+              },
+              "Truyền trang web giữa trình duyệt và máy chủ",
+              "Không mã hóa"
+            ],
+            [
+              "HTTPS",
+              "443",
+              {
+                "text": "TCP",
+                "tone": "blue"
+              },
+              "HTTP chạy trên TLS để mã hóa dữ liệu",
+              "Có TLS — an toàn hơn HTTP"
+            ],
+            [
+              "FTP",
+              "21 (điều khiển) · 20 (dữ liệu)",
+              {
+                "text": "TCP",
+                "tone": "blue"
+              },
+              "Truyền tệp — 2 kết nối tách biệt",
+              "Không mã hóa — dùng SFTP 22 / FTPS khi cần bảo mật"
+            ],
+            [
+              "SSH",
+              "22",
+              {
+                "text": "TCP",
+                "tone": "blue"
+              },
+              "Đăng nhập và điều khiển máy từ xa",
+              "Có mã hóa"
+            ],
+            [
+              "SMTP",
+              "25",
+              {
+                "text": "TCP",
+                "tone": "blue"
+              },
+              "Gửi thư điện tử giữa các máy chủ mail (push)",
+              "Nhận thư bằng POP3 110 / IMAP 143"
+            ],
+            [
+              "DNS",
+              "53",
+              {
+                "text": "UDP",
+                "tone": "amber"
+              },
+              "Phân giải tên miền thành địa chỉ IP",
+              "TCP 53 khi dữ liệu lớn / zone transfer"
+            ],
+            [
+              "DHCP",
+              "67/68",
+              {
+                "text": "UDP",
+                "tone": "amber"
+              },
+              "Tự động cấp IP, mask, gateway cho máy trạm",
+              "67: server · 68: client"
+            ],
+            [
+              "TFTP",
+              "69",
+              {
+                "text": "UDP",
+                "tone": "amber"
+              },
+              "Truyền tệp đơn giản",
+              "Không xác thực"
+            ]
+          ],
+          "caption": "Đếm thử: 5 giao thức TCP (HTTP, HTTPS, FTP, SSH, SMTP) và 3 giao thức UDP (DNS, DHCP, TFTP) — DNS có dùng TCP 53 trong trường hợp đặc biệt."
+        },
+        {
+          "id": "checklist",
+          "type": "tabs",
+          "eyebrow": "PHẦN 4 · CHECKLIST & BÀI TẬP",
+          "toc": "4. Checklist & bài tập hệ thống",
+          "title": "Checklist tự đánh giá & Bài tập hệ thống",
+          "tabs": [
+            {
+              "id": "checklist",
+              "label": "Checklist tự đánh giá",
+              "paragraph": "Tự trả lời các mục dưới đây **không nhìn tài liệu** — mục nào chưa chắc thì quay lại thẻ lật hoặc bảng tra cứu để ôn lại.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Kể tên 8 giao thức",
+                  "desc": "HTTP, HTTPS, FTP, SSH, SMTP, DNS, DHCP, TFTP — đọc lên không cần nhìn."
+                },
+                {
+                  "no": "2",
+                  "title": "Nêu cổng và giao vận",
+                  "desc": "80, 443, 21/20, 22, 25, 53, 67/68, 69 — kèm TCP hay UDP."
+                },
+                {
+                  "no": "3",
+                  "title": "Vì sao DNS dùng UDP?",
+                  "desc": "Truy vấn ngắn, cần nhanh; TCP 53 khi dữ liệu lớn hoặc zone transfer."
+                },
+                {
+                  "no": "4",
+                  "title": "Phân biệt các cặp dễ nhầm",
+                  "desc": "HTTP 80 / HTTPS 443; FTP 21+20; SMTP 25 (gửi) với POP3 110 / IMAP 143 (nhận); DHCP 67/68 với TFTP 69."
+                }
+              ],
+              "note": {
+                "title": "Mức độ nắm bài",
+                "text": "Nếu bạn trả lời được 4/4 mục trên và làm đúng ≥ 4/5 câu quiz ở cột phải — bạn đã sẵn sàng sang Chương 3 (Tầng giao vận).",
+                "columns": [
+                  {
+                    "title": "Chưa chắc → ôn lại",
+                    "steps": [
+                      "Lật thẻ ở Phần 2",
+                      "Tra bảng Phần 3",
+                      "Xem lại l6 ÷ l8"
+                    ]
+                  },
+                  {
+                    "title": "Đã nắm → thử thách",
+                    "steps": [
+                      "Xáo trộn thẻ rồi lật lại",
+                      "Làm bài tập hệ thống tab bên",
+                      "Làm quiz cột phải"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "bai-tap",
+              "label": "Bài tập hệ thống",
+              "paragraph": "Luyện thêm trên các công cụ của NetWiz — mở trực tiếp bài tập cổng dịch vụ hoặc bộ thẻ giao thức đầy đủ:",
+              "links": [
+                {
+                  "title": "Cổng của HTTPS — bài tập e5",
+                  "href": "protocol-flashcards.html?id=e5",
+                  "hint": "Trắc nghiệm cổng & giao vận của HTTPS"
+                },
+                {
+                  "title": "Cổng của DNS — bài tập e6",
+                  "href": "protocol-flashcards.html?id=e6",
+                  "hint": "Trắc nghiệm cổng & giao vận của DNS"
+                },
+                {
+                  "title": "Bộ thẻ giao thức tầng ứng dụng (đầy đủ)",
+                  "href": "protocol-flashcards.html",
+                  "hint": "Trang thẻ lật + trắc nghiệm giao thức theo tầng"
+                }
+              ],
+              "note": {
+                "title": "Mẹo làm bài nhanh",
+                "text": "Câu hỏi về cổng thường đi kèm câu hỏi về **giao vận**: thấy web/mail/tệp/đăng nhập → nhớ TCP; thấy phân giải tên miền, cấp IP, tải tệp đơn giản → nhớ UDP.",
+                "columns": [
+                  {
+                    "title": "TCP — nhớ nhanh",
+                    "steps": [
+                      "80 HTTP · 443 HTTPS",
+                      "21 FTP · 22 SSH · 25 SMTP"
+                    ]
+                  },
+                  {
+                    "title": "UDP — nhớ nhanh",
+                    "steps": [
+                      "53 DNS · 67/68 DHCP",
+                      "69 TFTP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · KIỂM TRA NHANH",
+          "toc": "5. Kiểm tra nhanh cuối chương",
+          "title": "Tổng kết & kiểm tra nhanh cuối chương",
+          "chips": [
+            "HTTP",
+            "HTTPS",
+            "FTP",
+            "SSH",
+            "SMTP",
+            "DNS",
+            "DHCP",
+            "TFTP"
+          ],
+          "items": [
+            {
+              "term": "HTTP",
+              "def": "HyperText Transfer Protocol — cổng 80, TCP, không mã hóa."
+            },
+            {
+              "term": "HTTPS",
+              "def": "HTTP Secure — HTTP chạy trên TLS, cổng 443, TCP."
+            },
+            {
+              "term": "FTP",
+              "def": "File Transfer Protocol — TCP 21 (điều khiển) và 20 (dữ liệu)."
+            },
+            {
+              "term": "SSH",
+              "def": "Secure Shell — TCP 22, đăng nhập từ xa có mã hóa."
+            },
+            {
+              "term": "SMTP",
+              "def": "Simple Mail Transfer Protocol — TCP 25, gửi thư (push)."
+            },
+            {
+              "term": "DNS",
+              "def": "Domain Name System — UDP 53 (TCP 53 khi dữ liệu lớn / zone transfer)."
+            },
+            {
+              "term": "DHCP",
+              "def": "Dynamic Host Configuration Protocol — UDP 67/68, cấp IP, mask, gateway tự động."
+            },
+            {
+              "term": "TFTP",
+              "def": "Trivial File Transfer Protocol — UDP 69, truyền tệp đơn giản không xác thực."
+            }
+          ],
+          "practice": [
+            {
+              "title": "Bộ thẻ giao thức tầng ứng dụng (đầy đủ)",
+              "href": "protocol-flashcards.html",
+              "hint": "Trang thẻ lật + trắc nghiệm giao thức theo tầng"
+            }
+          ]
+        }
+      ],
+      "heroSub": "Giờ thực hành: ôn nhanh 8 giao thức tầng ứng dụng (HTTP, HTTPS, FTP, SSH, SMTP, DNS, DHCP, TFTP) bằng bộ thẻ lật, bảng tra cứu cổng – giao vận và checklist tự đánh giá trước khi sang Chương 3.",
+      "typeLabel": "Thực hành",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 2",
+      "quiz": [
+        {
+          "q": "Cổng mặc định và giao vận của HTTPS là:",
+          "options": [
+            "443 / TCP",
+            "80 / TCP",
+            "443 / UDP",
+            "22 / TCP"
+          ],
+          "answer": 0,
+          "explain": "HTTPS = HTTP chạy trên TLS: TCP cổng 443."
+        },
+        {
+          "q": "Giao thức nào dưới đây dùng UDP cho hoạt động thông thường?",
+          "options": [
+            "HTTP",
+            "DNS",
+            "SMTP",
+            "FTP"
+          ],
+          "answer": 1,
+          "explain": "DNS dùng UDP cổng 53 cho truy vấn thường (TCP 53 khi dữ liệu lớn / zone transfer). HTTP, SMTP, FTP đều dùng TCP."
+        },
+        {
+          "q": "DHCP dùng cổng nào và giao vận nào?",
+          "options": [
+            "69 / UDP",
+            "53 / UDP",
+            "67/68 / UDP",
+            "25 / TCP"
+          ],
+          "answer": 2,
+          "explain": "DHCP dùng UDP: cổng 67 phía server và 68 phía client."
+        },
+        {
+          "q": "SSH dùng cổng nào và giao vận nào?",
+          "options": [
+            "21 / TCP",
+            "22 / UDP",
+            "23 / TCP",
+            "22 / TCP"
+          ],
+          "answer": 3,
+          "explain": "SSH dùng TCP cổng 22, có mã hóa — thường dùng để đăng nhập máy từ xa."
+        },
+        {
+          "q": "TFTP dùng cổng mặc định nào?",
+          "options": [
+            "69 / TCP",
+            "69 / UDP",
+            "68 / UDP",
+            "70 / TCP"
+          ],
+          "answer": 1,
+          "explain": "TFTP dùng UDP cổng 69, truyền tệp đơn giản không xác thực."
         }
       ]
     },

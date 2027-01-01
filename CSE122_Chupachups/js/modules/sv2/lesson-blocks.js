@@ -56,6 +56,39 @@
     return ul;
   }
 
+  // Các hàm đồng bộ cuộn ngang (bảng/sơ đồ) — chạy lại sau khi trang chuyển sang trạng thái "ready"
+  var afterReady = [];
+  function queueSync(fn) { afterReady.push(fn); }
+
+  // Danh sách thẻ luyện tập (dùng chung cho glossary và tab.links)
+  function buildPracticeCards(cards) {
+    var list = document.createElement("ul");
+    list.className = "ls-practice-cards";
+    cards.forEach(function (c) {
+      var li = document.createElement("li");
+      li.className = "ls-practice-card";
+      var info = document.createElement("div");
+      info.className = "ls-practice-card__info";
+      var b = document.createElement("b");
+      b.textContent = c.title || "";
+      info.appendChild(b);
+      var subText = c.sub || c.hint || "";
+      if (subText) {
+        var sub = document.createElement("span");
+        sub.textContent = subText;
+        info.appendChild(sub);
+      }
+      li.appendChild(info);
+      var a = document.createElement("a");
+      a.className = "ls-practice-card__go";
+      a.href = c.href || "#";
+      a.textContent = (c.action || "Làm") + " →";
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+    return list;
+  }
+
   function section(block, extraCls) {
     var sec = document.createElement("section");
     sec.className = "ls-card ls-block" + (extraCls ? " " + extraCls : "");
@@ -218,6 +251,11 @@
         pan.appendChild(grid);
       }
 
+      // Liên kết bài tập / công cụ ngay trong tab (tab.links) — cùng kiểu thẻ luyện tập
+      // Bảng gọn trong tab (tab.table — vd. tab Phương thức / Mã trạng thái)
+      if (t.table) pan.appendChild(buildTable(t.table, block.title));
+      if (t.links && t.links.length) pan.appendChild(buildPracticeCards(t.links));
+
       // Hộp giải thích khái niệm (vd. Giao thức) — 2 cột so sánh
       if (t.note) {
         var note = document.createElement("div");
@@ -279,22 +317,18 @@
   }
 
   /* ---------- Kiểu table: bảng so sánh; ô { text, tone } → pill màu ---------- */
-  function renderTable(block) {
-    var sec = section(block);
-    var hd = head(block);
-    hd.aside.remove();
-    sec.appendChild(hd.el);
-    if (block.intro) sec.appendChild(para(block.intro, "ls-block__intro"));
-
+  // Bảng so sánh (dùng chung cho block type "table" và bảng gọn trong tab: tab.table)
+  function buildTable(tbl, label) {
+    var frag = document.createDocumentFragment();
     var wrap = document.createElement("div");
     wrap.className = "ls-tablewrap";
     wrap.tabIndex = 0;
     wrap.setAttribute("role", "region");
-    wrap.setAttribute("aria-label", block.title || "Bảng so sánh");
+    wrap.setAttribute("aria-label", label || "Bảng so sánh");
     var html = '<table class="ls-table"><thead><tr>';
-    (block.columns || []).forEach(function (c) { html += "<th scope=\"col\">" + esc(c) + "</th>"; });
+    (tbl.columns || []).forEach(function (c) { html += "<th scope=\"col\">" + esc(c) + "</th>"; });
     html += "</tr></thead><tbody>";
-    (block.rows || []).forEach(function (row) {
+    (tbl.rows || []).forEach(function (row) {
       html += "<tr>";
       row.forEach(function (cell, i) {
         var isObj = cell && typeof cell === "object";
@@ -308,23 +342,35 @@
     });
     html += "</tbody></table>";
     wrap.innerHTML = html;
-    sec.appendChild(wrap);
-    if (block.caption) sec.appendChild(para(block.caption, "ls-table__cap"));
+    frag.appendChild(wrap);
+    if (tbl.caption) frag.appendChild(para(tbl.caption, "ls-table__cap"));
     // Mobile: gợi ý "← Vuốt ngang để xem thêm →" + bóng mờ mép phải khi bảng rộng hơn khung
     var hint = document.createElement("p");
     hint.className = "ls-tablewrap__hint";
     hint.textContent = "← Vuốt ngang để xem thêm →";
     hint.setAttribute("aria-hidden", "true");
-    sec.appendChild(hint);
+    frag.appendChild(hint);
     function syncScroll() {
       var over = wrap.scrollWidth > wrap.clientWidth + 1;
       wrap.classList.toggle("is-scrollable", over);
       hint.classList.toggle("is-shown", over);
     }
     window.addEventListener("resize", syncScroll);
+    queueSync(syncScroll);
     syncScroll();
+    return frag;
+  }
+
+  function renderTable(block) {
+    var sec = section(block);
+    var hd = head(block);
+    hd.aside.remove();
+    sec.appendChild(hd.el);
+    if (block.intro) sec.appendChild(para(block.intro, "ls-block__intro"));
+    sec.appendChild(buildTable(block, block.title));
     return sec;
   }
+
 
   /* ---------- Kiểu glossary: chip từ khóa (bấm để xem định nghĩa) + thẻ luyện tập ---------- */
   function renderGlossary(block, ctx) {
@@ -423,7 +469,11 @@
     var stage = document.createElement("div");
     sec.appendChild(stage);
     var fn = (window.NetWizLessonBlocks && NetWizLessonBlocks.interactive) ? NetWizLessonBlocks.interactive[block.kind] : null;
-    if (fn) fn(stage, block, hd.aside);
+    if (!fn) {
+      sec.appendChild(para("Chưa hỗ trợ loại sơ đồ: " + (block.kind || "?")));
+      return sec;
+    }
+    fn(stage, block, hd.aside);
     // Gợi ý "← Vuốt ngang để xem thêm →" + bóng mờ mép phải khi khung sơ đồ tràn ngang (mobile)
     var stEl = stage.querySelector(".ls-int__stage");
     if (stEl) {
@@ -438,10 +488,8 @@
         hint.classList.toggle("is-shown", over);
       };
       window.addEventListener("resize", syncHint);
+      queueSync(syncHint);
       setTimeout(syncHint, 0);
-    }
-    else {
-      sec.appendChild(para("Chưa hỗ trợ loại sơ đồ: " + (block.kind || "?")));
     }
     return sec;
   }
@@ -660,6 +708,7 @@
     appendRich: appendRich,
     para: para,
     listEl: listEl,
+    refreshScroll: function () { afterReady.forEach(function (fn) { try { fn(); } catch (e) { /* bỏ qua */ } }); },
     interactive: {}   // lesson-diagrams.js đăng ký các hàm vẽ sơ đồ vào đây
   };
 })();

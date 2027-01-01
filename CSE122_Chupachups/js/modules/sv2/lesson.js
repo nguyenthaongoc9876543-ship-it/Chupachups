@@ -389,6 +389,7 @@
     var idx = siblings.map(function (l) { return l.id; }).indexOf(lesson.id);
     var pos = idx + 1;
 
+    window.__lsLesson = lesson;   // tên bài dùng cho tệp ghi chú .txt (tải về)
     document.title = (lesson.title || "Bài học") + " | NetWiz";
     setTopbar("Lộ trình học phần / Chương " + (ch.order != null ? ch.order : "?") + " / Bài " + lessonNo(lesson, pos));
 
@@ -429,6 +430,8 @@
     initDone(lesson, ch, siblings, pos);
 
     setView("ready");
+    // Đồng bộ lại gợi ý "← Vuốt ngang để xem thêm →" + bóng mờ ngay khi nội dung vừa hiện (trước đó lesson còn hidden)
+    if (B && B.refreshScroll) { B.refreshScroll(); setTimeout(B.refreshScroll, 60); }
 
     // Mở link kèm #muc-luc thì cuộn tới đúng mục
     if (location.hash) {
