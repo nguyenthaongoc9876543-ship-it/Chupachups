@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="NetWiz - Nền tảng học Mạng máy tính — NetWiz, nền tảng học Mạng máy tính CSE122: mô phỏng gói tin, xây tô pô, tính subnet, thẻ giao thức.">
+  <meta property="og:title" content="NetWiz - Nền tảng học Mạng máy tính | CSE122">
+  <meta property="og:description" content="NetWiz - Nền tảng học Mạng máy tính — NetWiz, nền tảng học Mạng máy tính CSE122: mô phỏng gói tin, xây tô pô, tính subnet, thẻ giao thức.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NetWiz">
   <title>NetWiz - Nền tảng học Mạng máy tính | CSE122</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
   <link rel="stylesheet" href="../../css/style.css" />
@@ -21,7 +26,8 @@
         <a href="visitor-packet-preview.html">Mô phỏng mẫu</a>
         <a href="visitor-topic-feedback.html">Góp ý chủ đề</a>
       </nav>
-      <div class="nav-actions">
+      <div class="nav-actions" style="display:flex;gap:8px;align-items:center">
+        <a href="../common/register.html" class="btn">Đăng ký</a>
         <a href="../common/login.html" class="btn btn-primary">Đăng nhập</a>
       </div>
     </div>
@@ -54,11 +60,7 @@
             <a href="../common/login.html" class="btn btn-primary">Bắt đầu mô phỏng</a>
             <a href="visitor-packet-preview.html" class="btn btn-outline-light">Xem mô phỏng mẫu</a>
           </div>
-          <div class="hero-stats">
-            <div class="stat"><strong>40+</strong><span>mô phỏng mẫu</span></div>
-            <div class="stat"><strong>120</strong><span>bài tập tính toán</span></div>
-            <div class="stat"><strong>12</strong><span>giao thức chính</span></div>
-          </div>
+          <div class="hero-stats" id="heroStats"></div>
         </div>
 
         <div class="hero-preview">
@@ -71,6 +73,7 @@
               <line x1="72" y1="62" x2="180" y2="112" stroke="#475569" stroke-width="2" />
               <line x1="72" y1="162" x2="180" y2="112" stroke="#475569" stroke-width="2" />
               <line x1="205" y1="112" x2="305" y2="112" stroke="#3b82f6" stroke-width="2" />
+              <path d="M259 106 L269 112 L259 118 Z" fill="#60a5fa" />
               <line x1="330" y1="112" x2="405" y2="112" stroke="#475569" stroke-width="2" />
               <circle class="packet-dot" cx="245" cy="112" r="6" fill="#3b82f6">
                 <animate attributeName="cx" values="195;305;405" dur="3.2s" repeatCount="indefinite" />
@@ -81,7 +84,53 @@
                   ICMP Echo · 192.168.10.10 → 10.0.0.10
                 </text>
               </g>
+              <g transform="translate(36, 36)">
+                <rect width="48" height="44" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+                <rect x="13" y="11" width="22" height="15" rx="2" fill="none" stroke="#e2e8f0" stroke-width="1.6" />
+                <line x1="19" y1="31" x2="29" y2="31" stroke="#e2e8f0" stroke-width="1.6" />
+                <text x="24" y="60" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">PC-A</text>
+                <text x="24" y="73" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">192.168.10.10</text>
+              </g>
+
+              <g transform="translate(36, 134)">
+                <rect width="48" height="44" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+                <rect x="13" y="11" width="22" height="15" rx="2" fill="none" stroke="#e2e8f0" stroke-width="1.6" />
+                <line x1="19" y1="31" x2="29" y2="31" stroke="#e2e8f0" stroke-width="1.6" />
+                <text x="24" y="60" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">PC-B</text>
+                <text x="24" y="73" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">192.168.10.11</text>
+              </g>
+
+              <g transform="translate(166, 90)">
+                <rect width="48" height="44" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5" />
+                <rect x="12" y="17" width="24" height="10" rx="2" fill="none" stroke="#bfdbfe" stroke-width="1.5" />
+                <line x1="16" y1="22" x2="22" y2="22" stroke="#bfdbfe" stroke-width="1.5" />
+                <line x1="26" y1="22" x2="32" y2="22" stroke="#bfdbfe" stroke-width="1.5" />
+                <text x="24" y="60" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">SW1</text>
+                <text x="24" y="73" text-anchor="middle" fill="#94a3b8" font-size="9.5">L2 Switch</text>
+              </g>
+
+              <g transform="translate(288, 90)">
+                <rect width="48" height="44" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5" />
+                <circle cx="24" cy="22" r="10" fill="none" stroke="#bfdbfe" stroke-width="1.5" />
+                <line x1="17" y1="22" x2="31" y2="22" stroke="#bfdbfe" stroke-width="1.5" />
+                <line x1="24" y1="15" x2="24" y2="29" stroke="#bfdbfe" stroke-width="1.5" />
+                <text x="24" y="60" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">R1</text>
+                <text x="24" y="73" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">10.0.0.1</text>
+              </g>
+
+              <g transform="translate(390, 90)">
+                <rect width="48" height="44" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+                <rect x="14" y="12" width="20" height="8" rx="1.5" fill="none" stroke="#e2e8f0" stroke-width="1.5" />
+                <rect x="14" y="24" width="20" height="8" rx="1.5" fill="none" stroke="#e2e8f0" stroke-width="1.5" />
+                <text x="24" y="60" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">Server</text>
+                <text x="24" y="73" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">10.0.0.10</text>
+              </g>
             </svg>
+          </div>
+          <div class="preview-step">
+            <strong>Bước 3/5</strong>
+            <span>Hướng đi: PC-A → SW1 → R1 → Server (đang ở SW1 → R1)</span>
+            <ol aria-hidden="true"><li class="done"></li><li class="done"></li><li class="now"></li><li></li><li></li></ol>
           </div>
           <div class="preview-log">[12:04:31] SW1 chuyển tiếp frame ra cổng Fa0/2</div>
         </div>
@@ -102,7 +151,7 @@
 
       <section class="section section-topics" id="topics">
         <div class="container">
-          <div class="section-head"><h2>Chủ đề phổ biến</h2></div>
+          <div class="section-head"><h2>Lộ trình học phần · 5 chương</h2></div>
           <div class="topics-grid" id="topicsGrid"></div>
           <div class="topics-grid" id="topicsSkeleton" hidden></div>
           <div class="empty-box" id="topicsEmpty" hidden>
@@ -136,16 +185,11 @@
     </div>
   </footer>
 
-  <div class="demo-bar" aria-label="Chuyển trạng thái xem trước">
-    <span>Trạng thái:</span>
-    <button type="button" data-state="normal" class="active">Thường</button>
-    <button type="button" data-state="loading">Đang tải</button>
-    <button type="button" data-state="empty">Rỗng</button>
-    <button type="button" data-state="error">Lỗi</button>
-  </div>
   <script src="../../js/api.js"></script>
   <script src="../../js/main.js"></script>
   <script src="../../js/ui.js"></script>
   <script src="../../js/modules/index.js"></script>
+  <script src="../../js/modules/visitor-nav.js"></script>
+  <script src="../../js/snow-bar.js" defer></script>
 </body>
 </html>

@@ -3,25 +3,75 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Thẻ giao thức — NetWiz, nền tảng học Mạng máy tính CSE122: mô phỏng gói tin, xây tô pô, tính subnet, thẻ giao thức.">
+  <meta property="og:title" content="Thẻ giao thức | NetWiz">
+  <meta property="og:description" content="Thẻ giao thức — NetWiz, nền tảng học Mạng máy tính CSE122: mô phỏng gói tin, xây tô pô, tính subnet, thẻ giao thức.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NetWiz">
   <title>Thẻ giao thức | NetWiz</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/responsive.css">
   <link rel="stylesheet" href="../../css/sv2.css">
+  <link rel="stylesheet" href="../../css/sv2-flashcards.css">
 </head>
 <body data-page="protocol-flashcards">
   <main class="page" id="main">
     <div id="content">
-    <h1>Thẻ giao thức</h1>
-    <div id="status" class="alert alert--info" role="status">Đang tải dữ liệu…</div>
-    <div class="card text-center"><div class="card__body"><p class="muted" id="count"></p><h2 id="name"></h2><div id="back" aria-live="polite" hidden></div></div></div>
-    <div class="cluster mt-4"><button class="btn btn--outline" id="prev">Thẻ trước</button><button class="btn btn--primary" id="flip">Lật thẻ</button><button class="btn btn--outline" id="next">Thẻ sau</button></div>
+      <p class="fc-eyebrow">Không gian ôn tập</p>
+      <h1>Thẻ giao thức</h1>
+      <p class="fc-lead">Ôn tập kiến thức mạng qua thẻ ghi nhớ và câu hỏi nhanh.</p>
+      <div id="state" class="alert alert--info" role="status">Đang tải dữ liệu…</div>
+      <button class="btn btn--outline" id="retry" type="button" hidden>Thử lại</button>
+      <div id="app" hidden>
+        <p class="fc-layer-wrap"><label class="form-label" for="fc-layer">Bộ thẻ theo tầng</label><select class="form-control" id="fc-layer"><option value="">Tất cả tầng</option></select></p>
+        <section class="card fc-progress" aria-labelledby="h-progress">
+          <div>
+            <h2 id="h-progress">Tiến độ ôn tập</h2>
+            <progress id="progress" value="0" max="1" aria-label="Tiến độ đã nhớ"></progress>
+          </div>
+          <p id="progress-text" role="status"><strong id="known-count"></strong><span id="known-state">Đã nhớ</span></p>
+        </section>
+        <div class="fc-layout">
+          <section aria-label="Ôn tập bằng thẻ">
+            <button type="button" id="card" class="flash">
+              <span class="flash__inner">
+                <span class="flash__face flash__front" id="card-front"></span>
+                <span class="flash__face flash__back" id="card-back"></span>
+              </span>
+            </button>
+            <p class="sr-only" id="card-live" aria-live="polite"></p>
+            <div class="fc-actions">
+              <button type="button" class="btn fc-nav" id="prev"><span aria-hidden="true">←</span> Trước</button>
+              <button type="button" class="btn fc-yes" id="yes"><span aria-hidden="true">✓</span> Đã nhớ</button>
+              <button type="button" class="btn fc-no" id="no"><span aria-hidden="true">◷</span> Chưa nhớ</button>
+              <button type="button" class="btn fc-nav" id="next">Sau <span aria-hidden="true">→</span></button>
+            </div>
+          </section>
+          <section class="card fc-quiz" aria-labelledby="h-quiz">
+            <span class="fc-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
+            <h2 id="h-quiz">Trắc nghiệm nhanh</h2>
+            <p id="q-info">Kiểm tra kiến thức giao thức với câu hỏi 4 lựa chọn.</p>
+            <progress id="q-progress" value="0" max="1" aria-label="Tiến độ câu hỏi" hidden></progress>
+            <div id="q-summary" class="fc-summary" hidden></div>
+            <p id="q-text"></p>
+            <div id="q-options" class="options"></div>
+            <p id="q-result" role="status"></p>
+            <button type="button" class="btn btn--primary" id="q-next">Bắt đầu thử sức →</button>
+            <p class="fc-quiz__foot"><span>4 lựa chọn</span><span>+1 điểm / câu</span></p>
+          </section>
+        </div>
+        <aside class="fc-tip">
+          <span class="fc-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></svg></span>
+          <p><strong>Gợi ý ôn tập</strong>Đánh dấu “Chưa nhớ” để quay lại những thẻ cần luyện thêm.</p>
+        </aside>
+      </div>
     </div>
   </main>
   <script src="../../js/api.js"></script>
   <script src="../../js/main.js"></script>
   <script src="../../js/ui.js"></script>
-  <script src="../../js/modules/sv2/api.js"></script>
   <script src="../../js/modules/sv2/protocol-flashcards.js"></script>
+  <script src="../../js/snow-bar.js" defer></script>
 </body>
 </html>

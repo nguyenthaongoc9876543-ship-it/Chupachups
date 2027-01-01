@@ -19,6 +19,10 @@
     send: '<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
     calc: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/>',
     cards: '<rect x="2" y="6" width="16" height="12" rx="2"/><path d="M22 4v16"/>',
+    // Icon sát nghĩa cho 3 công cụ sinh viên: node mạng / máy tính / xếp thẻ
+    network: '<circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M6.9 7.5l3.7 8.6M17.1 7.5l-3.7 8.6M7.2 6h9.6"/>',
+    computer: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    stack: '<rect x="5" y="8" width="12" height="13" rx="2"/><path d="M9 4h8a2 2 0 0 1 2 2v10"/>',
     bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
@@ -42,10 +46,10 @@
           title: "Sinh viên",
           items: [
             { href: "student/student-dashboard.html", icon: "overview", label: "Tổng quan" },
-            { href: "student/topology-editor.html", icon: "compass", label: "Xây tô pô" },
+            { href: "student/topology-editor.html", icon: "network", label: "Xây tô pô" },
             { href: "student/packet-sim.html", icon: "send", label: "Mô phỏng gói tin" },
-            { href: "student/network-calculation.html", icon: "calc", label: "Bài tập tính toán" },
-            { href: "student/protocol-flashcards.html", icon: "cards", label: "Thẻ giao thức" }
+            { href: "student/network-calculation.html", icon: "computer", label: "Bài tập tính toán" },
+            { href: "student/protocol-flashcards.html", icon: "stack", label: "Thẻ giao thức" }
           ]
         },
         { title: "Hệ thống", items: [{ href: "common/settings.html", icon: "gear", label: "Cài đặt" }] }
@@ -245,7 +249,11 @@
         if (item.href.split("#")[0] === key) sameFile.push(item.href);
       });
     });
-    if (!sameFile.length) return "";
+    if (!sameFile.length) {
+      // Trang bài học là trang con của lộ trình: giữ active nhẹ ở mục Tổng quan
+      if (role === "student" && currentFile() === "lesson.html") return "student/student-dashboard.html";
+      return "";
+    }
     if (hash) {
       for (var i = 0; i < sameFile.length; i++) {
         var at = sameFile[i].indexOf("#");
@@ -258,18 +266,31 @@
     return sameFile[0];
   }
 
+  // Trang bài học (con của lộ trình) → mục Tổng quan chỉ active nhẹ, không tô đậm như trang hiện tại
+  function isSoftActive(role) {
+    return role === "student" && currentFile() === "lesson.html";
+  }
+
   function syncActive(role) {
     var active = activeHref(role);
+    var soft = isSoftActive(role);
     forEachNode(document.querySelectorAll(".sidebar .nav-link[data-nav]"), function (link) {
       var on = link.getAttribute("data-nav") === active;
       link.classList.toggle("is-active", on);
-      if (on) link.setAttribute("aria-current", "page");
+      link.classList.toggle("is-active--soft", on && soft);
+      if (on) link.setAttribute("aria-current", soft ? "true" : "page");
       else link.removeAttribute("aria-current");
     });
   }
 
   /* ---------- Shell: sidebar + header ---------- */
+  function isLessonPage() {
+    return pageDir() === "student" && currentFile() === "lesson.html";
+  }
+
   function pageTitle() {
+    // Trang bài học: topbar là breadcrumb ngắn do lesson.js điền (tránh lặp tiêu đề với H1)
+    if (isLessonPage()) return document.body.getAttribute("data-topbar-title") || "Lộ trình học phần";
     var h1 = document.querySelector("main h1") || document.querySelector("h1");
     return h1 ? h1.textContent.trim() : (document.title.split("|")[0] || "NetWiz").trim();
   }
@@ -277,6 +298,7 @@
   function sidebarHtml(role) {
     var ui = ROLE_UI[role];
     var active = activeHref(role);
+    var soft = isSoftActive(role);
     var html = "";
     html += '<aside class="sidebar" aria-label="' + ui.aria + '">';
     html += '<div class="sidebar__brand">';
@@ -288,7 +310,7 @@
       html += '<p class="sidebar__section-title">' + section.title + "</p>";
       section.items.forEach(function (item) {
         var on = item.href === active;
-        html += '<a class="nav-link' + (on ? " is-active" : "") + '" href="' + toRoot(item.href) + '" data-nav="' + item.href + '"' + (on ? ' aria-current="page"' : "") + ">";
+        html += '<a class="nav-link' + (on ? " is-active" + (soft ? " is-active--soft" : "") : "") + '" href="' + toRoot(item.href) + '" data-nav="' + item.href + '"' + (on ? ' aria-current="' + (soft ? "true" : "page") + '"' : "") + ">";
         html += '<span class="nav-link__icon" aria-hidden="true">' + icon(item.icon) + "</span>";
         html += '<span class="nav-link__label">' + item.label + "</span>";
         html += "</a>";
@@ -312,10 +334,6 @@
     html += "<div>";
     html += '<p class="header__title">' + escapeHtml(pageTitle()) + "</p>";
     html += '<p class="header__breadcrumb">' + ui.breadcrumb + "</p>";
-    html += "</div>";
-    html += '<div class="header__search">';
-    html += '<label class="sr-only" for="header-search">Tìm kiếm</label>';
-    html += '<input class="form-control" id="header-search" type="search" placeholder="' + ui.search + '">';
     html += "</div>";
     html += '<div class="header__actions">';
     html += '<button class="icon-btn" type="button" data-theme-toggle aria-label="Chuyển sang giao diện tối">' + icon("moon") + "</button>";

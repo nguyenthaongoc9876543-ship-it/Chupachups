@@ -121,3 +121,20 @@
 #content line:focus-visible{stroke:#f59e0b;stroke-width:5px}
 #content .btn.btn--primary{background:#2563eb;border-color:#2563eb;color:#fff}
 #content ul.list{list-style:none;margin:0;padding:0}
+
+/* Trang giảng viên: nút xóa màu đỏ, cột thao tác không vỡ dòng, bảng gọn trên điện thoại */
+#content .link.danger{ color:#dc2626; }
+#content #table td:last-child, #content #saved td:last-child{ white-space:nowrap; }
+@media (max-width:600px){
+  #content #table thead{ display:none; }
+  #content #table tr, #content #saved tr{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; padding:12px; border-bottom:1px solid var(--line); }
+  #content #table td, #content #saved td{ padding:0; border:0; }
+  #content #table td:first-child, #content #saved td:first-child{ flex-basis:100%; }
+}
+#content [hidden]{display:none!important}
+#content .canvas{height:560px}
+@media (max-width:600px){#content .canvas{height:480px}}
+
+.fc-layer-wrap{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+.fc-layer-wrap .form-label{margin:0;font-size:13px;font-weight:600}
+.fc-layer-wrap .form-control{max-width:220px}

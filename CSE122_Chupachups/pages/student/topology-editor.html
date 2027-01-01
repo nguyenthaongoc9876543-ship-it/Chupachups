@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Xây tô pô - NetWiz — NetWiz, nền tảng học Mạng máy tính CSE122: mô phỏng gói tin, xây tô pô, tính subnet, thẻ giao thức.">
+  <meta property="og:title" content="Xây tô pô - NetWiz | CSE122">
+  <meta property="og:description" content="Xây tô pô - NetWiz — NetWiz, nền tảng học Mạng máy tính CSE122: mô phỏng gói tin, xây tô pô, tính subnet, thẻ giao thức.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NetWiz">
   <title>Xây tô pô - NetWiz | CSE122</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
   <link rel="stylesheet" href="../../css/style.css" />
@@ -28,14 +33,13 @@
 
       <div class="action-bar">
         <div class="lab-info">
-          <strong id="labName">Lab 03 - Mạng văn phòng 2 VLAN</strong>
+          <strong id="labName">Sơ đồ mới</strong>
           <span class="status-pill" id="status">Đã lưu</span>
         </div>
         <div class="action-buttons">
-          <button class="btn" type="button" id="undo" disabled>Hoàn tác</button>
-          <button class="btn" type="button" id="draft">Lưu nháp</button>
-          <button class="btn" type="button" id="save">Lưu sơ đồ</button>
-          <button class="btn btn-primary" type="button" id="check">Chạy kiểm tra</button>
+          <div class="tool-group" role="group" aria-label="Lịch sử"><button class="btn" type="button" id="undo" disabled>Hoàn tác</button></div>
+          <div class="tool-group" role="group" aria-label="Lưu"><button class="btn" type="button" id="draft">Lưu nháp</button><button class="btn" type="button" id="save">Lưu sơ đồ</button></div>
+          <div class="tool-group" role="group" aria-label="Kiểm tra"><button class="btn btn-primary" type="button" id="check">Chạy kiểm tra</button></div>
         </div>
       </div>
 
@@ -55,9 +59,13 @@
           </div>
           <div class="canvas-area">
             <div class="canvas-toolbar">
+              <div class="tool-group" role="group" aria-label="Chế độ thao tác">
               <button type="button" data-mode="select" aria-pressed="true">Chọn</button>
               <button type="button" data-mode="cable" aria-pressed="false">Kéo cáp</button>
+              </div>
+              <div class="tool-group" role="group" aria-label="Chỉnh sửa">
               <button type="button" id="remove" disabled>Xoá</button>
+              </div>
             </div>
 
             <svg id="canvas" viewBox="0 0 680 580" aria-label="Sơ đồ mạng SVG"></svg>
@@ -116,5 +124,6 @@
   <script src="../../js/main.js" defer></script>
   <script src="../../js/ui.js" defer></script>
   <script src="../../js/modules/topology.js" defer></script>
+  <script src="../../js/snow-bar.js" defer></script>
 </body>
 </html>

@@ -401,3 +401,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 [data-theme="dark"] #results li.ok { background: var(--success-bg); border-color: #166534; color: var(--success-text); }
 [data-theme="dark"] .empty-card { background: var(--bg-card); color: var(--text-main); border-color: var(--border-strong); }
 [data-theme="dark"] .empty-card p { color: var(--text-muted); }
+
+.tool-group { display: flex; gap: 6px; align-items: center; }
+.action-buttons { flex-wrap: wrap; gap: 16px; }
+.canvas-toolbar .tool-group + .tool-group { border-left: 1px solid #cbd5e1; padding-left: 6px; margin-left: 2px; }
+@media (max-width: 768px) {
+  #palette { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .canvas-area { overflow: auto; height: 70vh; min-height: 420px; }
+  #canvas { width: 640px; min-width: 640px; height: 546px; }
+  .canvas-toolbar { position: sticky; left: 8px; top: 8px; width: max-content; }
+  .zoom-controls { position: sticky; left: 8px; bottom: 8px; width: max-content; }
+}

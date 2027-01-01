@@ -1,0 +1,104 @@
+/* Bảng điều khiển sinh viên (chỉ trang này nạp tệp này) */
+#content{--sd-blue:#dcebff;--sd-purple:#ede4ff;--sd-teal:#d7f5ec;--sd-blue-line:#bcd6fb;--sd-purple-line:#d8c8fa;--sd-teal-line:#b3e8d8;--sd-blue-fill:#5b92ee;--sd-purple-fill:#a98ce4;--sd-teal-fill:#3fb99a;--sd-blue-ink:#2c4a75;--sd-purple-ink:#55398a;--sd-teal-ink:#1f6354;--sd-pill:#e8f0fe;--sd-pill-ink:#1e4fa8;--sd-head:#f0f4fc}
+:root[data-theme="dark"] #content{--sd-blue:#172c4d;--sd-purple:#2b2250;--sd-teal:#123a32;--sd-blue-line:#27456f;--sd-purple-line:#43367a;--sd-teal-line:#1f5a4c;--sd-blue-ink:#c4d9fa;--sd-purple-ink:#dacdfa;--sd-teal-ink:#b4ead9;--sd-pill:#1b3157;--sd-pill-ink:#c4d9fa;--sd-head:#111c31}
+
+#content .sd-eyebrow{margin:0 0 6px;color:var(--color-link);font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+#content h1{margin:0}
+#content .sd-lead{margin:6px 0 22px;color:var(--color-text-muted)}
+#content h2{margin:0;font-size:1.25rem}
+#content .sd-sub{margin:4px 0 18px;color:var(--color-text-muted);font-size:14px}
+#content .card{min-width:0;padding:22px;border-radius:16px;box-shadow:0 4px 14px rgb(15 23 42/.05)}
+
+/* Thẻ thống kê: nhãn + icon ở trên, số lớn, chú thích */
+#content #stats{gap:16px}
+#content .sd-stat{display:grid;grid-template-columns:1fr auto;align-content:start;align-items:center;row-gap:6px;padding:20px 22px;border:1px solid;border-radius:16px;box-shadow:0 4px 14px rgb(15 23 42/.08)}
+#content .sd-stat--blue{background:var(--sd-blue);border-color:var(--sd-blue-line);--sd-ink:var(--sd-blue-ink)}
+#content .sd-stat--purple{background:var(--sd-purple);border-color:var(--sd-purple-line);--sd-ink:var(--sd-purple-ink)}
+#content .sd-stat--teal{background:var(--sd-teal);border-color:var(--sd-teal-line);--sd-ink:var(--sd-teal-ink)}
+#content .sd-stat__icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:rgb(255 255 255/.65);color:var(--sd-ink)}
+:root[data-theme="dark"] #content .sd-stat__icon{background:rgb(255 255 255/.1)}
+#content .sd-stat svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#content .sd-stat .stat-card__label{color:var(--sd-ink);font-weight:600}
+#content .sd-stat .stat-card__value,#content .sd-stat__note{grid-column:1/-1}
+#content .sd-stat .stat-card__value{margin:0;font-size:2.5rem;font-weight:800;line-height:1.2;color:var(--color-text)}
+#content .sd-stat__value small,#content .sd-stat .stat-card__value small{font-size:1.1rem}
+#content .sd-stat__note{font-size:13px;color:var(--color-text-muted)}
+
+#content .sd-two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,6fr);gap:24px;margin-top:24px;align-items:stretch}
+@media (max-width:1100px){#content .sd-two{grid-template-columns:minmax(0,1fr)}}
+#content .sd-module{margin-top:22px}
+#content .sd-module__top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:600}
+#content .sd-pill{white-space:nowrap;padding:3px 12px;border-radius:99px;background:var(--sd-pill);color:var(--sd-pill-ink);font-size:13px;font-weight:700}
+#content .sd-module progress{display:block;width:100%;height:10px;border:0;border-radius:99px;overflow:hidden;appearance:none;-webkit-appearance:none;background:var(--color-border)}
+#content .sd-module progress::-webkit-progress-bar{background:var(--color-border)}
+#content .sd-module progress::-webkit-progress-value{background:var(--sd-fill);border-radius:99px}
+#content .sd-module progress::-moz-progress-bar{background:var(--sd-fill);border-radius:99px}
+
+/* Biểu đồ cột thang 0-10 */
+#content .sd-chart, #content .sd-table, #content .sd-scroll{cursor:default}
+#content .sd-chart{display:flex;gap:8px;--sd-plot:200px}
+#content .sd-axis{position:relative;flex:none;width:28px;height:var(--sd-plot);margin-top:8px;font-size:12px;color:var(--color-text-muted)}
+#content .sd-axis span{position:absolute;left:0;transform:translateY(50%)}
+#content .sd-scroll{flex:1;min-width:0;overflow-x:auto;cursor:default}
+#content .sd-cols{display:flex;list-style:none;margin:0;padding:8px 0 0;min-width:min-content}
+#content .sd-col{flex:1 0 76px;text-align:center}
+#content .sd-col__plot{position:relative;height:var(--sd-plot);border-bottom:1px solid var(--color-border-strong);background:repeating-linear-gradient(to top,transparent 0 calc(25% - 1px),var(--color-border) calc(25% - 1px) 25%)}
+#content .sd-col__bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:62%;max-width:120px;border-radius:8px 8px 0 0;background:linear-gradient(#86b2fb,#3f77dd)}
+#content .sd-col:nth-child(even) .sd-col__bar{background:linear-gradient(#c8b4f3,#9b7fdc)}
+#content .sd-col__bar b{display:block;padding-top:8px;font-size:14px;color:#0f172a}
+#content .sd-col__label{display:block;margin-top:8px;padding:0 4px;font-size:12px;line-height:1.3;color:var(--color-text-muted)}
+
+/* Bảng bài đã nộp */
+#content .sd-list{margin-top:24px}
+#content .sd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+#content .sd-filter select{width:auto;min-width:200px;border-radius:10px}
+#content .sd-table{overflow:auto;border:0}
+#content .sd-table table{margin:0;border:0}
+#content .sd-table th{background:var(--sd-head)}
+#content .sd-table th,#content .sd-table td{padding:16px 18px}
+#content .sd-table a{font-weight:700;text-decoration:none}
+#content .sd-table td:last-child{font-weight:700}
+#content .sd-table tbody tr:last-child td{border-bottom:0}
+#content .sd-status{display:inline-block;white-space:nowrap;padding:4px 14px;border-radius:99px;font-size:13px;font-weight:600}
+#content .sd-status--passed{background:#dcfce7;color:#166534}
+#content .sd-status--pending{background:#fef3c7;color:#854d0e}
+#content .sd-status--failed{background:#fee2e2;color:#991b1b}
+@media (max-width:600px){
+  #content .sd-table thead{display:none}
+  #content .sd-table table,#content .sd-table tbody{display:block;width:100%;min-width:0}
+  #content .sd-table tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 0;border-bottom:1px solid var(--color-border)}
+  #content .sd-table tbody tr:last-child{border-bottom:0}
+  #content .sd-table td{padding:0;border:0}
+  #content .sd-table td:first-child{flex-basis:100%}
+}
+
+/* Lộ trình 5 chương theo bài giảng D11740 */
+#content .sd-path__list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#content .sd-path__item{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface,#fff)}
+#content .sd-path__no{flex:none;width:64px;font-size:12px;font-weight:700;color:#1d4ed8;background:#dbeafe;border-radius:999px;padding:3px 8px;text-align:center}
+#content .sd-path__main{flex:1;min-width:0;display:flex;flex-direction:column}
+#content .sd-path__title{font-size:14px}
+#content .sd-path__meta{font-size:12px;color:var(--color-text-muted,#64748b)}
+
+/* Lộ trình: bấm chương để xem bài học, bấm bài để xem nội dung + mở công cụ */
+#content details.sd-path__item{display:block;padding:0}
+#content .sd-path__sum{display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer;list-style:none;border-radius:10px}
+#content .sd-path__sum::-webkit-details-marker{display:none}
+#content .sd-path__sum::after{content:"▸";color:#64748b;font-size:14px;transition:transform .15s}
+#content details[open] > .sd-path__sum::after{transform:rotate(90deg)}
+#content .sd-path__sum:hover{background:var(--color-surface-2,#f8fafc)}
+#content .sd-path__lessons{list-style:none;margin:0;padding:0 12px 12px 12px;display:grid;gap:6px}
+#content .sd-lesson-btn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--color-surface-2,#f8fafc);border:1px solid var(--color-border,#e2e8f0);border-radius:8px;padding:8px 10px;cursor:pointer;font:inherit;color:inherit}
+#content .sd-lesson-btn:hover{border-color:#2563eb;background:#eff6ff}
+#content .sd-lesson-btn.is-open{border-color:#2563eb}
+#content .sd-lesson__no{font-size:12px;color:#64748b;width:22px;flex:none}
+#content .sd-lesson__title{flex:1;font-size:13.5px;font-weight:600;min-width:0}
+#content .sd-lesson__meta{font-size:12px;color:#64748b;white-space:nowrap;flex:none}
+#content .sd-lesson__detail{margin:2px 0 6px;padding:10px 12px;border-left:3px solid #2563eb;background:#f8fbff;border-radius:0 8px 8px 0;font-size:13px}
+#content .sd-lesson__detail[hidden]{display:none}
+#content .sd-lesson__content{margin:0 0 6px;line-height:1.5}
+#content .sd-lesson__src{display:block;color:#64748b;font-size:12px;margin:0 0 8px}
+
+#content a.sd-lesson-btn{text-decoration:none}
+#content .sd-lesson-btn.is-done{border-color:#16a34a;background:#f0fdf4}
+#content .sd-lesson-btn.is-done::after{content:"✓";color:#16a34a;font-weight:700}
