@@ -115,7 +115,7 @@ function drawProps() {
   const d = topo.devices.find((x) => x.id === selected);
   $('#props').innerHTML = `<div class="row between"><h3>Thuộc tính</h3>${d ? badge('info', d.name) : ''}</div>
     ${d ? `<label>Tên<input id="dname" value="${esc(d.name)}"></label>
-      <div class="grid g2" style="margin:0;gap:8px"><label>IP<input id="dip" value="${esc(d.ip)}" placeholder="Nhập địa chỉ IP"></label><label>Subnet mask<input id="dmask" value="${esc(d.mask)}"></label></div>
+      <div><label>IP<input id="dip" value="${esc(d.ip)}" placeholder="Nhập địa chỉ IP"></label><label>Subnet mask<input id="dmask" value="${esc(d.mask)}"></label></div>
       <button class="link danger" id="del" style="border:0">Xóa thiết bị</button>`
     : '<p class="muted">Chọn một thiết bị để xem và chỉnh sửa thuộc tính.</p>'}
     <hr><h3>Thông tin học liệu</h3>
@@ -167,10 +167,10 @@ async function save(status) {
 }
 
 function drawSaved() {
-  $('#saved').innerHTML = `<div class="row between"><div><h3>Tô pô mẫu đã lưu</h3><small>Các sơ đồ đã tạo cho học phần CSE122</small></div>
+  $('#saved').innerHTML = `<div class="row between"><div><h3>Tô pô mẫu đã lưu</h3><small>Các sơ đồ mẫu bạn đã tạo</small></div>
       <div class="row"><small>${saved.length} tô pô</small><button id="fresh">Tạo mới</button></div></div>
-    ${saved.length ? `<div class="table-wrap"><table><tbody>${saved.map((t) => `<tr><td><b>${esc(t.name)}</b></td><td>${badge(...TOPO_STATUS[t.status])}</td><td>${date(t.date)}</td>
-      <td><button class="link" data-edit="${t.id}">Sửa</button><button class="link gray" data-archive="${t.id}">Lưu trữ</button></td></tr>`).join('')}</tbody></table></div>`
+    ${saved.length ? `<div class="table-wrap"><table><tbody>${saved.map((t) => `<tr><td><b>${esc(t.name)}</b></td><td>${badge(...(TOPO_STATUS[t.status] || ['', t.status || 'Không rõ']))}</td><td>${date(t.date)}</td>
+      <td><button class="link" data-edit="${t.id}">Sửa</button>${t.status === 'archived' ? '' : `<button class="link gray" data-archive="${t.id}">Lưu trữ</button>`}</td></tr>`).join('')}</tbody></table></div>`
     : emptyBox('Chưa có tô pô mẫu nào', 'Sơ đồ đã lưu sẽ xuất hiện ở đây.')}`;
   const open = (t) => { topo = t; selected = null; linkFrom = null; $('#warning').innerHTML = ''; draw(); drawProps(); };
   $('#fresh').onclick = () => open(blank());

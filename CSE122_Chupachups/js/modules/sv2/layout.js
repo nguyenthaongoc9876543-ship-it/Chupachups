@@ -30,12 +30,18 @@ function applyTheme(theme) {
 
 function toast(text) {
   $('.toast')?.remove();
-  document.body.insertAdjacentHTML('beforeend', `<div class="toast" role="status">${esc(text)}</div>`);
+  document.body.insertAdjacentHTML('beforeend', `<div class="toast is-visible" role="status">${esc(text)}</div>`);
   setTimeout(() => $('.toast')?.remove(), 2500);
 }
 
+let courseText = '';
+api.courses().then((text) => {
+  courseText = text;
+  $$('[data-courses]').forEach((el) => (el.textContent = text));
+}).catch(() => {});
+
 function pageHead(title, desc, crumb = 'Giảng viên', extra = '') {
-  return `<div class="head"><div><small>Học phần CSE122 / ${crumb}</small><h1>${title}</h1><p>${desc}</p></div>${extra}</div>`;
+  return `<div class="head"><div><small>Học phần <span data-courses>${courseText}</span> / ${crumb}</small><h1>${title}</h1><p>${desc}</p></div>${extra}</div>`;
 }
 
 function emptyBox(title, desc = '', button = '') {

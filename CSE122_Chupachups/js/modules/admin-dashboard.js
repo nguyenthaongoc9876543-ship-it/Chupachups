@@ -92,7 +92,7 @@
     Array.prototype.forEach.call(document.querySelectorAll("[data-stat-delta]"), function (node) {
       node.textContent = "Đang tải…";
     });
-    el.accountsBody.innerHTML = '<tr><td colspan="6" role="status"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải tài khoản…</td></tr>';
+    el.accountsBody.innerHTML = '<tr><td colspan="5" role="status"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải tài khoản…</td></tr>';
     el.pagination.hidden = true;
     el.healthBadge.className = "badge badge--info";
     el.healthBadge.textContent = "Đang kiểm tra";
@@ -121,7 +121,7 @@
     el.activityBody.innerHTML = '<p class="muted">Không đọc được dữ liệu hoạt động.</p>';
     el.reportGrid.innerHTML = '<p class="muted">Không đọc được báo cáo tổng quan.</p>';
     el.accountsBody.innerHTML =
-      '<tr><td colspan="6"><div class="cluster" role="alert"><span aria-hidden="true">⚠</span> ' +
+      '<tr><td colspan="5"><div class="cluster" role="alert"><span aria-hidden="true">⚠</span> ' +
       '<span class="muted">Không tải được danh sách tài khoản.</span>' +
       '<button class="btn btn--outline btn--sm" type="button" data-action="retry-accounts">Thử lại</button></div></td></tr>';
     el.pagination.hidden = true;
@@ -314,7 +314,7 @@
     var items = result.items || [];
     if (!items.length) {
       var filtered = !!state.roleFilter;
-      el.accountsBody.innerHTML = '<tr><td colspan="6"><div class="empty-state">' +
+      el.accountsBody.innerHTML = '<tr><td colspan="5"><div class="empty-state">' +
         '<span class="empty-state__icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>' +
         '<p class="empty-state__title">' + (filtered ? "Không có tài khoản phù hợp" : "Chưa có tài khoản nào") + "</p>" +
         '<p class="empty-state__text">' + (filtered ? "Không tìm thấy người dùng với vai trò “" + esc(ROLE_LABEL[state.roleFilter] || state.roleFilter) + "”. Thử vai trò khác hoặc xóa bộ lọc." : "Hãy thêm tài khoản đầu tiên bằng nút “Thêm người dùng”.") + "</p>" +
@@ -329,8 +329,7 @@
         '<td><span class="cluster" style="gap: var(--space-2)"><span class="' + avatarClass(u.role) + '" aria-hidden="true">' + esc(initials(u.fullName)) + "</span> " + esc(u.fullName || "—") + "</span></td>" +
         '<td class="table__cell--mono">' + esc(u.email || "—") + "</td>" +
         "<td>" + roleBadge(u.role) + "</td>" +
-        "<td>" + statusBadge(u.status) + "</td>" +
-        '<td class="table__cell--number">' + esc(fmtDate(u.createdAt, false)) + "</td>" +
+        "<td>" + statusBadge(u.status) + "</td>" +
         '<td class="table__cell--actions"><button class="btn btn--ghost btn--sm" type="button" data-action="edit" data-id="' + esc(u.id) + '" aria-label="Sửa tài khoản ' + esc(u.fullName || "") + '">Sửa</button></td>' +
         "</tr>";
     }).join("");
@@ -357,7 +356,7 @@
     var opts = { sortBy: "createdAt", order: "desc", page: state.page, limit: PAGE_SIZE };
     if (state.roleFilter) opts.where = { role: state.roleFilter };
     var body = el.accountsBody;
-    body.innerHTML = '<tr><td colspan="6" role="status"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải tài khoản…</td></tr>';
+    body.innerHTML = '<tr><td colspan="5" role="status"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải tài khoản…</td></tr>';
     return API.listPage("users", opts).then(function (result) {
       if (state.page > result.totalPages) {
         state.page = result.totalPages;
@@ -366,7 +365,7 @@
       renderAccounts(result);
       return result;
     }).catch(function (err) {
-      body.innerHTML = '<tr><td colspan="6"><div class="cluster" role="alert"><span aria-hidden="true">⚠</span> ' +
+      body.innerHTML = '<tr><td colspan="5"><div class="cluster" role="alert"><span aria-hidden="true">⚠</span> ' +
         '<span class="muted">Không tải được danh sách tài khoản: ' + esc(errorText(err)) + "</span>" +
         '<button class="btn btn--outline btn--sm" type="button" data-action="retry-accounts">Thử lại</button></div></td></tr>';
       el.pagination.hidden = true;
