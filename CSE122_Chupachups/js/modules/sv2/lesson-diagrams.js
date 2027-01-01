@@ -1,44 +1,32 @@
-/* NetWiz – lesson-diagrams.js: các sơ đồ SVG tương tác của bài học (đăng ký vào NetWizLessonBlocks.interactive)
-   Gồm 3 loại:
-   - internet-tiers : Biên mạng → Mạng truy cập → Lõi mạng → Đích nhận, có gói tin chuyển động, Play/Pause, bấm từng tầng
-   - switch-compare : Chuyển mạch gói vs chuyển mạch kênh + công thức d_trans = L/R + slider nhị thức P(X > 10)
-   - isp-hierarchy  : Tier-1 ISP / Peering → Tier-2 → IXP → Content Provider → Access ISP, bấm từng khối
-   Cách vẽ: ghép chuỗi SVG (đã esc nhãn) → gắn vào stage, rồi gắn sự kiện cho từng node. */
+/* NetWiz – lesson-diagrams.js: các sơ đồ SVG/DOM tương tác của bài học (đăng ký vào NetWizLessonBlocks.interactive)
+   Gồm 3 loại (bố cục theo mockup):
+   - internet-tiers : 4 hộp màu (1. Biên mạng → 2. Truy cập → 3. Lõi mạng → 4. Đích nhận), gói tin chạy, nút Tạm dừng
+   - switch-compare : tab Packet/Circuit + thanh liên kết + slider p + 2 ô kết quả + hộp công thức
+   - isp-hierarchy  : sơ đồ phân cấp ISP màu tím/xanh dương/xanh lá + 3 thẻ thông tin
+   Màu của từng phần tử được điều khiển bằng class tone (--t-bg, --t-line, --t-ink) trong sv2-lesson.css. */
 (function () {
   "use strict";
   var B = window.NetWizLessonBlocks;
   if (!B) return;
   var esc = B.esc;
-
-  var SVG_NS = "http://www.w3.org/2000/svg";
   var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  // Đưa chuỗi SVG vào stage rồi trả về phần tử svg đầu tiên
+  function mk(tag, cls, text) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+
+  // Đưa chuỗi SVG vào stage (bọc trong khung .ls-int__stage)
   function mount(stage, html) {
-    var box = document.createElement("div");
-    box.className = "ls-int__stage";
+    var box = mk("div", "ls-int__stage");
     box.innerHTML = html;
     stage.appendChild(box);
-    return box.querySelector("svg");
+    return box;
   }
 
-  // Bảng giải thích dưới sơ đồ: chọn node → hiện tên + mô tả + các ý chính
-  function makePanel(stage) {
-    var panel = document.createElement("div");
-    panel.className = "ls-int__panel";
-    panel.setAttribute("aria-live", "polite");
-    stage.appendChild(panel);
-    return function show(item) {
-      panel.textContent = "";
-      var h3 = document.createElement("h3");
-      h3.textContent = item.name || item.label || "";
-      panel.appendChild(h3);
-      if (item.desc) panel.appendChild(B.para(item.desc));
-      if (item.points && item.points.length) panel.appendChild(B.listEl(item.points));
-    };
-  }
-
-  // Gắn click + Enter/Space cho mọi node có data-... và gọi onPick(id)
+  // Gắn click + Enter/Space cho mọi node có thuộc tính data-<attr> và gọi onPick(id, node)
   function bindNodes(root, attr, items, onPick) {
     var byId = {};
     (items || []).forEach(function (it) { byId[it.id] = it; });
@@ -55,90 +43,97 @@
     });
   }
 
-  /* =====================================================================
-     1. SƠ ĐỒ 3 TẦNG INTERNET (Biên mạng → Mạng truy cập → Lõi mạng → Đích nhận)
-     ===================================================================== */
-  var TIER_GEOM = {
-    edge: { x: 10, label: "Biên mạng" },
-    access: { x: 200, label: "Mạng truy cập" },
-    core: { x: 390, label: "Lõi mạng" },
-    dest: { x: 580, label: "Đích nhận" }
-  };
-
-  function tierIcon(id, cx, cy) {
-    // Các hình vẽ đơn giản trong khung mỗi tầng
-    if (id === "edge") {
-      return '<rect x="' + (cx - 36) + '" y="' + (cy - 22) + '" width="44" height="30" rx="4" class="s-node" stroke-width="1.5"/>' +
-        '<path d="M' + (cx - 42) + ' ' + (cy + 10) + 'h56l-6 8h-44z" class="s-node"/>' +
-        '<rect x="' + (cx + 16) + '" y="' + (cy - 14) + '" width="18" height="32" rx="4" class="s-node"/><circle cx="' + (cx + 25) + '" cy="' + (cy + 13) + '" r="1.6" fill="currentColor"/>';
-    }
-    if (id === "access") {
-      return '<path d="M' + (cx - 26) + ' ' + (cy + 18) + 'a26 26 0 0 1 52 0" class="s-link"/><path d="M' + (cx - 15) + ' ' + (cy + 18) + 'a15 15 0 0 1 30 0" class="s-link"/>' +
-        '<circle cx="' + cx + '" cy="' + (cy + 18) + '" r="4" class="s-node--soft" stroke-width="1.5"/>' +
-        '<rect x="' + (cx - 34) + '" y="' + (cy + 30) + '" width="22" height="14" rx="3" class="s-node"/>' +
-        '<path d="M' + (cx - 23) + ' ' + (cy + 30) + 'v-6" class="s-link"/><rect x="' + (cx - 27) + '" y="' + (cy + 20) + '" width="8" height="4" rx="1" class="s-node"/>';
-    }
-    if (id === "core") {
-      var a = [cx - 26, cy - 6], b = [cx, cy - 18], c = [cx + 26, cy - 2], d = [cx - 2, cy + 14];
-      return '<path d="M' + a[0] + ' ' + a[1] + 'L' + b[0] + ' ' + b[1] + 'L' + c[0] + ' ' + c[1] + 'L' + d[0] + ' ' + d[1] + 'Z" class="s-link" stroke-width="1.5"/>' +
-        '<path d="M' + a[0] + ' ' + a[1] + 'L' + c[0] + ' ' + c[1] + 'M' + b[0] + ' ' + b[1] + 'L' + d[0] + ' ' + d[1] + '" class="s-link" stroke-width="1.5"/>' +
-        [[a, 5], [b, 5], [c, 5], [d, 5]].map(function (p) {
-          return '<circle cx="' + p[0][0] + '" cy="' + p[0][1] + '" r="' + p[1] + '" class="s-node--soft" stroke-width="1.5"/>';
-        }).join("");
-    }
-    // dest: 2 tủ máy chủ
-    return '<rect x="' + (cx - 34) + '" y="' + (cy - 28) + '" width="30" height="52" rx="4" class="s-node"/>' +
-      '<rect x="' + (cx + 4) + '" y="' + (cy - 28) + '" width="30" height="52" rx="4" class="s-node"/>' +
-      '<path d="M' + (cx - 29) + ' ' + (cy - 16) + 'h20M' + (cx - 29) + ' ' + (cy - 6) + 'h20M' + (cx + 9) + ' ' + (cy - 16) + 'h20M' + (cx + 9) + ' ' + (cy - 6) + 'h20" class="s-link" stroke-width="1.5"/>' +
-      '<circle cx="' + (cx - 14) + '" cy="' + (cy + 12) + '" r="2.4" fill="#22c55e"/><circle cx="' + (cx + 19) + '" cy="' + (cy + 12) + '" r="2.4" fill="#22c55e"/>';
+  // Bảng giải thích bên dưới sơ đồ (cập nhật khi chọn node khác)
+  function makePanel(stage) {
+    var panel = mk("div", "ls-int__panel");
+    panel.setAttribute("aria-live", "polite");
+    stage.appendChild(panel);
+    return function show(item) {
+      panel.textContent = "";
+      panel.appendChild(mk("h3", "", item.name || item.label || ""));
+      if (item.desc) panel.appendChild(B.para(item.desc));
+      if (item.points && item.points.length) panel.appendChild(B.listEl(item.points));
+    };
   }
 
-  function buildInternetTiers(stage, block) {
+  /* =====================================================================
+     1. SƠ ĐỒ 3 TẦNG INTERNET — 4 hộp màu (1. Biên mạng → 2. Truy cập → 3. Lõi mạng → 4. Đích nhận)
+     ===================================================================== */
+  var TIER_POS = { edge: { x: 15, tone: "edge" }, access: { x: 213, tone: "access" }, core: { x: 411, tone: "core" }, dest: { x: 609, tone: "dest" } };
+  var TIER_W = 170, TIER_Y = 8, TIER_H = 158;
+
+  // Hình minh họa đơn giản trong từng hộp (dùng currentColor = --t-ink)
+  function tierIcon(id, cx, cy) {
+    var ink = "var(--t-ink)";
+    if (id === "edge") {
+      return '<g stroke="' + ink + '" stroke-width="2" fill="none" stroke-linejoin="round">' +
+        '<rect x="' + (cx - 40) + '" y="' + (cy - 18) + '" width="46" height="30" rx="4"/>' +
+        '<path d="M' + (cx - 46) + ' ' + (cy + 16) + 'h58l-5 7h-48z" fill="' + ink + '" stroke="none" opacity=".85"/>' +
+        '<rect x="' + (cx + 14) + '" y="' + (cy - 16) + '" width="22" height="38" rx="5"/><path d="M' + (cx + 22) + ' ' + (cy + 16) + 'h6"/></g>';
+    }
+    if (id === "access") {
+      return '<g stroke="' + ink + '" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round">' +
+        '<rect x="' + (cx - 30) + '" y="' + (cy - 6) + '" width="60" height="20" rx="5"/>' +
+        '<path d="M' + (cx - 24) + ' ' + (cy + 18) + 'v8M' + (cx + 24) + ' ' + (cy + 18) + 'v8"/>' +
+        '<path d="M' + (cx - 16) + ' ' + (cy - 18) + 'a18 18 0 0 1 32 0M' + (cx - 8) + ' ' + (cy - 24) + 'a26 26 0 0 1 16 0"/>' +
+        '<circle cx="' + (cx - 14) + '" cy="' + (cy + 4) + '" r="2.2" fill="' + ink + '" stroke="none"/><circle cx="' + (cx - 4) + '" cy="' + (cy + 4) + '" r="2.2" fill="' + ink + '" stroke="none"/></g>';
+    }
+    if (id === "core") {
+      // Router + mạng lưới router nhỏ quanh nó
+      var pts = [[cx - 30, cy - 14], [cx, cy - 26], [cx + 30, cy - 10], [cx + 2, cy + 6]];
+      var lines = pts.map(function (p) { return '<line x1="' + cx + '" y1="' + (cy + 18) + '" x2="' + p[0] + '" y2="' + p[1] + '"/>'; }).join("") +
+        '<line x1="' + pts[0][0] + '" y1="' + pts[0][1] + '" x2="' + pts[1][0] + '" y2="' + pts[1][1] + '"/><line x1="' + pts[1][0] + '" y1="' + pts[1][1] + '" x2="' + pts[2][0] + '" y2="' + pts[2][1] + '"/><line x1="' + pts[2][0] + '" y1="' + pts[2][1] + '" x2="' + pts[3][0] + '" y2="' + pts[3][1] + '"/>';
+      var dots = pts.map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.4" fill="' + ink + '" stroke="none"/>'; }).join("");
+      return '<g stroke="' + ink + '" stroke-width="1.6" fill="none" opacity=".9">' + lines + '</g>' + dots +
+        '<circle cx="' + cx + '" cy="' + (cy + 18) + '" r="7" fill="' + ink + '"/>';
+    }
+    // dest: 2 tủ server
+    return '<g stroke="' + ink + '" stroke-width="2" fill="none" stroke-linejoin="round">' +
+      '<rect x="' + (cx - 34) + '" y="' + (cy - 24) + '" width="28" height="46" rx="4"/>' +
+      '<rect x="' + (cx + 6) + '" y="' + (cy - 24) + '" width="28" height="46" rx="4"/>' +
+      '<path d="M' + (cx - 28) + ' ' + (cy - 12) + 'h16M' + (cx - 28) + ' ' + (cy - 2) + 'h16M' + (cx + 12) + ' ' + (cy - 12) + 'h16M' + (cx + 12) + ' ' + (cy - 2) + 'h16" stroke-width="1.6"/>' +
+      '<circle cx="' + (cx - 20) + '" cy="' + (cy + 12) + '" r="2.6" fill="' + ink + '" stroke="none"/><circle cx="' + (cx + 20) + '" cy="' + (cy + 12) + '" r="2.6" fill="' + ink + '" stroke="none"/></g>';
+  }
+
+  function buildInternetTiers(stage, block, aside) {
     var tiers = block.tiers || [];
-    var svg = '<svg viewBox="0 0 760 300" role="img" aria-label="' + esc(block.title || "Sơ đồ 3 tầng Internet") + '">';
-    // 4 khung tầng (nhãn ngắn: bỏ phần trong ngoặc để không tràn khung 170px; tên đầy đủ ở panel giải thích)
+    var svg = '<svg viewBox="0 0 790 232" role="img" aria-label="' + esc(block.title || "Sơ đồ 3 tầng Internet") + '">';
+    // 4 hộp màu: tiêu đề (số + tên), tên tiếng Anh, icon, 2 dòng chú thích
     tiers.forEach(function (t) {
-      var g = TIER_GEOM[t.id] || { x: 10, label: t.name || t.id };
-      var shortName = String(t.name || g.label || "").replace(/\s*\(.*\)\s*$/, "");
-      svg += '<g class="ls-node" data-tier="' + esc(t.id) + '">' +
-        '<rect x="' + g.x + '" y="52" width="170" height="176" rx="16" class="s-node fill-box"/>' +
-        '<text x="' + (g.x + 85) + '" y="76" class="s-tag" text-anchor="middle">' + esc(shortName) + "</text>" +
-        tierIcon(t.id, g.x + 85, 130) +
+      var pos = TIER_POS[t.id] || { x: 15, tone: "edge" };
+      var cx = pos.x + TIER_W / 2;
+      var titleY = TIER_Y + 24;
+      svg += '<g class="ls-node tier tier--' + esc(pos.tone) + '" data-tier="' + esc(t.id) + '">' +
+        '<rect class="tier-box" x="' + pos.x + '" y="' + TIER_Y + '" width="' + TIER_W + '" height="' + TIER_H + '" rx="14"/>' +
+        '<text class="tier-title" x="' + cx + '" y="' + titleY + '" text-anchor="middle">' + esc((t.no ? t.no + ". " : "") + (t.label || "")) + "</text>" +
+        '<text class="tier-en" x="' + cx + '" y="' + (titleY + 15) + '" text-anchor="middle">' + esc(t.en || "") + "</text>" +
+        tierIcon(t.id, cx, TIER_Y + 92) +
+        '<text class="tier-cap tier-cap--b" x="' + cx + '" y="' + (TIER_Y + TIER_H - 26) + '" text-anchor="middle">' + esc((t.captions && t.captions[0]) || "") + "</text>" +
+        '<text class="tier-cap" x="' + cx + '" y="' + (TIER_Y + TIER_H - 11) + '" text-anchor="middle">' + esc((t.captions && t.captions[1]) || "") + "</text>" +
         "</g>";
     });
-    // Các đường nối giữa 4 khung (mũi tên →)
-    [180, 370, 560].forEach(function (x) {
-      svg += '<path d="M' + (x - 2) + ' 140H' + (x + 16) + '" class="s-link"/><path d="M' + (x + 11) + ' 135l6 5-6 5" class="s-link"/>';
-    });
-    // Đường đi của gói tin + gói tin (được JS đặt transform theo từng frame)
-    svg += '<path id="ls-tier-path" d="M95 146H670" fill="none" stroke="none"/>' +
-      '<g class="ls-pkt" id="ls-tier-pkt"><rect x="-26" y="-11" width="52" height="22" rx="6"/><text x="0" y="3.5" text-anchor="middle">GÓI TIN</text></g>';
-    // Chú thích chiều dữ liệu
-    svg += '<text x="380" y="262" class="s-label--sm" text-anchor="middle">Máy gửi ──► mạng truy cập ──► lõi mạng (router) ──► máy chủ đích</text>';
-    svg += "</svg>";
-
-    mount(stage, svg);
-    var root = stage.querySelector(".ls-int__stage");
-    var svgEl = root.querySelector("svg");
+    // Gói tin chạy bên dưới 4 hộp theo đường ngang
+    svg += '<path id="ls-tier-path" d="M60 208H730" fill="none" stroke="none"/>' +
+      '<path d="M60 208H730" class="s-link s-link--dash" stroke-width="1.5"/>' +
+      '<g class="ls-pkt" id="ls-tier-pkt"><rect x="-24" y="-10" width="48" height="20" rx="10"/><text x="0" y="3.5" text-anchor="middle">GÓI TIN</text></g>' +
+      "</svg>";
+    var box = mount(stage, svg);
+    var svgEl = box.querySelector("svg");
     var path = svgEl.querySelector("#ls-tier-path");
     var pkt = svgEl.querySelector("#ls-tier-pkt");
     var len = path.getTotalLength();
 
-    // Thanh công cụ: nút Play/Pause + gợi ý
-    var bar = document.createElement("div");
-    bar.className = "ls-int__toolbar";
-    bar.innerHTML = '<div class="ls-int__btns"><button type="button" class="ls-play" id="ls-tier-play" aria-pressed="false"></button></div>' +
-      '<span class="ls-int__hint">Bấm vào từng tầng để xem giải thích</span>';
-    root.appendChild(bar);
-    var btn = bar.querySelector("#ls-tier-play");
+    // Nút Tạm dừng / Chạy gói tin nằm ở góc phải tiêu đề khối (mockup: pill cam)
+    var btn = mk("button", "ls-play", "");
+    btn.type = "button";
+    btn.setAttribute("aria-pressed", "false");
+    if (aside) aside.appendChild(btn); else box.appendChild(btn);
 
-    // Đặt gói tin theo tiến độ p ∈ [0, 1] trên đường đi
     function place(p) {
       var pt = path.getPointAtLength(len * p);
       pkt.setAttribute("transform", "translate(" + pt.x.toFixed(1) + "," + pt.y.toFixed(1) + ")");
     }
-
-    var progress = 0, last = 0, raf = null, dur = 5200;
+    var progress = 0, last = 0, raf = null, dur = 5600;
     function frame(ts) {
       if (last) progress = (progress + (ts - last) / dur) % 1;
       last = ts;
@@ -149,55 +144,30 @@
       if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); }
       if (!on && raf) { cancelAnimationFrame(raf); raf = null; }
       btn.setAttribute("aria-pressed", String(on));
-      btn.innerHTML = on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>Tạm dừng' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Chạy gói tin';
+      btn.classList.toggle("is-playing", on);
+      btn.innerHTML = on
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>Tạm dừng gói tin'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Chạy gói tin';
     }
     btn.onclick = function () { setPlaying(!raf); };
     place(0);
-    // Tôn trọng người dùng giảm chuyển động: mặc định dừng, họ tự bấm chạy
-    setPlaying(!reduceMotion);
+    setPlaying(!reduceMotion);   // tôn trọng prefers-reduced-motion: mặc định dừng
 
-    // Chọn tầng → tô đậm tầng đó + hiện giải thích ở panel
+    // Bấm từng tầng → tô đậm hộp đó + hiện giải thích ở panel dưới sơ đồ
     var show = makePanel(stage);
     var nodes = svgEl.querySelectorAll("[data-tier]");
     function select(id, g) {
       Array.prototype.forEach.call(nodes, function (n) { n.classList.toggle("is-active", n === g); });
       var t = tiers.filter(function (x) { return x.id === id; })[0];
-      if (t) show(t);
+      if (t) show({ name: t.name || t.label, desc: t.desc });
     }
-    bindNodes(svgEl, "data-tier", tiers, select);
+    bindNodes(svgEl, "data-tier", tiers.map(function (t) { return { id: t.id, name: t.name || t.label }; }), select);
     if (nodes[0]) select(tiers[0] && tiers[0].id, nodes[0]);
   }
 
   /* =====================================================================
-     2. CHUYỂN MẠCH GÓI vs CHUYỂN MẠCH KÊNH + công thức + slider nhị thức
+     2. CHUYỂN MẠCH GÓI vs CHUYỂN MẠCH KÊNH — tab + thanh liên kết + slider p + 2 ô kết quả + công thức
      ===================================================================== */
-  function switchVisual(mode) {
-    // Sơ đồ: Máy gửi — R1 — R2 — Máy nhận (trục ngang), gói tin chạy bằng animateMotion
-    var nodes = [[26, 92, 96, 56, "Máy gửi"], [250, 84, 80, 72, "Router 1"], [430, 84, 80, 72, "Router 2"], [638, 92, 96, 56, "Máy nhận"]];
-    var s = '<svg viewBox="0 0 760 205" role="img" aria-label="Sơ đồ ' + (mode === "packet" ? "chuyển mạch gói" : "chuyển mạch kênh") + '">';
-    s += '<path d="M122 120H250M330 120H430M510 120H638" class="s-link' + (mode === "circuit" ? "" : "") + '"' + (mode === "circuit" ? ' style="stroke-width:8;opacity:.35"' : "") + "/>";
-    if (mode === "circuit") {
-      // Kênh riêng: đường đậm nét liền + nhãn "kênh dành riêng"
-      s += '<path d="M122 120H638" stroke="#14b8a6" stroke-width="3" stroke-dasharray="10 6" fill="none"/>';
-      s += '<text x="380" y="192" class="s-label--sm" text-anchor="middle">Kênh riêng được giữ suốt cuộc gọi (dù im lặng)</text>';
-    } else {
-      // 3 gói tin chạy nối tiếp trên cùng một đường (dùng animateMotion)
-      var d = "M122 120H638";
-      [0, 1.4, 2.8].forEach(function (begin, i) {
-        s += '<g class="ls-pkt"><rect x="-18" y="-9" width="36" height="18" rx="4"/>' +
-          '<animateMotion dur="4.2s" begin="-' + begin + 's" repeatCount="indefinite" path="' + d + '"/>' +
-          '<text x="0" y="3.5" text-anchor="middle">G' + (i + 1) + "</text></g>";
-      });
-      s += '<text x="380" y="192" class="s-label--sm" text-anchor="middle">Các gói tin dùng chung liên kết, chờ nhau ở hàng đợi router</text>';
-    }
-    nodes.forEach(function (n) {
-      s += '<rect x="' + n[0] + '" y="' + n[1] + '" width="' + n[2] + '" height="' + n[3] + '" rx="12" class="s-node"/>' +
-        '<text x="' + (n[0] + n[2] / 2) + '" y="' + (n[1] + n[3] / 2 + 4) + '" class="s-label" text-anchor="middle">' + n[4] + "</text>";
-    });
-    s += "</svg>";
-    return s;
-  }
-
   // ln(n!) bằng cộng log — tránh tràn số khi N lớn
   function logFact(n) { var s = 0; for (var i = 2; i <= n; i++) s += Math.log(i); return s; }
 
@@ -212,6 +182,13 @@
     return s;
   }
 
+  // Số user tối đa N mà P(X > 10) < limit (ngưỡng nghẽn chấp nhận được) với xác suất hoạt động p
+  function maxUsers(p, limit) {
+    var best = 0;
+    for (var k = 5; k <= 200; k++) { if (binomTail(k, p, 10) < limit) best = k; else break; }
+    return best;
+  }
+
   var SUP = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻" };
   function sup(n) { return String(n).split("").map(function (c) { return SUP[c] || c; }).join(""); }
   function fmtProb(v) {
@@ -220,40 +197,51 @@
     return v.toFixed(5).replace(".", ",").replace(/,?0+$/, "");
   }
 
+  // Thanh minh họa "Liên kết chung 1 Mbps": chia thành các khối màu (mỗi khối = 1 user đang truyền)
+  function linkBar(mode) {
+    var bar = mk("div", "ls-bar");
+    var head = mk("div", "ls-bar__head");
+    head.appendChild(mk("span", "", mode.barLabel || ""));
+    bar.appendChild(head);
+    var track = mk("div", "ls-bar__track");
+    // packet: 10 user dùng chung theo xác suất (khối rộng hẹp khác nhau) · circuit: 10 kênh cố định 100 kbps
+    var widths = mode.id === "circuit" ? [10, 10, 10, 10, 10, 10, 10, 10, 10, 10] : [4, 9, 2, 12, 6, 3, 10, 5, 8, 4, 7, 3, 11, 6];
+    widths.forEach(function (w, i) {
+      var seg = mk("i", "ls-bar__seg" + (i % 2 ? " is-alt" : ""));
+      seg.style.flexGrow = String(w);
+      track.appendChild(seg);
+    });
+    bar.appendChild(track);
+    if (mode.caption) bar.appendChild(mk("p", "ls-bar__cap", mode.caption));
+    return bar;
+  }
+
   function buildSwitchCompare(stage, block) {
     var modes = block.modes || [];
-    var tabs = document.createElement("div");
-    tabs.className = "ls-tabs";
+    var tabs = mk("div", "ls-tabs");
     tabs.setAttribute("role", "tablist");
     tabs.setAttribute("aria-label", block.title || "Chọn chế độ chuyển mạch");
     stage.appendChild(tabs);
 
-    var visual = document.createElement("div");
-    visual.className = "ls-sw__visual";
-    stage.appendChild(visual);
-
-    var panel = document.createElement("div");
-    panel.className = "ls-sw__panel";
-    stage.appendChild(panel);
+    var descBox = mk("div", "ls-sw__desc");
+    stage.appendChild(descBox);
+    var barBox = mk("div", "ls-sw__bar");
+    stage.appendChild(barBox);
 
     var btns = [];
     function select(idx) {
       var m = modes[idx];
       btns.forEach(function (b, j) { b.setAttribute("aria-selected", String(j === idx)); b.tabIndex = j === idx ? 0 : -1; });
-      visual.innerHTML = switchVisual(m.id);
-      panel.textContent = "";
-      var h3 = document.createElement("h3");
-      h3.textContent = m.heading || m.label;
-      panel.appendChild(h3);
-      panel.appendChild(B.para(m.desc));
-      panel.appendChild(B.listEl(m.items));
+      descBox.textContent = "";
+      descBox.appendChild(B.para(m.desc || ""));
+      if (m.items && m.items.length) descBox.appendChild(B.listEl(m.items));
+      barBox.textContent = "";
+      barBox.appendChild(linkBar(m));
     }
     modes.forEach(function (m, i) {
-      var b = document.createElement("button");
+      var b = mk("button", "ls-tabs__btn", m.label);
       b.type = "button";
-      b.className = "ls-tabs__btn";
       b.setAttribute("role", "tab");
-      b.textContent = m.label;
       b.onclick = function () { select(i); };
       b.onkeydown = function (e) {
         if (e.key === "ArrowRight") { select((i + 1) % modes.length); btns[(i + 1) % modes.length].focus(); e.preventDefault(); }
@@ -264,142 +252,129 @@
     });
     if (modes.length) select(0);
 
-    // Công thức store-and-forward: d_trans = L / R, kèm 2 ô nhập L (bit) và R (Mbps)
-    var f = block.formula;
-    if (f) {
-      var fbox = document.createElement("div");
-      fbox.className = "ls-formula";
-      fbox.innerHTML = '<p class="ls-formula__title">' + esc(f.title) + "</p>" +
-        '<span class="ls-formula__expr">d_trans = L / R</span>' +
-        '<div id="ls-formula-desc"></div>' +
-        '<div class="ls-calc">' +
-        '<label>L – kích thước gói (bit)<input type="number" id="ls-f-l" min="1" step="1" inputmode="numeric" value="' + (f.defaults && f.defaults.L || 1500) + '"></label>' +
-        '<label>R – tốc độ liên kết (Mbps)<input type="number" id="ls-f-r" min="0.1" step="0.1" inputmode="decimal" value="' + (f.defaults && f.defaults.R || 10) + '"></label>' +
-        '<span class="ls-calc__out" id="ls-f-out" aria-live="polite"></span>' +
-        "</div>";
-      stage.appendChild(fbox);
-      B.appendRich(fbox.querySelector("#ls-formula-desc"), f.desc);
-      var inL = fbox.querySelector("#ls-f-l"), inR = fbox.querySelector("#ls-f-r"), out = fbox.querySelector("#ls-f-out");
-      function calc() {
-        var L = parseFloat(inL.value), Rmbps = parseFloat(inR.value);
-        if (!(L > 0) || !(Rmbps > 0)) { out.innerHTML = "Nhập L, R &gt; 0"; return; }
-        var sec = L / (Rmbps * 1e6);
-        var txt = sec < 0.001 ? (sec * 1e6).toFixed(0).replace(".", ",") + " µs" : (sec * 1000).toFixed(2).replace(".", ",") + " ms";
-        out.innerHTML = "d_trans = " + txt + " <small>" + (f.unit || "") + "</small>";
-      }
-      inL.addEventListener("input", calc);
-      inR.addEventListener("input", calc);
-      calc();
-    }
-
-    // Slider nhị thức: p (xác suất user hoạt động) và N (số user) → P(X > 10), kèm N tối đa đạt ngưỡng
+    // Slider nhị thức: p = xác suất 1 người hoạt động → số user tối đa của Packet vs Circuit
     var pr = block.prob;
     if (pr) {
-      var pbox = document.createElement("div");
-      pbox.className = "ls-prob";
-      pbox.innerHTML = '<h4>' + esc(pr.title) + "</h4>" +
+      var pbox = mk("div", "ls-prob");
+      pbox.innerHTML = "<h4>" + esc(pr.title) + "</h4>" +
+        '<div class="ls-prob__hint"><span>' + esc(pr.hint || "Thử kéo slider") + "</span></div>" +
         '<div id="ls-prob-desc"></div>' +
         '<div class="ls-prob__formula">' + esc(pr.formula) + "</div>" +
-        '<p>' + esc(pr.target) + "</p>" +
-        '<div class="ls-sliders">' +
-        '<div class="ls-slider"><div class="ls-slider__row"><label for="ls-prob-p">Xác suất hoạt động p</label><output id="ls-prob-p-out"></output></div>' +
+        '<div class="ls-slider"><div class="ls-slider__row"><label for="ls-prob-p">' + esc(pr.sliderLabel || "Xác suất hoạt động p") + '</label><output id="ls-prob-p-out"></output></div>' +
         '<input type="range" id="ls-prob-p" min="0.01" max="0.5" step="0.01" value="0.1"></div>' +
-        '<div class="ls-slider"><div class="ls-slider__row"><label for="ls-prob-n">Số user N</label><output id="ls-prob-n-out"></output></div>' +
-        '<input type="range" id="ls-prob-n" min="5" max="60" step="1" value="35"></div>' +
+        '<div class="ls-results">' +
+        '<div class="ls-result ls-result--circuit"><h5 id="ls-res-circuit-title"></h5><b class="ls-result__big" id="ls-res-circuit-big"></b><p id="ls-res-circuit-desc"></p></div>' +
+        '<div class="ls-result ls-result--packet"><h5 id="ls-res-packet-title"></h5><b class="ls-result__big" id="ls-res-packet-big"></b><p id="ls-res-packet-desc"></p></div>' +
         "</div>" +
-        '<div class="ls-prob__result"><span>P(X &gt; 10) = <span class="ls-prob__num" id="ls-prob-val"></span></span><span class="ls-prob__verdict" id="ls-prob-verdict"></span></div>' +
         '<p class="ls-prob__note" id="ls-prob-note"></p>';
       stage.appendChild(pbox);
       B.appendRich(pbox.querySelector("#ls-prob-desc"), pr.desc);
-
-      var pIn = pbox.querySelector("#ls-prob-p"), nIn = pbox.querySelector("#ls-prob-n");
-      var pOut = pbox.querySelector("#ls-prob-p-out"), nOut = pbox.querySelector("#ls-prob-n-out");
-      var val = pbox.querySelector("#ls-prob-val"), verdict = pbox.querySelector("#ls-prob-verdict"), note = pbox.querySelector("#ls-prob-note");
-      var LIMIT = 0.0004;
+      var pIn = pbox.querySelector("#ls-prob-p");
+      var pOut = pbox.querySelector("#ls-prob-p-out");
+      var limit = pr.limit || 0.0004;
+      var c = pr.circuit || {}, pk = pr.packet || {};
+      pbox.querySelector("#ls-res-circuit-title").textContent = c.title || "";
+      pbox.querySelector("#ls-res-circuit-big").textContent = c.big || "";
+      pbox.querySelector("#ls-res-circuit-desc").textContent = c.desc || "";
+      pbox.querySelector("#ls-res-packet-title").textContent = pk.title || "";
       function update() {
-        var p = parseFloat(pIn.value), N = parseInt(nIn.value, 10);
-        var P = binomTail(N, p, 10);
-        pOut.textContent = p.toFixed(2).replace(".", ",");
-        nOut.textContent = N;
-        val.textContent = fmtProb(P);
-        var ok = P < LIMIT;
-        verdict.className = "ls-prob__verdict " + (ok ? "is-ok" : "is-bad");
-        verdict.textContent = ok ? "✓ Đạt ngưỡng" : "✗ Vượt ngưỡng";
-        // N tối đa đạt ngưỡng P(X > 10) < 0,0004 với p hiện tại
-        var best = 0;
-        for (var k = 5; k <= 200; k++) { if (binomTail(k, p, 10) < LIMIT) best = k; else break; }
-        note.textContent = "Với p = " + p.toFixed(2).replace(".", ",") + ", số user tối đa đạt P(X > 10) < 0,0004 là N = " + (best || "—") + ". " + (pr.note || "");
+        var p = parseFloat(pIn.value);
+        var n = maxUsers(p, limit);
+        pOut.textContent = Math.round(p * 100) + "%";
+        pbox.querySelector("#ls-res-packet-big").textContent = n + " user";
+        var times = (n / 10).toFixed(1).replace(".", ",");
+        pbox.querySelector("#ls-res-packet-desc").textContent = String(pk.desc || "").replace(/\{\{x\}\}/g, times) + " (P(X > 10) ≈ " + fmtProb(binomTail(n, p, 10)) + " tại N = " + n + ")";
+        pbox.querySelector("#ls-prob-note").textContent = pr.note || "";
       }
       pIn.addEventListener("input", update);
-      nIn.addEventListener("input", update);
       update();
+    }
+
+    // Hộp công thức Store-and-Forward
+    var f = block.formula;
+    if (f) {
+      var fbox = mk("div", "ls-formula");
+      fbox.innerHTML = '<p class="ls-formula__title">' + esc(f.title) + "</p>" +
+        '<span class="ls-formula__expr">d_trans = L / R</span>' +
+        '<div id="ls-formula-desc"></div>';
+      stage.appendChild(fbox);
+      B.appendRich(fbox.querySelector("#ls-formula-desc"), f.desc);
     }
   }
 
   /* =====================================================================
-     3. SƠ ĐỒ PHÂN CẤP ISP (Tier-1 + Peering → Tier-2 → IXP → Content → Access)
+     3. SƠ ĐỒ PHÂN CẤP ISP — tím (Tier-1/Peering) · xanh dương (Tier-2, IXP, Content) · xanh lá (Access, ĐH, DN, 4G/5G)
      ===================================================================== */
-  // Tọa độ các khối [x, y, w, h] và nhãn ngắn trong sơ đồ (tên đầy đủ + giải thích lấy từ db)
+  // [x, y, w, h] + id node trong db + nhãn ngắn trong sơ đồ (tên đầy đủ & giải thích lấy từ db)
   var ISP_BOX = {
-    tier1a: { x: 90, y: 26, w: 200, h: 54, id: "tier1", text: "Tier-1 ISP A" },
-    tier1b: { x: 470, y: 26, w: 200, h: 54, id: "tier1", text: "Tier-1 ISP B" },
-    peering: { x: 344, y: 40, w: 72, h: 26, id: "peering", text: "Peering", pill: true },
-    tier2: { x: 290, y: 132, w: 180, h: 54, id: "tier2", text: "Tier-2 ISP" },
-    ixp: { x: 566, y: 132, w: 150, h: 54, id: "ixp", text: "IXP" },
-    content: { x: 60, y: 236, w: 210, h: 54, id: "content", text: "Content Provider / CDN" },
-    access: { x: 420, y: 236, w: 190, h: 54, id: "access", text: "Access ISP" }
+    tier1a: { x: 60, y: 10, w: 200, h: 42, id: "tier1", text: "Tier-1 ISP A", tone: "purple" },
+    tier1b: { x: 500, y: 10, w: 200, h: 42, id: "tier1", text: "Tier-1 ISP B", tone: "purple" },
+    peering: { x: 346, y: 19, w: 68, h: 24, id: "peering", text: "Peering", tone: "purple", pill: true },
+    tier2: { x: 30, y: 96, w: 210, h: 42, id: "tier2", text: "Tier-2 / Regional ISP", tone: "blue" },
+    ixp: { x: 275, y: 96, w: 210, h: 42, id: "ixp", text: "IXP (Internet Exchange Point)", tone: "blue" },
+    content: { x: 520, y: 96, w: 210, h: 42, id: "content", text: "Content Provider (CDN)", tone: "blue" },
+    access: { x: 25, y: 186, w: 170, h: 40, id: "access", text: "Access ISP (Nhà mạng)", tone: "green" },
+    edu: { x: 210, y: 186, w: 128, h: 40, id: "edu", text: "Mạng Đại học", tone: "green" },
+    corp: { x: 353, y: 186, w: 116, h: 40, id: "corp", text: "Doanh nghiệp", tone: "green" },
+    mobile: { x: 484, y: 186, w: 150, h: 40, id: "mobile", text: "Trạm 4G/5G", tone: "green" }
   };
-  // Các đường nối: xuất phát/đến đúng tâm cạnh của từng khối (tâm các khối: Tier-1 A 190,53 · B 570,53 · Tier-2 380,159 · IXP 641,159 · Content 165,263 · Access 515,263)
+  // Đường nối: xuất phát/đến đúng tâm cạnh các hộp (tâm cột: tier1a 160,31 · tier1b 600,31 · tier2 135,117 · IXP 380,117 · Content 625,117)
   var ISP_EDGES = [
-    ["M290 53H344", "peering"], ["M416 53H470", "peering"],
-    ["M190 80C190 108 300 108 344 132", "tier1"], ["M570 80C570 108 460 108 416 132", "tier1"],
-    ["M470 159H566", "ixp"],
-    ["M270 263C360 263 480 212 566 172", "content"],
-    ["M515 236C515 214 610 212 641 186", "access"], ["M420 263C390 246 381 220 381 186", "access"],
-    ["M515 290V308", "access"]
+    ["M260 31H346", "peering"], ["M414 31H500", "peering"],
+    ["M130 52C130 72 130 76 130 96", "tier1"],
+    ["M210 52C245 76 320 76 360 96", "tier1"],
+    ["M560 52C525 76 450 76 400 96", "tier1"],
+    ["M630 52C630 72 625 76 625 96", "tier1"],
+    ["M110 138C110 160 108 166 108 186", "tier2"],
+    ["M160 138C190 160 250 166 274 186", "tier2"],
+    ["M375 138C390 160 405 166 411 186", "ixp"],
+    ["M615 138C610 160 580 166 560 186", "content"]
   ];
+  // Thứ tự node trong db (để gắn aria-label theo id)
+  var ISP_LABELS = { tier1: "Tier-1 ISP", peering: "Peering", tier2: "Tier-2 / Regional ISP", ixp: "IXP (Internet Exchange Point)", content: "Content Provider Network", access: "Access ISP", edu: "Mạng Đại học", corp: "Doanh nghiệp", mobile: "Trạm 4G/5G" };
 
   function buildIspHierarchy(stage, block) {
     var nodes = block.nodes || [];
-    var svg = '<svg viewBox="0 0 760 330" role="img" aria-label="' + esc(block.title || "Sơ đồ phân cấp ISP") + '">';
-    // Đường nối
+    var svg = '<svg viewBox="0 0 760 238" role="img" aria-label="' + esc(block.title || "Sơ đồ phân cấp ISP") + '">';
     ISP_EDGES.forEach(function (e) {
-      svg += '<path d="' + e[0] + '" class="s-link" data-edge="' + e[1] + '"/>';
+      svg += '<path d="' + e[0] + '" class="s-link isp-edge" data-edge="' + e[1] + '"/>';
     });
-    // Khối (mỗi khối trỏ tới id trong db; tier1 có 2 khối cùng data-node="tier1")
     Object.keys(ISP_BOX).forEach(function (key) {
       var b = ISP_BOX[key];
-      var cls = b.pill ? "s-node--soft" : "s-node fill-box";
-      svg += '<g class="ls-node" data-node="' + b.id + '">' +
-        '<rect x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" rx="' + (b.pill ? 13 : 13) + '" class="' + cls + '"/>' +
-        '<text x="' + (b.x + b.w / 2) + '" y="' + (b.y + b.h / 2 + (b.pill ? 3.5 : 4)) + '" class="' + (b.pill ? "s-label--sm" : "s-label") + '" text-anchor="middle">' + esc(b.text) + "</text>" +
+      var cy = b.y + b.h / 2;
+      svg += '<g class="ls-node isp-node tone--' + b.tone + '" data-node="' + b.id + '">' +
+        '<rect class="isp-box" x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" rx="' + (b.pill ? 12 : 10) + '"/>' +
+        '<text class="isp-text' + (b.pill ? " isp-text--pill" : "") + '" x="' + (b.x + b.w / 2) + '" y="' + (cy + 4) + '" text-anchor="middle">' + esc(b.text) + "</text>" +
         "</g>";
     });
-    // Chú thích mũi tên quan hệ: nhà cung cấp / khách hàng (đặt giữa đường nối Tier-1 ↔ Tier-2)
-    svg += '<text x="262" y="106" class="s-label--sm" text-anchor="middle">trả tiền cho</text>';
-    svg += '<text x="498" y="106" class="s-label--sm" text-anchor="middle">trả tiền cho</text>';
-    // Người dùng cuối (không bấm được)
-    svg += '<text x="515" y="324" class="s-label" text-anchor="middle">Người dùng cuối</text>';
     svg += "</svg>";
+    var box = mount(stage, svg);
+    var svgEl = box.querySelector("svg");
 
-    mount(stage, svg);
-    var root = stage.querySelector(".ls-int__stage");
-    var svgEl = root.querySelector("svg");
+    // 3 thẻ thông tin (node có "card": true trong db): Tier-1 ISP · IXP · Content Provider Network
+    var cardNodes = nodes.filter(function (n) { return n.card; });
+    if (cardNodes.length) {
+      var cards = mk("div", "ls-isp-cards");
+      cardNodes.forEach(function (n) {
+        var c = mk("div", "ls-isp-card");
+        c.appendChild(mk("h4", "", n.name));
+        c.appendChild(B.para(n.desc || ""));
+        cards.appendChild(c);
+      });
+      stage.appendChild(cards);
+    }
+
+    // Bấm vào khối → tô đậm khối + đường nối liên quan + hiện giải thích ở panel
     var show = makePanel(stage);
     var nodesEls = svgEl.querySelectorAll("[data-node]");
     var edges = svgEl.querySelectorAll("[data-edge]");
-
     function select(id) {
       Array.prototype.forEach.call(nodesEls, function (n) { n.classList.toggle("is-active", n.getAttribute("data-node") === id); });
-      Array.prototype.forEach.call(edges, function (e) {
-        e.classList.toggle("is-active", e.getAttribute("data-edge") === id);
-        e.style.strokeWidth = e.getAttribute("data-edge") === id ? "3" : "";
-        e.style.stroke = e.getAttribute("data-edge") === id ? "var(--ls-svg-accent)" : "";
-      });
+      Array.prototype.forEach.call(edges, function (e) { e.classList.toggle("is-active", e.getAttribute("data-edge") === id); });
       var n = nodes.filter(function (x) { return x.id === id; })[0];
       if (n) show(n);
     }
-    bindNodes(svgEl, "data-node", nodes, select);
+    bindNodes(svgEl, "data-node", nodes.map(function (n) { return { id: n.id, name: n.name || ISP_LABELS[n.id] || n.id }; }), select);
     if (nodes[0]) select(nodes[0].id);
   }
 

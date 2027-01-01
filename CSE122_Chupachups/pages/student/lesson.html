@@ -52,36 +52,40 @@
       <!-- Trạng thái 4: Bài học -->
       <article id="lesson" hidden>
         <header class="ls-hero">
-          <p class="ls-hero__crumb"><a href="student-dashboard.html#h-path" id="ls-crumb">← Lộ trình học phần</a></p>
-          <div class="ls-hero__pills">
-            <span class="ls-hero__chap" id="ls-chapter-pill"></span>
-            <span class="ls-badge ls-badge--type" id="ls-type"></span>
-            <span class="ls-badge ls-badge--dur" id="ls-dur"></span>
-            <span class="ls-badge ls-badge--level" id="ls-level"></span>
+          <div class="ls-hero__main">
+            <div class="ls-hero__top">
+              <span class="ls-hero__chap" id="ls-chapter-pill"></span>
+              <div class="ls-steps__dots" id="ls-steps" role="list" aria-label="Tiến độ các bài trong chương"></div>
+              <span class="sr-only" id="ls-steps-label"></span>
+            </div>
+            <h1 id="ls-title"></h1>
+            <p class="ls-hero__desc" id="ls-sub"></p>
+            <div class="ls-hero__badges">
+              <span class="ls-badge ls-badge--type" id="ls-type"></span>
+              <span class="ls-badge ls-badge--dur" id="ls-dur"></span>
+              <span class="ls-badge ls-badge--level" id="ls-level"></span>
+              <span class="ls-badge ls-badge--book" id="ls-book"></span>
+            </div>
           </div>
-          <h1 id="ls-title"></h1>
-          <p class="ls-hero__sub" id="ls-sub"></p>
-          <div class="ls-steps">
-            <div class="ls-steps__dots" id="ls-steps" role="list" aria-label="Các bài trong chương"></div>
-            <span class="ls-steps__label" id="ls-steps-label"></span>
+          <div class="ls-hero__side">
+            <a class="ls-hero__back" id="ls-crumb" href="student-dashboard.html#h-path">← Về lộ trình học phần</a>
+            <svg class="ls-hero__art" viewBox="0 0 260 150" aria-hidden="true">
+              <path d="M28 34L122 78M122 78L208 26M122 78L232 112M122 78L158 124M158 124L232 112M208 26L232 112M28 34L158 124" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/>
+              <path d="M122 78L158 124" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 4" opacity=".55"/>
+              <circle cx="28" cy="34" r="5" fill="currentColor"/><circle cx="122" cy="78" r="6" fill="currentColor"/><circle cx="208" cy="26" r="5" fill="currentColor"/><circle cx="232" cy="112" r="5" fill="currentColor"/><circle cx="158" cy="124" r="4" fill="currentColor" opacity=".8"/>
+            </svg>
           </div>
         </header>
 
         <div class="ls-layout">
-          <!-- Cột chính -->
+          <!-- Cột chính: các khối nội dung render động từ lesson.blocks -->
           <div class="ls-main">
             <div id="ls-blocks"></div>
 
-            <section class="ls-card ls-practice" id="ls-practice" aria-labelledby="ls-practice-title">
-              <div class="ls-block__head"><h2 class="ls-block__title" id="ls-practice-title">Luyện tập</h2></div>
-              <p class="ls-practice__intro">Bài tập và công cụ thực hành cùng chương — làm xong điểm sẽ đồng bộ về Bảng điều khiển sinh viên.</p>
-              <div id="ls-practice-body"></div>
-            </section>
-
             <footer class="ls-foot" aria-label="Điều hướng bài học">
-              <a id="ls-prev" class="ls-foot__btn" hidden><small>← Bài trước</small><span class="ls-foot__name"></span></a>
+              <a id="ls-prev" class="ls-foot__btn" hidden><span class="ls-foot__name"></span></a>
               <button class="ls-done" id="ls-done" type="button" aria-pressed="false"></button>
-              <a id="ls-next" class="ls-foot__btn ls-foot__btn--next" hidden><small>Bài sau →</small><span class="ls-foot__name"></span></a>
+              <a id="ls-next" class="ls-foot__btn ls-foot__btn--next" hidden><span class="ls-foot__name"></span></a>
             </footer>
           </div>
 
@@ -93,16 +97,21 @@
             </nav>
 
             <section class="ls-card ls-quiz" id="ls-quiz-card" aria-labelledby="ls-quiz-title">
-              <h2 class="ls-side__title" id="ls-quiz-title">Quiz kiểm tra nhanh</h2>
+              <div class="ls-side__head">
+                <h2 class="ls-side__title" id="ls-quiz-title">Kiểm tra nhanh</h2>
+                <span class="ls-quiz__badge" id="ls-quiz-badge"></span>
+              </div>
               <div id="ls-quiz"></div>
             </section>
 
             <section class="ls-card ls-notes" aria-labelledby="ls-notes-title">
-              <h2 class="ls-side__title" id="ls-notes-title">Ghi chú của tôi</h2>
-              <textarea class="form-control ls-notes__input" id="ls-notes-input" rows="5" placeholder="Ghi lại ý chính, công thức, câu hỏi của em…" aria-describedby="ls-notes-status"></textarea>
+              <div class="ls-side__head">
+                <h2 class="ls-side__title" id="ls-notes-title">Ghi chú của bạn</h2>
+                <span class="ls-notes__status" id="ls-notes-status" role="status">Tự động lưu</span>
+              </div>
+              <textarea class="form-control ls-notes__input" id="ls-notes-input" rows="4" placeholder="Ghi lại ý khóa học của bài học hôm nay…" aria-label="Ghi chú của bạn"></textarea>
               <div class="ls-notes__foot">
-                <span class="ls-notes__status" id="ls-notes-status" role="status"></span>
-                <button class="ls-linkbtn" id="ls-notes-clear" type="button">Xóa ghi chú</button>
+                <button class="ls-linkbtn" id="ls-notes-clear" type="button" hidden>Xóa ghi chú</button>
               </div>
             </section>
           </aside>

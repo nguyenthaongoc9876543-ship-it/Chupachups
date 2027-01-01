@@ -1,12 +1,13 @@
-/* NetWiz – lesson-blocks.js: bộ renderer cho schema "blocks" của bài học (db.json)
-   Mỗi block có { id, type, title, ... }. Các kiểu block dùng chung cho mọi bài học:
-   - text     : đoạn văn + dòng gạch đầu dòng "•" (đọc từ trường text)
-   - lead     : đoạn mở đầu nổi bật
-   - tabs     : tab chuyển đổi (vd. Nuts & Bolts / Services) + hộp ghi chú Protocol
-   - table    : bảng so sánh (cuộn ngang trên mobile)
-   - glossary : tổng kết từ khóa (dl)
+/* NetWiz – lesson-blocks.js: renderer cho schema "blocks" của bài học (db.json) — bố cục theo mockup
+   Mỗi block: { id, type, eyebrow?, title, toc?, ... }
+   Các kiểu dùng chung cho mọi bài học:
+   - text       : đoạn văn + dòng gạch đầu dòng "•" (đọc từ trường text)
+   - lead       : đoạn mở đầu nổi bật
+   - tabs       : tab chuyển đổi + đoạn văn + lưới mini-card + hộp "Giao thức" 2 cột
+   - table      : bảng so sánh; ô có thể là chuỗi hoặc { text, tone } → pill màu
+   - glossary   : chip từ khóa + thẻ luyện tập (từ exercises của chương truyền vào ctx + block.practice)
    - interactive: sơ đồ tương tác — phần vẽ nằm ở lesson-diagrams.js (NetWizLessonBlocks.interactive[kind])
-   Hàm chính: NetWizLessonBlocks.render(block) → phần tử DOM (section.ls-card.ls-block) */
+   Hàm chính: NetWizLessonBlocks.render(block, ctx) → section.ls-card.ls-block */
 (function () {
   "use strict";
 
@@ -14,7 +15,7 @@
     return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  // Chèn chữ có **đậm** và `code` vào một phần tử mà vẫn an toàn (esc trước, rồi mới thay thẻ)
+  // Chèn chữ có **đậm** và `code` vào một phần tử (esc trước rồi mới thay thẻ → an toàn XSS)
   function appendRich(el, text) {
     var parts = String(text == null ? "" : text).split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
     parts.forEach(function (part) {
@@ -57,20 +58,37 @@
     return sec;
   }
 
+  // Đầu khối: trái = eyebrow + tiêu đề, phải = chỗ gắn tab / nút (trả về phần tử aside)
   function head(block, tag) {
     var h = document.createElement("div");
     h.className = "ls-block__head";
-    var t = document.createElement(tag || "h2");
-    t.className = "ls-block__title";
-    t.textContent = block.title || "";
-    h.appendChild(t);
-    return h;
+    var titles = document.createElement("div");
+    titles.className = "ls-block__titles";
+    if (block.eyebrow) {
+      var e = document.createElement("p");
+      e.className = "ls-eyebrow";
+      e.textContent = block.eyebrow;
+      titles.appendChild(e);
+    }
+    if (block.title) {
+      var t = document.createElement(tag || "h2");
+      t.className = "ls-block__title";
+      t.textContent = block.title;
+      titles.appendChild(t);
+    }
+    h.appendChild(titles);
+    var aside = document.createElement("div");
+    aside.className = "ls-block__aside";
+    h.appendChild(aside);
+    return { el: h, aside: aside };
   }
 
   /* ---------- Kiểu text: đoạn văn + gạch đầu dòng "•" ---------- */
   function renderText(block) {
     var sec = section(block);
-    if (block.title) sec.appendChild(head(block));
+    var hd = head(block);
+    if (hd.aside.childNodes.length === 0) hd.aside.remove();
+    sec.appendChild(hd.el);
     var body = document.createElement("div");
     body.className = "ls-text";
     var ul = null;
@@ -98,17 +116,18 @@
     return sec;
   }
 
-  /* ---------- Kiểu tabs: chuyển đổi giữa các góc nhìn ---------- */
+  /* ---------- Kiểu tabs: chuyển đổi góc nhìn + mini-card + hộp giao thức ---------- */
   function renderTabs(block) {
     var sec = section(block);
-    if (block.title) sec.appendChild(head(block));
-    if (block.intro) sec.appendChild(para(block.intro, "ls-block__intro"));
+    var hd = head(block);
+    sec.appendChild(hd.el);
 
     var tabs = block.tabs || [];
     var bar = document.createElement("div");
     bar.className = "ls-tabs";
     bar.setAttribute("role", "tablist");
     bar.setAttribute("aria-label", block.title || "Chọn nội dung");
+    hd.aside.appendChild(bar);
 
     var panels = document.createElement("div");
     panels.className = "ls-tabs__panels";
@@ -132,18 +151,71 @@
       pan.setAttribute("role", "tabpanel");
       pan.setAttribute("aria-labelledby", tabId);
       pan.hidden = i !== 0;
-      if (t.heading) {
-        var h3 = document.createElement("h3");
-        h3.textContent = t.heading;
-        pan.appendChild(h3);
+
+      if (t.paragraph) pan.appendChild(para(t.paragraph, "ls-tabpanel__lead"));
+
+      // Lưới mini-card 2 cột: số thứ tự + tên + mô tả
+      if (t.cards && t.cards.length) {
+        var grid = document.createElement("div");
+        grid.className = "ls-minicards";
+        t.cards.forEach(function (c) {
+          var card = document.createElement("div");
+          card.className = "ls-minicard";
+          var h3 = document.createElement("h3");
+          if (c.no) {
+            var no = document.createElement("span");
+            no.className = "ls-minicard__no";
+            no.textContent = c.no + ".";
+            h3.appendChild(no);
+            h3.appendChild(document.createTextNode(" "));
+          }
+          h3.appendChild(document.createTextNode(c.title || ""));
+          card.appendChild(h3);
+          if (c.desc) card.appendChild(para(c.desc));
+          grid.appendChild(card);
+        });
+        pan.appendChild(grid);
       }
-      pan.appendChild(listEl(t.items));
+
+      // Hộp giải thích khái niệm (vd. Giao thức) — 2 cột so sánh
+      if (t.note) {
+        var note = document.createElement("div");
+        note.className = "ls-proto";
+        var nt = document.createElement("p");
+        nt.className = "ls-proto__title";
+        nt.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 4-9 4-9-4 9-4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg>';
+        nt.appendChild(document.createTextNode(t.note.title || "Ghi chú"));
+        note.appendChild(nt);
+        if (t.note.text) note.appendChild(para(t.note.text));
+        if (t.note.columns && t.note.columns.length) {
+          var cols = document.createElement("div");
+          cols.className = "ls-proto__cols";
+          t.note.columns.forEach(function (col) {
+            var box = document.createElement("div");
+            box.className = "ls-proto__col";
+            var h4 = document.createElement("h4");
+            h4.textContent = col.title || "";
+            box.appendChild(h4);
+            var ol = document.createElement("ol");
+            (col.steps || []).forEach(function (s) {
+              var li = document.createElement("li");
+              appendRich(li, s);
+              ol.appendChild(li);
+            });
+            box.appendChild(ol);
+            cols.appendChild(box);
+          });
+          note.appendChild(cols);
+        }
+        pan.appendChild(note);
+      }
+
       panels.appendChild(pan);
       bar.appendChild(btn);
       btns.push(btn); pans.push(pan);
     });
 
-    // Chọn tab: bật/tắt aria-selected + ẩn/hiện panel
+    // Chọn tab: aria-selected + ẩn/hiện panel; phím mũi tên trái/phải để chuyển
     function select(idx, focus) {
       btns.forEach(function (b, j) {
         b.setAttribute("aria-selected", String(j === idx));
@@ -161,29 +233,16 @@
     });
     select(0);
 
-    sec.appendChild(bar);
     sec.appendChild(panels);
-
-    // Hộp giải thích khái niệm (vd. Protocol)
-    if (block.note) {
-      var note = document.createElement("div");
-      note.className = "ls-note";
-      var nt = document.createElement("p");
-      nt.className = "ls-note__title";
-      nt.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>';
-      nt.appendChild(document.createTextNode(block.note.title || "Ghi chú"));
-      note.appendChild(nt);
-      note.appendChild(para(block.note.text));
-      if (block.note.example) note.appendChild(para(block.note.example, "ls-note__ex"));
-      sec.appendChild(note);
-    }
     return sec;
   }
 
-  /* ---------- Kiểu table: bảng so sánh (bọc trong vùng cuộn ngang) ---------- */
+  /* ---------- Kiểu table: bảng so sánh; ô { text, tone } → pill màu ---------- */
   function renderTable(block) {
     var sec = section(block);
-    if (block.title) sec.appendChild(head(block));
+    var hd = head(block);
+    hd.aside.remove();
+    sec.appendChild(hd.el);
     if (block.intro) sec.appendChild(para(block.intro, "ls-block__intro"));
 
     var wrap = document.createElement("div");
@@ -197,7 +256,12 @@
     (block.rows || []).forEach(function (row) {
       html += "<tr>";
       row.forEach(function (cell, i) {
-        html += i === 0 ? "<th scope=\"row\">" + esc(cell) + "</th>" : "<td>" + esc(cell) + "</td>";
+        var isObj = cell && typeof cell === "object";
+        var text = isObj ? cell.text : cell;
+        var inner = isObj
+          ? '<span class="ls-tag ls-tag--' + esc(cell.tone || "blue") + '">' + esc(text) + "</span>"
+          : esc(text);
+        html += i === 0 ? "<th scope=\"row\">" + inner + "</th>" : "<td>" + inner + "</td>";
       });
       html += "</tr>";
     });
@@ -208,36 +272,73 @@
     return sec;
   }
 
-  /* ---------- Kiểu glossary: tổng kết từ khóa ---------- */
-  function renderGlossary(block) {
+  /* ---------- Kiểu glossary: chip từ khóa + thẻ luyện tập ---------- */
+  function renderGlossary(block, ctx) {
     var sec = section(block);
-    if (block.title) sec.appendChild(head(block));
-    var dl = document.createElement("dl");
-    dl.className = "ls-gloss";
-    (block.items || []).forEach(function (it) {
-      var box = document.createElement("div");
-      var dt = document.createElement("dt");
-      dt.textContent = it.term;
-      var dd = document.createElement("dd");
-      appendRich(dd, it.def);
-      box.appendChild(dt); box.appendChild(dd);
-      dl.appendChild(box);
-    });
-    sec.appendChild(dl);
+    var hd = head(block);
+    hd.aside.remove();
+    sec.appendChild(hd.el);
+
+    // Chip từ khóa: lấy từ block.chips (chỉ tên) hoặc từ block.items (term)
+    var defs = {};
+    (block.items || []).forEach(function (it) { defs[it.term] = it.def; });
+    var chips = block.chips || (block.items || []).map(function (it) { return it.term; });
+    if (chips.length) {
+      var ul = document.createElement("ul");
+      ul.className = "ls-chips";
+      ul.setAttribute("aria-label", "Từ khóa cần nhớ");
+      chips.forEach(function (c) {
+        var li = document.createElement("li");
+        var chip = document.createElement("span");
+        chip.className = "ls-chip";
+        chip.textContent = c;
+        if (defs[c]) chip.title = defs[c];
+        li.appendChild(chip);
+        ul.appendChild(li);
+      });
+      sec.appendChild(ul);
+    }
+
+    // Thẻ luyện tập: bài tập của chương (ctx.exercises) + thẻ tĩnh trong block.practice
+    var cards = (ctx && ctx.exercises ? ctx.exercises : []).concat(block.practice || []);
+    if (cards.length) {
+      var list = document.createElement("ul");
+      list.className = "ls-practice-cards";
+      cards.forEach(function (c) {
+        var li = document.createElement("li");
+        li.className = "ls-practice-card";
+        var info = document.createElement("div");
+        info.className = "ls-practice-card__info";
+        var b = document.createElement("b");
+        b.textContent = c.title || "";
+        info.appendChild(b);
+        var sub = document.createElement("span");
+        sub.textContent = c.hint || c.href || "";
+        info.appendChild(sub);
+        li.appendChild(info);
+        var a = document.createElement("a");
+        a.className = "ls-practice-card__go";
+        a.href = c.href || "#";
+        a.textContent = (c.action || "Làm") + " →";
+        li.appendChild(a);
+        list.appendChild(li);
+      });
+      sec.appendChild(list);
+    }
     return sec;
   }
 
   /* ---------- Kiểu interactive: nhờ lesson-diagrams.js vẽ theo kind ---------- */
   function renderInteractive(block) {
     var sec = section(block, "ls-int");
-    if (block.title) sec.appendChild(head(block));
+    var hd = head(block);
+    sec.appendChild(hd.el);
     if (block.intro) sec.appendChild(para(block.intro, "ls-block__intro"));
+    var stage = document.createElement("div");
+    sec.appendChild(stage);
     var fn = (window.NetWizLessonBlocks && NetWizLessonBlocks.interactive) ? NetWizLessonBlocks.interactive[block.kind] : null;
-    if (fn) {
-      var stage = document.createElement("div");
-      sec.appendChild(stage);
-      fn(stage, block);
-    } else {
+    if (fn) fn(stage, block, hd.aside);
+    else {
       sec.appendChild(para("Chưa hỗ trợ loại sơ đồ: " + (block.kind || "?")));
     }
     return sec;
@@ -253,14 +354,127 @@
     interactive: renderInteractive
   };
 
-  function render(block) {
+  function render(block, ctx) {
     var fn = RENDER[block && block.type];
     if (!fn) return renderText({ id: block && block.id, title: block && block.title, text: (block && block.content) || "" });
-    return fn(block);
+    return fn(block, ctx);
+  }
+
+  /* ---------- Quiz kiểm tra nhanh (cột phải): mỗi lần 1 câu, chấm ngay + giải thích ---------- */
+  function renderQuiz(box, badge, quiz) {
+    box.textContent = "";
+    var qs = quiz || [];
+    if (!qs.length) {
+      var none = document.createElement("p");
+      none.className = "ls-quiz__none";
+      none.textContent = "Bài này chưa có quiz nhanh. Em có thể làm bài luyện tập bên dưới để tự kiểm tra.";
+      box.appendChild(none);
+      if (badge) badge.hidden = true;
+      return;
+    }
+    var st = { at: 0, correct: 0 };
+
+    function draw() {
+      if (st.at >= qs.length) { result(); return; }
+      var q = qs[st.at];
+      box.textContent = "";
+      if (badge) { badge.hidden = false; badge.textContent = "Câu " + (st.at + 1) + "/" + qs.length; }
+
+      var qt = document.createElement("p");
+      qt.className = "ls-quiz__q";
+      qt.textContent = q.q;
+      box.appendChild(qt);
+
+      var opts = document.createElement("div");
+      opts.className = "ls-quiz__opts";
+      var buttons = [];
+      var explain = document.createElement("p");
+      explain.className = "ls-quiz__explain";
+      explain.hidden = true;
+
+      var foot = document.createElement("div");
+      foot.className = "ls-quiz__foot";
+      var score = document.createElement("span");
+      score.className = "ls-quiz__score";
+      score.textContent = "Đúng: " + st.correct + "/" + qs.length;
+      foot.appendChild(score);
+      var next = document.createElement("button");
+      next.type = "button";
+      next.className = "ls-quiz__next";
+      next.hidden = true;
+      foot.appendChild(next);
+
+      (q.options || []).forEach(function (opt, oi) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "ls-quiz__opt";
+        var mark = document.createElement("b");
+        mark.textContent = String.fromCharCode(65 + oi);
+        var span = document.createElement("span");
+        span.textContent = opt;
+        b.appendChild(mark);
+        b.appendChild(span);
+        b.onclick = function () {
+          var right = oi === q.answer;
+          if (right) st.correct++;
+          buttons.forEach(function (x, xi) {
+            x.disabled = true;
+            if (xi === q.answer) x.classList.add("is-right");
+            else if (xi === oi) x.classList.add("is-wrong");
+          });
+          explain.hidden = false;
+          explain.textContent = "";
+          var tag = document.createElement("b");
+          tag.textContent = right ? "✓ Chính xác. " : "✗ Chưa đúng — đáp án: " + (q.options[q.answer] || "") + ". ";
+          explain.appendChild(tag);
+          explain.appendChild(document.createTextNode(q.explain || ""));
+          score.textContent = "Đúng: " + st.correct + "/" + qs.length;
+          next.hidden = false;
+          next.textContent = st.at + 1 < qs.length ? "Câu tiếp →" : "Xem kết quả →";
+          next.focus();
+        };
+        buttons.push(b);
+        opts.appendChild(b);
+      });
+
+      next.onclick = function () { st.at++; draw(); };
+      box.appendChild(opts);
+      box.appendChild(explain);
+      box.appendChild(foot);
+    }
+
+    function result() {
+      box.textContent = "";
+      if (badge) { badge.hidden = false; badge.textContent = "Hoàn thành"; }
+      var r = document.createElement("p");
+      r.className = "ls-quiz__result";
+      r.setAttribute("role", "status");
+      r.appendChild(document.createTextNode("Kết quả: đúng "));
+      var b = document.createElement("b");
+      b.textContent = st.correct + "/" + qs.length;
+      r.appendChild(b);
+      r.appendChild(document.createTextNode(" câu"));
+      box.appendChild(r);
+      var msg = document.createElement("p");
+      msg.className = "ls-quiz__msg";
+      msg.textContent = st.correct === qs.length ? "Tuyệt vời — em đã nắm vững bài này!"
+        : st.correct >= qs.length / 2 ? "Khá tốt — xem lại giải thích các câu sai nhé."
+        : "Em nên đọc lại lý thuyết rồi làm lại quiz.";
+      box.appendChild(msg);
+      var again = document.createElement("button");
+      again.type = "button";
+      again.className = "ls-quiz__reset";
+      again.textContent = "Làm lại quiz";
+      again.onclick = function () { st = { at: 0, correct: 0 }; draw(); };
+      box.appendChild(again);
+    }
+
+    draw();
   }
 
   window.NetWizLessonBlocks = {
     render: render,
+    renderQuiz: renderQuiz,
     esc: esc,
     appendRich: appendRich,
     para: para,

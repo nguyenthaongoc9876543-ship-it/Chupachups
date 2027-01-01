@@ -301,338 +301,480 @@
       "content": "Internet là mạng của các mạng, kết nối hàng tỷ thiết bị qua giao thức TCP/IP.\n• Biên mạng (edge): máy tính, máy chủ, điện thoại.\n• Lõi mạng (core): mạng chuyển mạch gói, các router và ISP.\n• Truy cập: DSL, cáp quang, Wi-Fi, di động.",
       "source": "D11740",
       "status": "active",
-      "level": "Trung bình",
+      "level": "Cơ bản",
       "textbook": "Kurose & Ross – Computer Networking, Chương 1 (mục 1.2–1.3)",
       "blocks": [
         {
-          "id": "gioi-thieu",
-          "type": "lead",
-          "text": "Internet là gì? Giáo trình trả lời câu hỏi này theo hai góc nhìn: **cấu tạo** (Nuts & Bolts — Internet được ghép từ những gì) và **dịch vụ** (Services — Internet mang lại gì cho ứng dụng). Hiểu cả hai góc nhìn sẽ giúp em đọc được mọi sơ đồ mạng về sau."
-        },
-        {
           "id": "hai-goc-nhin",
           "type": "tabs",
-          "title": "1. Hai góc nhìn về Internet",
-          "intro": "Nhấn vào từng thẻ để so sánh hai cách định nghĩa Internet.",
+          "eyebrow": "PHẦN 1 · 1.2.1",
+          "toc": "1. Hai góc nhìn & Giao thức",
+          "title": "Internet là gì? — Hai góc nhìn kinh điển",
           "tabs": [
             {
-              "id": "nuts",
-              "label": "Nuts & Bolts",
-              "heading": "Internet như một hạ tầng kỹ thuật",
-              "items": [
-                "**Hàng tỷ thiết bị đầu cuối** (host / end system): máy tính, điện thoại, máy chủ, thiết bị IoT… nằm ở **biên mạng**.",
-                "**Mạng truy cập** (access network): đường dây điện thoại (DSL), cáp đồng trục (HFC), sợi quang (FTTH), Wi-Fi 802.11, di động 4G/5G — nơi nối host vào Internet.",
-                "**Lõi mạng** (network core): mạng lưới các **router chuyển mạch gói** (packet switch) nối nhau bằng các link tốc độ cao.",
-                "Các router trao đổi **gói tin** (packet) theo giao thức liên mạng **IP**; mỗi gói đi qua nhiều link và được chuyển tiếp từng chặng.",
-                "Các giao thức điều khiển gần như mọi hoạt động của Internet: TCP, UDP, HTTP, DNS, SMTP…",
-                "Internet là **“mạng của các mạng”** (network of networks): nhiều ISP, mạng riêng, mạng di động liên kết lại bằng TCP/IP."
-              ]
+              "id": "thanh-phan",
+              "label": "Thành phần",
+              "paragraph": "Theo góc nhìn **“Nuts & Bolts”** (Thành phần phần cứng & phần mềm), Internet là mạng lưới kết nối hàng tỷ thiết bị tính toán qua các liên kết truyền thông và thiết bị chuyển mạch gói.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Thiết bị đầu cuối (Host / End System)",
+                  "desc": "PC, laptop, điện thoại, máy chủ web, camera IoT — nơi chạy các ứng dụng mạng."
+                },
+                {
+                  "no": "2",
+                  "title": "Liên kết truyền thông (Link)",
+                  "desc": "Cáp quang, cáp đồng, sóng vô tuyến Wi-Fi/5G. Tốc độ đo bằng bps (bit/giây)."
+                },
+                {
+                  "no": "3",
+                  "title": "Bộ chuyển mạch gói (Packet Switch)",
+                  "desc": "Router (chủ yếu ở lõi mạng) và Link-layer Switch (chủ yếu ở mạng truy cập LAN)."
+                },
+                {
+                  "no": "4",
+                  "title": "Nhà mạng (ISP) & Giao thức (Protocol)",
+                  "desc": "Các ISP nối nhà chạy mạng lưới Internet. Mọi truyền thông bên trong Internet tuân thủ TCP/IP, HTTP, DNS…"
+                }
+              ],
+              "note": {
+                "title": "Giao thức (Protocol) là gì?",
+                "text": "Giao thức định nghĩa định dạng, thứ tự các bản tin gửi/nhận giữa các thực thể mạng và hành động thực hiện khi gửi hoặc nhận bản tin đó.",
+                "columns": [
+                  {
+                    "title": "Giao thức người ↔ người",
+                    "steps": [
+                      "“Chào bạn” (khi gặp nhau)",
+                      "“Chào bạn, bạn khỏe không?”",
+                      "“Mình rất tốt”",
+                      "“14:00” (kết thúc)"
+                    ]
+                  },
+                  {
+                    "title": "Giao thức mạng (HTTP trên TCP)",
+                    "steps": [
+                      "TCP SYN (bắt tay)",
+                      "SYN-ACK",
+                      "GET /index.html →",
+                      "200 OK + HTML"
+                    ]
+                  }
+                ]
+              }
             },
             {
-              "id": "services",
-              "label": "Services",
-              "heading": "Internet như một nền tảng dịch vụ",
-              "items": [
-                "Internet cung cấp **dịch vụ số** cho các ứng dụng phân tán: Web, email, nhắn tin, thương mại điện tử, video, mạng xã hội, học trực tuyến…",
-                "**Ứng dụng phân tán** (distributed application): nhiều host đầu cuối trao đổi dữ liệu với nhau — phần xử lý chạy trên host, **không chạy trong router**.",
-                "Host đầu cuối cung cấp **giao diện lập trình socket** (socket API): chương trình gửi/nhận dữ liệu qua socket, giống như “cửa ra vào” giữa ứng dụng và mạng.",
-                "Hạ tầng mạng phải cung cấp dịch vụ truyền dữ liệu cho ứng dụng — chủ yếu là hai giao thức tầng giao vận: **TCP** (tin cậy, có thứ tự) và **UDP** (nhanh, không đảm bảo)."
-              ]
+              "id": "dich-vu",
+              "label": "Dịch vụ",
+              "paragraph": "Theo góc nhìn **“Services”** (Dịch vụ), Internet là nền tảng cung cấp dịch vụ truyền dữ liệu cho các ứng dụng phân tán chạy trên các host đầu cuối.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Ứng dụng phân tán (Distributed Application)",
+                  "desc": "Web, email, nhắn tin, video, mạng xã hội, học trực tuyến… chạy trên nhiều host đầu cuối."
+                },
+                {
+                  "no": "2",
+                  "title": "Socket API",
+                  "desc": "Giao diện lập trình giúp ứng dụng gửi/nhận dữ liệu qua mạng như một “cửa ra vào”."
+                },
+                {
+                  "no": "3",
+                  "title": "TCP — tin cậy, có thứ tự",
+                  "desc": "Hướng kết nối: đảm bảo dữ liệu đến đầy đủ, đúng thứ tự (Web, email, truyền tệp)."
+                },
+                {
+                  "no": "4",
+                  "title": "UDP — nhanh, không đảm bảo",
+                  "desc": "Không hướng kết nối: gửi nhanh, ít trễ (video, trò chơi trực tuyến, DNS)."
+                }
+              ],
+              "note": {
+                "title": "Một giao thức cần quy định những gì?",
+                "text": "Hai phía phải hiểu cùng một giao thức: định dạng & thứ tự thông điệp, và hành động khi gửi hoặc nhận thông điệp.",
+                "columns": [
+                  {
+                    "title": "Cú pháp & thứ tự (Syntax)",
+                    "steps": [
+                      "Định dạng các trường dữ liệu",
+                      "Thứ tự trao đổi thông điệp"
+                    ]
+                  },
+                  {
+                    "title": "Ngữ nghĩa & Hành động",
+                    "steps": [
+                      "Ý nghĩa thông điệp trao đổi",
+                      "Việc phải làm khi gửi/nhận"
+                    ]
+                  }
+                ]
+              }
             }
-          ],
-          "note": {
-            "title": "Khái niệm Protocol (giao thức)",
-            "text": "Một giao thức mạng định nghĩa **định dạng và thứ tự** của các thông điệp trao đổi giữa hai thiết bị, cùng **hành động** khi gửi hoặc nhận thông điệp. Hai bên phải cùng hiểu một giao thức thì mới giao tiếp được — giống như hai người cùng dùng một ngôn ngữ: A nói “Xin chào”, B đáp “Xin chào”, rồi mới đi tiếp.",
-            "example": "Ví dụ minh họa: người hỏi → người đáp → người hỏi lại. Giao thức mạng cũng theo khuôn mẫu cứng nhắc như vậy: HTTP request → HTTP response; TCP SYN → SYN-ACK → ACK."
-          }
+          ]
         },
         {
           "id": "so-do-ba-tang",
           "type": "interactive",
           "kind": "internet-tiers",
-          "title": "2. Sơ đồ 3 tầng Internet tương tác",
-          "intro": "Bấm vào từng tầng để hiện giải thích chi tiết. Nhấn ◀ ▶ để chạy/dừng gói tin đi từ máy gửi qua mạng truy cập, lõi mạng đến máy chủ đích.",
+          "eyebrow": "PHẦN 2 · 1.2.2",
+          "toc": "2. Sơ đồ 3 tầng Internet",
+          "title": "Cấu trúc 3 tầng của Internet (tương tác)",
+          "intro": "Bấm vào từng tầng Biên mạng / Mạng truy cập / Lõi mạng / Đích nhận để xem chi tiết thiết bị và nhiệm vụ của từng tầng.",
           "tiers": [
             {
               "id": "edge",
-              "name": "Biên mạng (Network edge)",
-              "desc": "Nơi tập trung các **host đầu cuối**: máy tính, điện thoại, máy chủ. Các host này chạy ứng dụng và tạo ra dữ liệu (gói tin) để gửi đi.",
-              "points": [
-                "Thiết bị đầu cuối (end system / host) nằm ở rìa Internet.",
-                "Host được chia thành hai loại: client (yêu cầu dịch vụ) và server (cung cấp dịch vụ), nhưng một host có thể đóng cả hai vai.",
-                "Dữ liệu được tạo ra tại ứng dụng chạy trên host, sau đó đi xuống các tầng giao thức."
-              ]
+              "no": "1",
+              "label": "BIÊN MẠNG",
+              "en": "Network Edge",
+              "captions": [
+                "PC · Laptop · Mobile",
+                "Tạo & nhận dữ liệu"
+              ],
+              "name": "Biên mạng (Network Edge)",
+              "desc": "Gồm các thiết bị đầu cuối (host): PC, laptop, điện thoại, máy chủ — nơi chạy ứng dụng mạng. Host tạo ra dữ liệu và nhận dữ liệu trả về; host được chia làm client và server."
             },
             {
               "id": "access",
-              "name": "Mạng truy cập (Access network)",
-              "desc": "Đường nối đầu tiên nối host với router biên (edge router) của ISP. Gồm DSL, cáp đồng trục HFC, FTTH, Wi-Fi 802.11, mạng di động 4G/5G.",
-              "points": [
-                "Mỗi gói tin từ host phải đi qua mạng truy cập để tới ISP đầu tiên.",
-                "Các công nghệ truy cập khác nhau về tốc độ, phương tiện truyền (đồng, quang, vô tuyến) và cách chia sẻ.",
-                "Đây thường là chặng cuối (last mile) quyết định tốc độ tải của người dùng."
-              ]
+              "no": "2",
+              "label": "TRUY CẬP",
+              "en": "Access Network",
+              "captions": [
+                "DSL · Quang · Wi-Fi",
+                "Chuyển dữ liệu vào ISP"
+              ],
+              "name": "Mạng truy cập (Access Network)",
+              "desc": "Đường nối đầu tiên đưa dữ liệu từ thiết bị đầu cuối tới router biên (edge router) của ISP: DSL, cáp đồng trục HFC, cáp quang FTTH, Wi-Fi 802.11 và mạng di động 4G/5G."
             },
             {
               "id": "core",
-              "name": "Lõi mạng (Network core)",
-              "desc": "Mạng lưới các **router chuyển mạch gói** nối nhau bằng các liên kết. Router nhận gói → xem địa chỉ đích → chuyển tiếp (forward) sang link tiếp theo theo bảng định tuyến.",
-              "points": [
-                "Gói tin được chuyển mạch theo chế độ **store-and-forward**: nhận đủ cả gói rồi mới chuyển tiếp.",
-                "Lõi mạng là một mesh (lưới) các router — không có đường đi duy nhất cố định cho mọi gói.",
-                "Các gói của cùng một thông điệp có thể đi theo các đường khác nhau rồi được ghép lại ở đích."
-              ]
+              "no": "3",
+              "label": "LÕI MẠNG",
+              "en": "Network Core",
+              "captions": [
+                "Router mạng lưới (Core)",
+                "Định tuyến gói tin"
+              ],
+              "name": "Lõi mạng (Network Core)",
+              "desc": "Gồm hàng triệu router tốc độ cao của các nhà mạng ISP (Tier 1/2/3). Dữ liệu được chia thành các gói nhỏ và chuyển tiếp qua kỹ thuật chuyển mạch gói (packet switching) để tối ưu đường truyền."
             },
             {
               "id": "dest",
-              "name": "Đích nhận (Máy chủ / trung tâm dữ liệu)",
-              "desc": "Host đích (thường là máy chủ web, máy chủ DNS, trung tâm dữ liệu, mạng CDN) nhận gói tin, tháo ngược các tầng để đọc dữ liệu và trả lời lại cho client.",
-              "points": [
-                "Gói tin được tháo ngược từ frame → packet → segment → dữ liệu ứng dụng.",
-                "Server xử lý yêu cầu rồi đóng gói phản hồi đi ngược lại theo chiều ngược lại.",
-                "Một yêu cầu web thường qua vài chặng: từ biên mạng → mạng truy cập → lõi mạng → trung tâm dữ liệu."
-              ]
+              "no": "4",
+              "label": "ĐÍCH NHẬN",
+              "en": "Server",
+              "captions": [
+                "Server / Cloud",
+                "Phản hồi dữ liệu"
+              ],
+              "name": "Đích nhận (Server / Cloud)",
+              "desc": "Host đích (máy chủ web, máy chủ DNS, trung tâm dữ liệu, mạng CDN) nhận gói tin, tháo ngược các tầng để đọc dữ liệu rồi gửi phản hồi ngược lại cho client."
             }
           ]
         },
         {
           "id": "bang-truy-cap",
           "type": "table",
-          "title": "3. Bảng so sánh các loại mạng truy cập",
-          "intro": "Cùng nhìn một chặng cuối (last mile) theo bốn tiêu chí: phương tiện truyền, tốc độ thực tế, cách chia sẻ đường truyền và thiết bị đầu cuối.",
+          "eyebrow": "PHẦN 3 · 1.2.3",
+          "toc": "3. So sánh 5 mạng truy cập",
+          "title": "Mạng truy cập (Access Networks) — Bảng so sánh chi tiết",
+          "intro": "Mạng truy cập là đường truyền vật lý nối thiết bị đầu cuối tới router biên (edge router) đầu tiên trên đường tới host đích. Có 3 nhóm chính: gia đình, doanh nghiệp/trường học, và không dây di động.",
           "columns": [
             "Công nghệ",
             "Môi trường truyền",
-            "Tốc độ phổ biến",
-            "Đặc điểm chính"
+            "Tốc độ điển hình",
+            "Băng thông",
+            "Ghi chú"
           ],
           "rows": [
             [
-              "DSL (đường dây điện thoại)",
-              "Đường dây đồng của thuê bao điện thoại",
-              "Vài Mbps đến vài chục Mbps",
-              "Dùng chung đường dây điện thoại có sẵn; tín hiệu tới DSLAM ở tổng đài ISP."
+              "DSL",
+              "Cáp đồng điện thoại",
+              "24–52 Mbps / 1–3 Mbps ↑",
+              {
+                "text": "Rất ổn định",
+                "tone": "blue"
+              },
+              "Suy hao mạnh khi xa tổng đài."
             ],
             [
-              "Cáp đồng trục HFC (cable)",
-              "Cáp đồng trục kết hợp sợi quang (hybrid fiber-coaxial)",
-              "Vài chục Mbps đến hàng trăm Mbps",
-              "Dùng chung dung lượng (shared) giữa các hộ trong cùng vùng; dùng modem cable nhận dữ liệu qua kênh truyền hình."
+              "Cáp đồng trục (HFC)",
+              "Cáp TV + cáp quang",
+              "40 Mbps – 1,2 Gbps ↓",
+              {
+                "text": "Chia sẻ (shared)",
+                "tone": "amber"
+              },
+              "Giảm tốc giờ cao điểm."
             ],
             [
-              "FTTH (cáp quang tới hộ)",
-              "Sợi quang (optical fiber)",
-              "Hàng trăm Mbps đến 1 Gbps+",
-              "Sợi quang tới tận hộ gia đình (fiber to the home); ít nhiễu, đường truyền đối xứng hoặc gần đối xứng."
+              "FTTH (Cáp quang)",
+              "Sợi quang tận nhà",
+              "100 Mbps – 10 Gbps",
+              {
+                "text": "Rất ổn định",
+                "tone": "green"
+              },
+              "Độ trễ thấp, phổ biến nhất VN."
             ],
             [
-              "Wi-Fi 802.11",
-              "Sóng vô tuyến 2,4 GHz / 5 GHz",
-              "Vài chục Mbps đến vài trăm Mbps",
-              "Chuẩn IEEE 802.11 b/g/n/ac/ax; host nối qua access point (AP); chia sẻ chung một kênh vô tuyến."
+              "Wi-Fi (802.11)",
+              "Sóng vô tuyến tần ngắn",
+              "54 Mbps – vài Gbps",
+              {
+                "text": "Chia sẻ (shared)",
+                "tone": "amber"
+              },
+              "Phạm vi ~10–30 m quanh AP."
             ],
             [
-              "Di động 4G / 5G",
-              "Sóng vô tuyến của mạng di động",
-              "Vài chục Mbps đến hàng trăm Mbps",
-              "Phủ sóng rộng, di chuyển được; dùng chung hạ tầng trạm thu phát của nhà mạng."
+              "4G LTE / 5G",
+              "Sóng di động tế bào",
+              "50 Mbps – 1+ Gbps",
+              {
+                "text": "Chia sẻ theo trạm",
+                "tone": "amber"
+              },
+              "Phủ rộng, hỗ trợ di chuyển."
             ]
-          ],
-          "caption": "Số liệu tốc độ chỉ mang tính tham khảo — tốc độ thực tế phụ thuộc gói cước, khoảng cách và số người dùng chung. Điểm chung của các công nghệ này: đều nối host ở biên mạng vào router biên của ISP truy cập."
+          ]
         },
         {
           "id": "loi-mang",
           "type": "interactive",
           "kind": "switch-compare",
-          "title": "4. Lõi mạng: chuyển mạch gói hay chuyển mạch kênh?",
-          "intro": "Lõi mạng chuyển dữ liệu qua các router theo hai cách khác nhau. Chuyển thẻ để so sánh, rồi thử công thức và thanh trượt tính xác suất.",
+          "eyebrow": "PHẦN 4 · 1.3.1",
+          "toc": "4. Packet vs Circuit Switching",
+          "title": "Lõi mạng: Chuyển mạch gói vs Chuyển mạch kênh",
           "modes": [
             {
               "id": "packet",
-              "label": "Chuyển mạch gói",
-              "heading": "Chuyển mạch gói (packet switching)",
-              "desc": "Thông điệp được chia thành các **gói tin** (packet) nhỏ, mỗi gói đi qua các link và router một cách độc lập. Các gói dùng chung dung lượng liên kết — cần lúc nào lấy lúc đó, không dành riêng trước.",
+              "label": "Packet Switching",
+              "heading": "Chuyển mạch gói (Internet)",
+              "desc": "**Chuyển mạch gói (Internet):** Không đặt trước đường truyền. Mỗi user dùng chung đường link 1 Mbps — gói tin đến trước được xếp hàng ngắn ở bộ đệm router khi đồng nghiệp cũng đang truyền, dùng xong thì nhường dung lượng cho người khác.",
+              "barLabel": "Liên kết chung 1 Mbps",
+              "caption": "Tốc độ bình quân, hiệu quả cho dữ liệu bùng nổ (web, chat).",
               "items": [
-                "Chia sẻ dung lượng liên kết theo nhu cầu (statistical multiplexing): khi user rảnh thì user khác được dùng nhiều hơn.",
+                "Dung lượng liên kết được chia sẻ theo nhu cầu (statistical multiplexing).",
                 "Không cần thiết lập kết nối riêng trước khi gửi dữ liệu.",
-                "Router nhận đủ gói rồi mới chuyển tiếp (store-and-forward), gây ra trễ truyền dẫn ở mỗi chặng.",
-                "Hiệu quả khi lưu lượng đột biến (bursty), nhưng có thể xảy ra hàng đợi và mất gói."
+                "Hiệu quả khi lưu lượng đột biến (bursty), nhưng có thể chờ ở hàng đợi và mất gói."
               ]
             },
             {
               "id": "circuit",
-              "label": "Chuyển mạch kênh",
-              "heading": "Chuyển mạch kênh (circuit switching)",
-              "desc": "Trước khi truyền, hệ thống phải **thiết lập kênh** (circuit) dành riêng cho kết nối: dành cho nó cácdung lượng cố định trên mọi liên kết dọc đường đi cho đến khi kết thúc.",
+              "label": "Circuit Switching",
+              "heading": "Chuyển mạch kênh",
+              "desc": "**Chuyển mạch kênh:** Phải thiết lập đường truyền (kênh) riêng trước khi truyền và giữ nguyên dung lượng cho kết nối đó trong suốt cuộc gọi — người khác không dùng chung được.",
+              "barLabel": "Kênh riêng 1 Mbps",
+              "caption": "Băng thông cố định, ổn định nhưng lãng phí khi im lặng.",
               "items": [
-                "Kết nối được mở bằng quá trình báo hiệu (signaling), sau đó thông tin đi liên tục trên kênh riêng.",
-                "Dung lượng được giữ nguyên trong suốt cuộc gọi — kể cả lúc đang im lặng cũng không ai khác dùng được.",
-                "Đảm bảo băng thông ổn định (phù hợp với điện thoại truyền thống), nhưng lãng phí dung lượng khi lưu lượng không đều.",
-                "Ví dụ: mạng điện thoại công cộng (PSTN) truyền thống."
+                "Thiết lập kênh bằng quá trình báo hiệu (signaling) trước khi truyền.",
+                "Dung lượng được dành riêng cho kết nối suốt cuộc gọi.",
+                "Đảm bảo băng thông ổn định (điện thoại truyền thống), nhưng lãng phí dung lượng khi lưu lượng không đều."
               ]
             }
           ],
+          "prob": {
+            "title": "Bài toán kinh điển: 1 đường truyền 1 Mbps, mỗi người dùng 100 kbps khi hoạt động",
+            "hint": "Thử kéo slider",
+            "sliderLabel": "Xác suất 1 người hoạt động cùng lúc (p):",
+            "desc": "Liên kết 1 Mbps chịu được tối đa **10 user** cùng lúc (10 × 100 kbps). Mỗi user độc lập hoạt động với xác suất p = 10%. Xác suất có nhiều hơn 10 user cùng hoạt động:",
+            "formula": "P(X > 10) = Σ (k = 11 → N) C(N, k) · p^k · (1 − p)^(N − k)",
+            "limit": 0.0004,
+            "circuit": {
+              "title": "Chuyển mạch kênh (Circuit Switching)",
+              "big": "Tối đa 10 user",
+              "desc": "Cố định 1000 / 100 = 10 kênh. 11 người đợi ngay lập tức."
+            },
+            "packet": {
+              "title": "Chuyển mạch gói (Packet Switching, xác suất nghẽn < 0,04%)",
+              "desc": "Tính chính xác theo phân phối nhị thức P(X > 10) < 0,0004 — tăng gấp {{x}}x so với Circuit Switching!"
+            },
+            "note": "Kết quả kinh điển của Kurose & Ross: với p = 0,1, N = 35 user thì P(X > 10) ≈ 0,0004 (con số sách dùng, làm tròn). Với ngưỡng chặt < 0,0004, số user tối đa là 34."
+          },
           "formula": {
-            "title": "Công thức Store-and-Forward: d_trans = L / R",
-            "desc": "Khi router nhận trọn gói rồi mới chuyển tiếp, thời gian truyền dẫn (transmission delay) một gói qua một liên kết là **d_trans = L / R**, trong đó **L** là kích thước gói (bit) và **R** là tốc độ liên kết (bit/giây). Một thông điệp lớn được chia thành các gói nhỏ → mỗi gói chịu trễ L/R ở mỗi router, tổng trễ tăng theo số chặng.",
-            "unit": "Kết quả tính bằng giây (s)",
+            "title": "Nguyên lý Store-and-Forward: d_trans = L / R",
+            "desc": "Router phải nhận trọn vẹn toàn bộ gói tin (L bit) trước khi bắt đầu gửi sang đường link kế tiếp. Thời gian truyền qua 1 chặng là **d_trans = L / R**, với **L** (bit) và **R** là băng thông liên kết (bps). Gói càng nhỏ hoặc liên kết càng nhanh thì trễ càng thấp.",
+            "unit": "giây (s)",
             "defaults": {
               "L": 1500,
               "R": 10
             }
-          },
-          "prob": {
-            "title": "Bao nhiêu user thì mạng còn ổn định?",
-            "desc": "Giả sử một liên kết trong lõi mạng có tốc độ 1 Mbps. Mỗi user cần 100 kbps khi hoạt động, nên liên kết chịu được tối đa 10 user cùng lúc. Mỗi user **độc lập** hoạt động với xác suất p = 10%. Với N user, xác suất có nhiều hơn 10 user cùng hoạt động là:",
-            "formula": "P(X > 10) = Σ (k = 11 → N) C(N, k) · p^k · (1 − p)^(N − k)",
-            "target": "Yêu cầu: P(X > 10) < 0,0004 (tức là chấp nhận được rủi ro quá tải mỗi thời điểm rất nhỏ).",
-            "note": "Kết quả kinh điển của Kurose & Ross: với p = 0,1, N = 35 user thì xác suất quá tải xấp xỉ 0,0004 (đây chính là con số làm tròn sách dùng). Với ngưỡng chặt P(X > 10) < 0,0004, số user tối đa là 34 (P ≈ 3,2 × 10⁻⁴); tăng N hoặc tăng p thì P(X > 10) tăng rất nhanh — em tự kéo thanh trượt để thấy."
           }
         },
         {
           "id": "isp",
           "type": "interactive",
           "kind": "isp-hierarchy",
-          "title": "5. Sơ đồ phân cấp ISP và các điểm trao đổi",
-          "intro": "Internet là “mạng của các mạng”. Bấm vào từng khối để biết vai trò của nó trong hệ thống phân cấp ISP.",
+          "eyebrow": "PHẦN 5 · 1.3.2",
+          "toc": "5. Phân cấp ISP & IXP",
+          "title": "“Mạng của các mạng”: Hệ thống phân cấp ISP & IXP",
+          "intro": "Không thể nối mọi máy trực tiếp với nhau theo dạng lưới đầy đủ (vì cần tới O(N²) đường dây). Thực tế, các ISP kết nối theo mô hình phân cấp nhiều tầng:",
           "nodes": [
             {
               "id": "tier1",
+              "card": true,
               "name": "Tier-1 ISP",
-              "desc": "Nhiều **Tier-1 ISP** (nhà cung cấp tầng 1) có các liên kết đường dài tốc độ cao phủ khắp thế giới. Các Tier-1 kết nối trực tiếp với nhau bằng đường **peering** — trao đổi lưu lượng ngang hàng, không bên nào trả tiền cho bên nào.",
+              "desc": "Phạm vi xuyên lục địa, kết nối ngang hàng (peering) miễn phí với nhau.",
               "points": [
-                "Có các liên kết đường dài (long-haul) kết nối nhiều thành phố, nhiều quốc gia.",
-                "Peering giữa các Tier-1: lưu lượng của một Tier-1 có thể đi qua các mạng khác mà không cần trung gian."
+                "Có liên kết đường dài tốc độ cao khắp thế giới.",
+                "Peering trực tiếp với các Tier-1 khác, không bên nào trả tiền cho bên nào."
               ]
             },
             {
               "id": "peering",
-              "name": "Đường Peering",
-              "desc": "**Peering** là thỏa thuận giữa hai ISP ngang hàng: trao đổi lưu lượng trực tiếp và miễn phí cho nhau (khác với quan hệ khách hàng–nhà cung cấp có trả phí).",
+              "name": "Peering",
+              "desc": "Đường peering: hai ISP ngang hàng trao đổi lưu lượng trực tiếp, không thu phí của nhau.",
               "points": [
-                "Hai ISP ngang hàng thường đặt một điểm peering chung (tại IXP hoặc phòng chuyển mạch riêng).",
-                "Mục đích: giảm chi phí và giảm số chặng khi dữ liệu đi qua mạng của nhau."
+                "Thường đặt tại IXP hoặc phòng chuyển mạch riêng.",
+                "Giúp giảm chi phí và số chặng."
               ]
             },
             {
               "id": "tier2",
-              "name": "Tier-2 ISP",
-              "desc": "**Tier-2 ISP** là nhà cung cấp vùng miền hoặc quốc gia, **trả tiền cho Tier-1** để có kết nối ra phần còn lại của Internet. Tier-2 cũng có thể peering với các ISP cùng cấp và kết nối với nhau một phần.",
+              "name": "Tier-2 / Regional ISP",
+              "desc": "ISP vùng hoặc quốc gia, trả tiền cho Tier-1 để ra Internet toàn cầu; có thể peering với ISP cùng cấp.",
               "points": [
-                "Quan hệ khách hàng–nhà cung cấp (customer–provider): Tier-2 là khách mua dịch vụ của Tier-1.",
-                "Một số Tier-2 kết nối với nhiều Tier-1 và nhiều Tier-2 khác để có dự phòng."
+                "Quan hệ khách hàng – nhà cung cấp: Tier-2 mua dịch vụ của Tier-1.",
+                "Kết nối nhiều Tier-1 để dự phòng."
               ]
             },
             {
               "id": "ixp",
+              "card": true,
               "name": "IXP (Internet Exchange Point)",
-              "desc": "**IXP** là điểm trung chuyển nơi nhiều ISP gặp nhau và trao đổi lưu lượng trực tiếp. Khi hai ISP cùng hiện diện ở một IXP, họ có thể kết nối với nhau mà không cần đi qua ông lớn bên thứ ba.",
+              "desc": "Nơi trung gian giúp nhiều ISP trao đổi lưu lượng trực tiếp, giảm độ trễ.",
               "points": [
-                "Thường do một tổ chức trung lập vận hành, đặt ở trung tâm dữ liệu lớn.",
-                "Nhiều ISP kết nối ở cùng một IXP giúp giảm chi phí và giảm độ trễ cho lưu lượng cục bộ."
+                "Thường do tổ chức trung lập vận hành, đặt ở trung tâm dữ liệu lớn.",
+                "Nhiều ISP kết nối cùng một IXP → giảm chi phí và độ trễ."
               ]
             },
             {
               "id": "content",
-              "name": "Content Provider / Mạng CDN",
-              "desc": "**Nhà cung cấp nội dung** (Google, Netflix, Akamai…) xây mạng riêng đặt máy chủ gần người dùng và **peering trực tiếp** với các ISP cấp thấp. Nhờ đó nội dung đến người dùng ngắn chặng, nhanh và ít tốn chi phí.",
+              "card": true,
+              "name": "Content Provider Network",
+              "desc": "Mạng riêng của Google/Netflix/Meta đặt gần T1/T2 để giảm tải qua Tier-1.",
               "points": [
-                "Mạng CDN (content delivery network) có thể đặt máy chủ trong chính trung tâm dữ liệu hoặc trong mạng của ISP.",
-                "Lưu lượng từ content provider chiếm phần rất lớn lưu lượng Internet ngày nay."
+                "Mạng CDN đặt máy chủ gần người dùng.",
+                "Peering trực tiếp với ISP truy cập."
               ]
             },
             {
               "id": "access",
               "name": "Access ISP",
-              "desc": "**ISP truy cập** là nhà cung cấp nối người dùng cuối vào Internet: ISP băng rộng, ISP di động, mạng của trường đại học, công ty. Đây là ISP gần người dùng nhất trong hệ thống phân cấp.",
+              "desc": "ISP truy cập (nhà mạng băng rộng, di động) nối người dùng cuối vào Internet.",
               "points": [
-                "Một ISP truy cập kết nối ngược lên Tier-2/Tier-1 để ra Internet toàn cầu, hoặc peering với ISP láng giềng.",
-                "Tương tự có các ISP doanh nghiệp và ISP của trung tâm dữ liệu (data center ISP)."
+                "Kết nối ngược lên Tier-2/Tier-1 hoặc peering với ISP láng giềng."
+              ]
+            },
+            {
+              "id": "edu",
+              "name": "Mạng Đại học",
+              "desc": "Mạng của trường đại học (ISP doanh nghiệp) — nối campus lên Tier-2/Tier-1 hoặc IXP.",
+              "points": [
+                "Ví dụ: mạng của HUST, các trường thành viên."
+              ]
+            },
+            {
+              "id": "corp",
+              "name": "Doanh nghiệp",
+              "desc": "Mạng riêng của doanh nghiệp, kết nối lên ISP truy cập hoặc IXP.",
+              "points": [
+                "Có thể có mạng riêng ảo (VPN) giữa nhiều chi nhánh."
+              ]
+            },
+            {
+              "id": "mobile",
+              "name": "Trạm 4G/5G",
+              "desc": "Mạng truy cập di động 4G/5G của nhà mạng — nối điện thoại vào Access ISP.",
+              "points": [
+                "Phủ sóng rộng, hỗ trợ người dùng di chuyển."
               ]
             }
           ]
         },
         {
-          "id": "tu-khoa",
+          "id": "tong-ket",
           "type": "glossary",
-          "title": "6. Tổng kết từ khóa",
+          "eyebrow": "PHẦN 6 · TỔNG KẾT & THỰC HÀNH",
+          "toc": "6. Tổng kết & Luyện tập",
+          "title": "Từ khóa cần nhớ & Luyện tập đúng chủ đề",
+          "chips": [
+            "Host / End System",
+            "Protocol",
+            "Edge / Access / Core",
+            "Store-and-Forward",
+            "Packet Switching",
+            "Circuit Switching",
+            "Tier-1 ISP & Peering",
+            "IXP & CDN"
+          ],
           "items": [
             {
-              "term": "Host / End system",
-              "def": "Thiết bị đầu cuối ở biên mạng (máy tính, điện thoại, máy chủ) — nơi chạy ứng dụng và tạo ra dữ liệu."
+              "term": "Host / End System",
+              "def": "Thiết bị đầu cuối ở biên mạng (PC, laptop, điện thoại, máy chủ) chạy ứng dụng."
             },
             {
-              "term": "Mạng truy cập (Access network)",
-              "def": "Đường nối đầu tiên nối host với router biên của ISP: DSL, HFC, FTTH, Wi-Fi, 4G/5G."
+              "term": "Protocol",
+              "def": "Tập quy tắc về định dạng, thứ tự thông điệp và hành động khi gửi/nhận."
             },
             {
-              "term": "Lõi mạng (Network core)",
-              "def": "Mạng lưới các router chuyển mạch gói và liên kết tốc độ cao dùng để chuyển tiếp gói tin."
+              "term": "Edge / Access / Core",
+              "def": "Biên mạng (host) → Mạng truy cập (DSL, quang, Wi-Fi) → Lõi mạng (router chuyển mạch gói)."
             },
             {
-              "term": "Packet switch / Router",
-              "def": "Thiết bị chuyển mạch gói: nhận gói, tìm đường đi từ bảng định tuyến rồi chuyển tiếp sang link tiếp theo."
+              "term": "Store-and-Forward",
+              "def": "Router nhận đủ cả gói rồi mới chuyển tiếp; trễ mỗi chặng d_trans = L / R."
             },
             {
-              "term": "ISP",
-              "def": "Nhà cung cấp dịch vụ Internet. Phân cấp gồm Tier-1, Tier-2, Tier-3/ISP truy cập, ISP doanh nghiệp, ISP trung tâm dữ liệu."
+              "term": "Packet Switching",
+              "def": "Chia dữ liệu thành gói, dùng chung dung lượng liên kết theo nhu cầu."
             },
             {
-              "term": "Protocol (giao thức)",
-              "def": "Tập quy tắc về định dạng, thứ tự thông điệp và hành động khi gửi/nhận giữa hai thiết bị."
+              "term": "Circuit Switching",
+              "def": "Dành riêng kênh cho kết nối sau khi thiết lập; ổn định nhưng lãng phí."
             },
             {
-              "term": "Socket API",
-              "def": "Giao diện lập trình trên host cho phép ứng dụng gửi/nhận dữ liệu qua mạng."
+              "term": "Tier-1 ISP & Peering",
+              "def": "ISP tầng cao nhất, peering ngang hàng miễn phí với các Tier-1 khác."
             },
             {
-              "term": "Store-and-forward",
-              "def": "Cơ chế router nhận đủ một gói trước khi chuyển tiếp; mỗi chặng gây trễ truyền dẫn d_trans = L / R."
-            },
+              "term": "IXP & CDN",
+              "def": "IXP: điểm ISP trao đổi lưu lượng; CDN: mạng đặt máy chủ nội dung gần người dùng."
+            }
+          ],
+          "practice": [
             {
-              "term": "Peering",
-              "def": "Thỏa thuận giữa hai ISP ngang hàng trao đổi lưu lượng trực tiếp, không thu phí của nhau."
-            },
-            {
-              "term": "IXP",
-              "def": "Điểm trung chuyển (Internet Exchange Point) nơi nhiều ISP gặp nhau để trao đổi lưu lượng."
-            },
-            {
-              "term": "Tier-1 ISP",
-              "def": "ISP tầng cao nhất, có mạng đường dài toàn cầu, peering ngang hàng với các Tier-1 khác."
-            },
-            {
-              "term": "CDN / Content provider",
-              "def": "Mạng phân phối nội dung đặt máy chủ gần người dùng và peering trực tiếp với ISP truy cập."
+              "title": "Tính toán Packet vs Circuit Switching",
+              "href": "#loi-mang",
+              "hint": "Ôn lại Phần 4 + kéo slider xác suất"
             }
           ]
         }
       ],
       "quiz": [
         {
-          "q": "Theo góc nhìn “nuts & bolts”, thành phần nào thuộc lõi mạng (network core)?",
+          "q": "Theo góc nhìn “Nuts & Bolts”, thiết bị đầu cuối (host) là gì?",
           "options": [
-            "Máy tính, điện thoại của người dùng",
-            "Các router chuyển mạch gói",
-            "Máy chủ web của trường",
-            "Access point Wi-Fi"
+            "Router biên của ISP",
+            "PC, điện thoại, máy chủ chạy ứng dụng",
+            "Cáp quang biển",
+            "Giao thức HTTP"
           ],
           "answer": 1,
-          "explain": "Lõi mạng gồm mạng lưới router chuyển mạch gói nối nhau bằng các link. Host đầu cuối nằm ở biên mạng, không phải lõi mạng."
+          "explain": "Host / end system là thiết bị đầu cuối ở biên mạng (PC, laptop, điện thoại, máy chủ) — nơi chạy các ứng dụng mạng."
         },
         {
-          "q": "Một giao thức (protocol) cần quy định điều gì?",
+          "q": "Một giao thức mạng (protocol) cần quy định những gì?",
           "options": [
             "Chỉ địa chỉ IP của hai thiết bị",
-            "Định dạng và thứ tự thông điệp trao đổi, cùng hành động khi gửi/nhận",
+            "Định dạng, thứ tự thông điệp và hành động khi gửi/nhận",
             "Loại dây cáp nối hai máy",
             "Tên miền của máy chủ đích"
           ],
           "answer": 1,
-          "explain": "Protocol định nghĩa cú pháp (định dạng), thứ tự thông điệp và hành động mà mỗi bên phải làm khi gửi hoặc nhận thông điệp."
+          "explain": "Protocol định nghĩa cú pháp (định dạng, thứ tự) và ngữ nghĩa/hành động mà mỗi bên phải làm khi gửi hoặc nhận thông điệp."
         },
         {
-          "q": "Gói tin có kích thước L bit đi qua liên kết tốc độ R bit/giây. Thời gian truyền dẫn d_trans là:",
+          "q": "Gói tin kích thước L bit đi qua liên kết tốc độ R bit/giây. Thời gian truyền dẫn d_trans là:",
           "options": [
             "d_trans = L × R",
             "d_trans = L / R",
@@ -640,10 +782,10 @@
             "d_trans = L + R"
           ],
           "answer": 1,
-          "explain": "d_trans = L / R: L tính bằng bit, R tính bằng bit/giây nên kết quả có đơn vị giây. Gói càng nhỏ hoặc liên kết càng nhanh thì trễ truyền dẫn càng thấp."
+          "explain": "d_trans = L / R: L tính bằng bit, R tính bằng bit/giây nên kết quả có đơn vị giây."
         },
         {
-          "q": "Router phải nhận trọn vẹn một gói rồi mới chuyển tiếp sang link ra. Đây là đặc trưng nào của chuyển mạch gói?",
+          "q": "Router phải nhận trọn vẹn một gói rồi mới chuyển tiếp sang link ra. Đây là đặc trưng nào?",
           "options": [
             "Chuyển mạch kênh (circuit switching)",
             "Cơ chế store-and-forward",
@@ -662,9 +804,12 @@
             "Luôn hiệu quả hơn chuyển mạch gói khi lưu lượng đột biến"
           ],
           "answer": 1,
-          "explain": "Chuyển mạch kênh thiết lập đường dẫn cố định trước khi truyền; dung lượng trên kênh được dành riêng nên ổn định nhưng kém hiệu quả khi lưu lượng bursty."
+          "explain": "Chuyển mạch kênh thiết lập đường dẫn cố định trước khi truyền; dung lượng được dành riêng nên ổn định nhưng kém hiệu quả khi lưu lượng bursty."
         }
-      ]
+      ],
+      "heroSub": "Bài học đầy đủ chuẩn học phần CSE122 (theo Kurose & Ross): hiểu Internet từ 2 góc nhìn, vai trò của giao thức, kiến trúc 3 tầng, mạng truy cập, so sánh chuyển mạch gói vs chuyển mạch kênh, và hệ thống phân cấp ISP toàn cầu.",
+      "typeLabel": "Lý thuyết chuyên sâu",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 1"
     },
     {
       "id": "l3",
