@@ -7,7 +7,6 @@
   <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/responsive.css">
-  <link rel="stylesheet" href="../../css/sv2.css">
   <link rel="stylesheet" href="../../css/sv2-lesson.css">
 </head>
 <body data-page="lesson">
@@ -77,6 +76,12 @@
           </div>
         </header>
 
+        <!-- Mục lục thu gọn cho mobile/tablet (≤1100px): nhảy nhanh tới từng phần mà không phải cuộn xuống cuối -->
+        <details class="ls-toc-mobile" id="ls-toc-mobile">
+          <summary>Mục lục bài học</summary>
+          <ol class="ls-toc__list" id="ls-toc-mobile-list"></ol>
+        </details>
+
         <div class="ls-layout">
           <!-- Cột chính: các khối nội dung render động từ lesson.blocks -->
           <div class="ls-main">
@@ -109,9 +114,15 @@
                 <h2 class="ls-side__title" id="ls-notes-title">Ghi chú của bạn</h2>
                 <span class="ls-notes__status" id="ls-notes-status" role="status">Tự động lưu</span>
               </div>
-              <textarea class="form-control ls-notes__input" id="ls-notes-input" rows="4" placeholder="Ghi lại ý khóa học của bài học hôm nay…" aria-label="Ghi chú của bạn"></textarea>
+              <textarea class="form-control ls-notes__input" id="ls-notes-input" rows="4" placeholder="Ghi lại ý chính của bài học hôm nay…" aria-label="Ghi chú của bạn" aria-describedby="ls-notes-hint"></textarea>
+              <p class="ls-notes__hint" id="ls-notes-hint">Chỉ lưu trên trình duyệt này</p>
               <div class="ls-notes__foot">
-                <button class="ls-linkbtn" id="ls-notes-clear" type="button" hidden>Xóa ghi chú</button>
+                <span class="ls-notes__count" id="ls-notes-count">0 ký tự</span>
+                <span class="ls-notes__tools">
+                  <button class="ls-linkbtn" id="ls-notes-copy" type="button" hidden>Sao chép</button>
+                  <button class="ls-linkbtn" id="ls-notes-download" type="button" hidden>Tải .txt</button>
+                  <button class="ls-linkbtn" id="ls-notes-clear" type="button" hidden>Xóa</button>
+                </span>
               </div>
             </section>
           </aside>

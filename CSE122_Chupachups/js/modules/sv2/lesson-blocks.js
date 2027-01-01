@@ -269,10 +269,23 @@
     wrap.innerHTML = html;
     sec.appendChild(wrap);
     if (block.caption) sec.appendChild(para(block.caption, "ls-table__cap"));
+    // Mobile: gợi ý "← Vuốt ngang để xem thêm →" + bóng mờ mép phải khi bảng rộng hơn khung
+    var hint = document.createElement("p");
+    hint.className = "ls-tablewrap__hint";
+    hint.textContent = "← Vuốt ngang để xem thêm →";
+    hint.setAttribute("aria-hidden", "true");
+    sec.appendChild(hint);
+    function syncScroll() {
+      var over = wrap.scrollWidth > wrap.clientWidth + 1;
+      wrap.classList.toggle("is-scrollable", over);
+      hint.classList.toggle("is-shown", over);
+    }
+    window.addEventListener("resize", syncScroll);
+    syncScroll();
     return sec;
   }
 
-  /* ---------- Kiểu glossary: chip từ khóa + thẻ luyện tập ---------- */
+  /* ---------- Kiểu glossary: chip từ khóa (bấm để xem định nghĩa) + thẻ luyện tập ---------- */
   function renderGlossary(block, ctx) {
     var sec = section(block);
     var hd = head(block);
@@ -284,19 +297,47 @@
     (block.items || []).forEach(function (it) { defs[it.term] = it.def; });
     var chips = block.chips || (block.items || []).map(function (it) { return it.term; });
     if (chips.length) {
+      var defId = (block.id || "glossary") + "-chip-def";
       var ul = document.createElement("ul");
       ul.className = "ls-chips";
       ul.setAttribute("aria-label", "Từ khóa cần nhớ");
+      // Thẻ định nghĩa hiện ngay dưới danh sách chip khi bấm 1 chip (bấm lại để đóng)
+      var defBox = document.createElement("div");
+      defBox.className = "ls-chip-def";
+      defBox.id = defId;
+      defBox.hidden = true;
+      defBox.setAttribute("aria-live", "polite");
+      var openTerm = null, openBtn = null;
+      function closeDef() {
+        if (openBtn) openBtn.setAttribute("aria-expanded", "false");
+        openTerm = null; openBtn = null;
+        defBox.hidden = true; defBox.textContent = "";
+      }
+      function openDef(term, btn) {
+        if (openTerm === term) { closeDef(); return; }       // bấm lại chip đang mở → đóng
+        if (openBtn) openBtn.setAttribute("aria-expanded", "false");
+        openTerm = term; openBtn = btn;
+        btn.setAttribute("aria-expanded", "true");
+        defBox.hidden = false; defBox.textContent = "";
+        var t = document.createElement("b");
+        t.textContent = term;
+        defBox.appendChild(t);
+        defBox.appendChild(document.createTextNode(": " + (defs[term] || "Chưa có định nghĩa cho từ khóa này.")));
+      }
       chips.forEach(function (c) {
         var li = document.createElement("li");
-        var chip = document.createElement("span");
-        chip.className = "ls-chip";
-        chip.textContent = c;
-        if (defs[c]) chip.title = defs[c];
-        li.appendChild(chip);
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ls-chip";
+        btn.textContent = c;
+        btn.setAttribute("aria-expanded", "false");
+        btn.setAttribute("aria-controls", defId);
+        btn.onclick = function () { openDef(c, btn); };
+        li.appendChild(btn);
         ul.appendChild(li);
       });
       sec.appendChild(ul);
+      sec.appendChild(defBox);
     }
 
     // Thẻ luyện tập: bài tập của chương (ctx.exercises) + thẻ tĩnh trong block.practice
@@ -312,9 +353,13 @@
         var b = document.createElement("b");
         b.textContent = c.title || "";
         info.appendChild(b);
-        var sub = document.createElement("span");
-        sub.textContent = c.hint || c.href || "";
-        info.appendChild(sub);
+        // Phụ đề thân thiện (mô tả theo loại bài tập) — không hiện URL thô
+        var subText = c.sub || c.hint || "";
+        if (subText) {
+          var sub = document.createElement("span");
+          sub.textContent = subText;
+          info.appendChild(sub);
+        }
         li.appendChild(info);
         var a = document.createElement("a");
         a.className = "ls-practice-card__go";
@@ -360,36 +405,79 @@
     return fn(block, ctx);
   }
 
-  /* ---------- Quiz kiểm tra nhanh (cột phải): mỗi lần 1 câu, chấm ngay + giải thích ---------- */
-  function renderQuiz(box, badge, quiz) {
+  /* ---------- Quiz kiểm tra nhanh (cột phải): mỗi lần 1 câu, chấm ngay + giải thích ----------
+     opts = { lessonId, storageKey } → lưu kết quả tốt nhất vào localStorage[storageKey][lessonId] */
+  function renderQuiz(box, badge, quiz, opts) {
     box.textContent = "";
     var qs = quiz || [];
+    opts = opts || {};
+    var store = readStore(opts.storageKey);
+    var qid = opts.lessonId || "default";
     if (!qs.length) {
       var none = document.createElement("p");
       none.className = "ls-quiz__none";
-      none.textContent = "Bài này chưa có quiz nhanh. Em có thể làm bài luyện tập bên dưới để tự kiểm tra.";
+      none.textContent = "Bài này chưa có quiz nhanh. Bạn có thể làm bài luyện tập bên dưới để tự kiểm tra.";
       box.appendChild(none);
       if (badge) badge.hidden = true;
       return;
     }
-    var st = { at: 0, correct: 0 };
+    var st = { at: 0, correct: 0, answers: [] };
+
+    function readStore(key) {
+      if (!key) return {};
+      try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; }
+    }
+    function saveBest() {
+      if (!opts.storageKey) return;
+      var map = readStore(opts.storageKey);
+      var prev = map[qid];
+      if (!prev || st.correct > prev.best) {
+        map[qid] = { best: st.correct, total: qs.length, at: new Date().toISOString() };
+        try { localStorage.setItem(opts.storageKey, JSON.stringify(map)); } catch (e) { /* bỏ qua */ }
+        store = map;
+      }
+    }
+    function bestLine() {
+      var rec = store[qid];
+      if (!rec) return null;
+      var p = document.createElement("p");
+      p.className = "ls-quiz__best";
+      p.textContent = "Điểm cao nhất của bạn: " + rec.best + "/" + rec.total;
+      return p;
+    }
+    // Thanh tiến độ câu hỏi (mini progress bar)
+    function progressBar() {
+      var wrap = document.createElement("div");
+      wrap.className = "ls-quiz__progress";
+      wrap.setAttribute("role", "progressbar");
+      wrap.setAttribute("aria-label", "Tiến độ làm quiz");
+      wrap.setAttribute("aria-valuemin", "0");
+      wrap.setAttribute("aria-valuemax", String(qs.length));
+      wrap.setAttribute("aria-valuenow", String(st.at));
+      var fill = document.createElement("i");
+      fill.style.width = Math.round((st.at / qs.length) * 100) + "%";
+      wrap.appendChild(fill);
+      return wrap;
+    }
 
     function draw() {
       if (st.at >= qs.length) { result(); return; }
       var q = qs[st.at];
       box.textContent = "";
       if (badge) { badge.hidden = false; badge.textContent = "Câu " + (st.at + 1) + "/" + qs.length; }
+      box.appendChild(progressBar());
 
       var qt = document.createElement("p");
       qt.className = "ls-quiz__q";
       qt.textContent = q.q;
       box.appendChild(qt);
 
-      var opts = document.createElement("div");
-      opts.className = "ls-quiz__opts";
+      var optsBox = document.createElement("div");
+      optsBox.className = "ls-quiz__opts";
       var buttons = [];
       var explain = document.createElement("p");
       explain.className = "ls-quiz__explain";
+      explain.setAttribute("aria-live", "polite");
       explain.hidden = true;
 
       var foot = document.createElement("div");
@@ -417,6 +505,7 @@
         b.onclick = function () {
           var right = oi === q.answer;
           if (right) st.correct++;
+          st.answers[st.at] = oi;
           buttons.forEach(function (x, xi) {
             x.disabled = true;
             if (xi === q.answer) x.classList.add("is-right");
@@ -431,19 +520,21 @@
           score.textContent = "Đúng: " + st.correct + "/" + qs.length;
           next.hidden = false;
           next.textContent = st.at + 1 < qs.length ? "Câu tiếp →" : "Xem kết quả →";
-          next.focus();
+          // preventScroll: không để trình duyệt tự cuộn trang khi nút vừa hiện ra
+          try { next.focus({ preventScroll: true }); } catch (e) { next.focus(); }
         };
         buttons.push(b);
-        opts.appendChild(b);
+        optsBox.appendChild(b);
       });
 
       next.onclick = function () { st.at++; draw(); };
-      box.appendChild(opts);
+      box.appendChild(optsBox);
       box.appendChild(explain);
       box.appendChild(foot);
     }
 
     function result() {
+      saveBest();
       box.textContent = "";
       if (badge) { badge.hidden = false; badge.textContent = "Hoàn thành"; }
       var r = document.createElement("p");
@@ -457,16 +548,44 @@
       box.appendChild(r);
       var msg = document.createElement("p");
       msg.className = "ls-quiz__msg";
-      msg.textContent = st.correct === qs.length ? "Tuyệt vời — em đã nắm vững bài này!"
+      msg.textContent = st.correct === qs.length ? "Tuyệt vời — bạn đã nắm vững bài này!"
         : st.correct >= qs.length / 2 ? "Khá tốt — xem lại giải thích các câu sai nhé."
-        : "Em nên đọc lại lý thuyết rồi làm lại quiz.";
+        : "Bạn nên đọc lại lý thuyết rồi làm lại quiz.";
       box.appendChild(msg);
+      var best = bestLine();
+      if (best) box.appendChild(best);
+
+      // Xem lại các câu trả lời sai (kèm đáp án đúng + giải thích)
+      var wrong = [];
+      qs.forEach(function (q, i) { if (st.answers[i] !== q.answer) wrong.push(i); });
+      if (wrong.length) {
+        var rv = document.createElement("div");
+        rv.className = "ls-quiz__review";
+        rv.appendChild(mkEl("p", "ls-quiz__review-title", "Xem lại " + wrong.length + " câu trả lời sai:"));
+        wrong.forEach(function (i) {
+          var q = qs[i];
+          var item = mkEl("div", "ls-quiz__review-item");
+          item.appendChild(mkEl("p", "ls-quiz__review-q", "Câu " + (i + 1) + ": " + q.q));
+          if (st.answers[i] != null) item.appendChild(mkEl("p", "ls-quiz__review-bad", "Bạn chọn: " + (q.options[st.answers[i]] || "")));
+          item.appendChild(mkEl("p", "ls-quiz__review-ok", "Đáp án đúng: " + (q.options[q.answer] || "")));
+          if (q.explain) item.appendChild(mkEl("p", "ls-quiz__review-ex", q.explain));
+          rv.appendChild(item);
+        });
+        box.appendChild(rv);
+      }
+
       var again = document.createElement("button");
       again.type = "button";
       again.className = "ls-quiz__reset";
       again.textContent = "Làm lại quiz";
-      again.onclick = function () { st = { at: 0, correct: 0 }; draw(); };
+      again.onclick = function () { st = { at: 0, correct: 0, answers: [] }; draw(); };
       box.appendChild(again);
+    }
+    function mkEl(tag, cls, text) {
+      var el = document.createElement(tag);
+      el.className = cls;
+      el.textContent = text;
+      return el;
     }
 
     draw();

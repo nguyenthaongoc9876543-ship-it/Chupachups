@@ -334,7 +334,7 @@
                 {
                   "no": "4",
                   "title": "Nhà mạng (ISP) & Giao thức (Protocol)",
-                  "desc": "Các ISP nối nhà chạy mạng lưới Internet. Mọi truyền thông bên trong Internet tuân thủ TCP/IP, HTTP, DNS…"
+                  "desc": "Các ISP kết nối với nhau để vận hành mạng lưới Internet. Mọi truyền thông bên trong Internet tuân thủ TCP/IP, HTTP, DNS…"
                 }
               ],
               "note": {
@@ -346,7 +346,7 @@
                     "steps": [
                       "“Chào bạn” (khi gặp nhau)",
                       "“Chào bạn, bạn khỏe không?”",
-                      "“Mình rất tốt”",
+                      "“Mình rất tốt. Mấy giờ rồi?”",
                       "“14:00” (kết thúc)"
                     ]
                   },
@@ -454,7 +454,7 @@
                 "Định tuyến gói tin"
               ],
               "name": "Lõi mạng (Network Core)",
-              "desc": "Gồm hàng triệu router tốc độ cao của các nhà mạng ISP (Tier 1/2/3). Dữ liệu được chia thành các gói nhỏ và chuyển tiếp qua kỹ thuật chuyển mạch gói (packet switching) để tối ưu đường truyền."
+              "desc": "Gồm hàng triệu router tốc độ cao của các nhà mạng ISP (Tier-1 / Tier-2 / Tier-3). Dữ liệu được chia thành các gói nhỏ và chuyển tiếp qua kỹ thuật chuyển mạch gói (packet switching) để tối ưu đường truyền."
             },
             {
               "id": "dest",
@@ -481,16 +481,16 @@
             "Công nghệ",
             "Môi trường truyền",
             "Tốc độ điển hình",
-            "Băng thông",
+            "Đặc tính đường truyền",
             "Ghi chú"
           ],
           "rows": [
             [
               "DSL",
               "Cáp đồng điện thoại",
-              "24–52 Mbps / 1–3 Mbps ↑",
+              "24–52 Mbps ↓ / 1–3 Mbps ↑",
               {
-                "text": "Rất ổn định",
+                "text": "Riêng biệt (dedicated)",
                 "tone": "blue"
               },
               "Suy hao mạnh khi xa tổng đài."
@@ -576,7 +576,7 @@
             "title": "Bài toán kinh điển: 1 đường truyền 1 Mbps, mỗi người dùng 100 kbps khi hoạt động",
             "hint": "Thử kéo slider",
             "sliderLabel": "Xác suất 1 người hoạt động cùng lúc (p):",
-            "desc": "Liên kết 1 Mbps chịu được tối đa **10 user** cùng lúc (10 × 100 kbps). Mỗi user độc lập hoạt động với xác suất p = 10%. Xác suất có nhiều hơn 10 user cùng hoạt động:",
+            "desc": "Liên kết 1 Mbps chịu được tối đa **10 user** cùng lúc (10 × 100 kbps). Mỗi user độc lập hoạt động với xác suất **p = {{p}}**. Xác suất có nhiều hơn 10 user cùng hoạt động:",
             "formula": "P(X > 10) = Σ (k = 11 → N) C(N, k) · p^k · (1 − p)^(N − k)",
             "limit": 0.0004,
             "circuit": {
@@ -586,14 +586,17 @@
             },
             "packet": {
               "title": "Chuyển mạch gói (Packet Switching, xác suất nghẽn < 0,04%)",
-              "desc": "Tính chính xác theo phân phối nhị thức P(X > 10) < 0,0004 — tăng gấp {{x}}x so với Circuit Switching!"
+              "desc": "Tính chính xác theo phân phối nhị thức P(X > 10) < 0,0004 — tăng gấp {{x}}x so với Circuit Switching!",
+              "descSame": "Tương đương Circuit Switching (10 user) — ngưỡng chặt không cho phép vượt quá 10 user."
             },
-            "note": "Kết quả kinh điển của Kurose & Ross: với p = 0,1, N = 35 user thì P(X > 10) ≈ 0,0004 (con số sách dùng, làm tròn). Với ngưỡng chặt < 0,0004, số user tối đa là 34."
+            "note": "Kết quả kinh điển của Kurose & Ross: với p = 0,1, N = 35 user thì P(X > 10) ≈ 0,0004 (con số sách dùng, làm tròn). Với ngưỡng chặt < 0,0004, số user tối đa là 34.",
+            "noteKurose": "Sách Kurose & Ross ghi 35 user vì P(X > 10) ≈ 0,00042 (0,0004 khi làm tròn); với ngưỡng chặt < 0,0004 thì số user tối đa là 34."
           },
           "formula": {
             "title": "Nguyên lý Store-and-Forward: d_trans = L / R",
-            "desc": "Router phải nhận trọn vẹn toàn bộ gói tin (L bit) trước khi bắt đầu gửi sang đường link kế tiếp. Thời gian truyền qua 1 chặng là **d_trans = L / R**, với **L** (bit) và **R** là băng thông liên kết (bps). Gói càng nhỏ hoặc liên kết càng nhanh thì trễ càng thấp.",
-            "unit": "giây (s)",
+            "expr": "d<sub>trans</sub> = L / R",
+            "desc": "Router phải nhận trọn vẹn toàn bộ gói tin (L byte) trước khi bắt đầu gửi sang đường link kế tiếp. Thời gian truyền qua 1 chặng là **d_trans = L / R** với **L** là kích thước gói tính bằng **byte** (1 byte = 8 bit) và **R** là tốc độ liên kết tính bằng **Mbps** (1 Mbps = 10⁶ bit/giây). Gói càng nhỏ hoặc liên kết càng nhanh thì trễ càng thấp.",
+            "unit": "ms / s",
             "defaults": {
               "L": 1500,
               "R": 10
@@ -651,7 +654,7 @@
               "id": "content",
               "card": true,
               "name": "Content Provider Network",
-              "desc": "Mạng riêng của Google/Netflix/Meta đặt gần T1/T2 để giảm tải qua Tier-1.",
+              "desc": "Mạng riêng của Google/Netflix/Meta đặt gần Tier-1 / Tier-2 để giảm tải qua Tier-1.",
               "points": [
                 "Mạng CDN đặt máy chủ gần người dùng.",
                 "Peering trực tiếp với ISP truy cập."
@@ -754,56 +757,56 @@
         {
           "q": "Theo góc nhìn “Nuts & Bolts”, thiết bị đầu cuối (host) là gì?",
           "options": [
-            "Router biên của ISP",
+            "Router biên của ISP chuyển tiếp gói tin",
+            "Cáp quang biển nối các châu lục với nhau",
             "PC, điện thoại, máy chủ chạy ứng dụng",
-            "Cáp quang biển",
-            "Giao thức HTTP"
+            "Giao thức HTTP dùng để tải trang web"
           ],
-          "answer": 1,
+          "answer": 2,
           "explain": "Host / end system là thiết bị đầu cuối ở biên mạng (PC, laptop, điện thoại, máy chủ) — nơi chạy các ứng dụng mạng."
         },
         {
           "q": "Một giao thức mạng (protocol) cần quy định những gì?",
           "options": [
-            "Chỉ địa chỉ IP của hai thiết bị",
-            "Định dạng, thứ tự thông điệp và hành động khi gửi/nhận",
-            "Loại dây cáp nối hai máy",
-            "Tên miền của máy chủ đích"
+            "Chỉ địa chỉ IP và cổng dịch vụ của hai thiết bị đầu cuối",
+            "Loại dây cáp và tốc độ của liên kết nối hai máy tính",
+            "Tên miền và địa chỉ IP của máy chủ đích cần truy cập",
+            "Định dạng, thứ tự thông điệp và hành động khi gửi/nhận"
           ],
-          "answer": 1,
+          "answer": 3,
           "explain": "Protocol định nghĩa cú pháp (định dạng, thứ tự) và ngữ nghĩa/hành động mà mỗi bên phải làm khi gửi hoặc nhận thông điệp."
         },
         {
           "q": "Gói tin kích thước L bit đi qua liên kết tốc độ R bit/giây. Thời gian truyền dẫn d_trans là:",
           "options": [
-            "d_trans = L × R",
             "d_trans = L / R",
+            "d_trans = L × R",
             "d_trans = R / L",
             "d_trans = L + R"
           ],
-          "answer": 1,
+          "answer": 0,
           "explain": "d_trans = L / R: L tính bằng bit, R tính bằng bit/giây nên kết quả có đơn vị giây."
         },
         {
           "q": "Router phải nhận trọn vẹn một gói rồi mới chuyển tiếp sang link ra. Đây là đặc trưng nào?",
           "options": [
             "Chuyển mạch kênh (circuit switching)",
+            "Peering giữa các ISP ngang hàng",
             "Cơ chế store-and-forward",
-            "Peering giữa các ISP",
-            "Định tuyến tĩnh"
+            "Định tuyến tĩnh (static routing)"
           ],
-          "answer": 1,
+          "answer": 2,
           "explain": "Store-and-forward: mỗi chặng router đợi nhận đủ cả gói (thời gian L/R) rồi mới gửi tiếp sang link kế tiếp."
         },
         {
           "q": "Nhận xét nào đúng về chuyển mạch kênh (circuit switching)?",
           "options": [
             "Dung lượng liên kết được chia sẻ theo nhu cầu từng gói",
-            "Phải thiết lập kênh riêng trước khi truyền và giữ nguyên dung lượng cho kết nối",
-            "Không cần quá trình báo hiệu trước khi truyền",
-            "Luôn hiệu quả hơn chuyển mạch gói khi lưu lượng đột biến"
+            "Không cần quá trình báo hiệu trước khi truyền dữ liệu",
+            "Luôn hiệu quả hơn chuyển mạch gói khi lưu lượng đột biến",
+            "Phải thiết lập kênh riêng trước khi truyền và giữ nguyên dung lượng cho kết nối"
           ],
-          "answer": 1,
+          "answer": 3,
           "explain": "Chuyển mạch kênh thiết lập đường dẫn cố định trước khi truyền; dung lượng được dành riêng nên ổn định nhưng kém hiệu quả khi lưu lượng bursty."
         }
       ],

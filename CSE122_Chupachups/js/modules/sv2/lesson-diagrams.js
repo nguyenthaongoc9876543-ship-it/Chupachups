@@ -1,9 +1,11 @@
 /* NetWiz – lesson-diagrams.js: các sơ đồ SVG/DOM tương tác của bài học (đăng ký vào NetWizLessonBlocks.interactive)
-   Gồm 3 loại (bố cục theo mockup):
-   - internet-tiers : 4 hộp màu (1. Biên mạng → 2. Truy cập → 3. Lõi mạng → 4. Đích nhận), gói tin chạy, nút Tạm dừng
-   - switch-compare : tab Packet/Circuit + thanh liên kết + slider p + 2 ô kết quả + hộp công thức
-   - isp-hierarchy  : sơ đồ phân cấp ISP màu tím/xanh dương/xanh lá + 3 thẻ thông tin
-   Màu của từng phần tử được điều khiển bằng class tone (--t-bg, --t-line, --t-ink) trong sv2-lesson.css. */
+   Gồm 3 loại:
+   - internet-tiers : 4 hộp màu (1. Biên mạng → 2. Truy cập → 3. Lõi mạng → 4. Đích nhận), mũi tên nối, gói tin chạy
+                      và tự tô đậm hộp tương ứng khi đi qua từng tầng; nút Tạm dừng / Chạy gói tin
+   - switch-compare : tab Packet/Circuit + thanh liên kết (có legend) + slider p + 2 ô kết quả + biểu đồ nhị thức
+                      + máy tính Store-and-Forward
+   - isp-hierarchy  : sơ đồ phân cấp ISP màu tím / xanh dương / xanh lá + 3 thẻ thông tin
+   Mọi id trong DOM đều gắn tiền tố "ls-" + block.id để render nhiều block không trùng id. */
 (function () {
   "use strict";
   var B = window.NetWizLessonBlocks;
@@ -17,6 +19,8 @@
     if (text != null) el.textContent = text;
     return el;
   }
+  // Tiền tố id theo block (vd. "so-do-ba-tang" → "ls-so-do-ba-tang-...")
+  function prefix(block) { return "ls-" + (block && block.id ? block.id : "int") + "-"; }
 
   // Đưa chuỗi SVG vào stage (bọc trong khung .ls-int__stage)
   function mount(stage, html) {
@@ -57,7 +61,7 @@
   }
 
   /* =====================================================================
-     1. SƠ ĐỒ 3 TẦNG INTERNET — 4 hộp màu (1. Biên mạng → 2. Truy cập → 3. Lõi mạng → 4. Đích nhận)
+     1. SƠ ĐỒ 3 TẦNG INTERNET — 4 hộp màu + mũi tên 1 → 2 → 3 → 4
      ===================================================================== */
   var TIER_POS = { edge: { x: 15, tone: "edge" }, access: { x: 213, tone: "access" }, core: { x: 411, tone: "core" }, dest: { x: 609, tone: "dest" } };
   var TIER_W = 170, TIER_Y = 8, TIER_H = 158;
@@ -79,7 +83,6 @@
         '<circle cx="' + (cx - 14) + '" cy="' + (cy + 4) + '" r="2.2" fill="' + ink + '" stroke="none"/><circle cx="' + (cx - 4) + '" cy="' + (cy + 4) + '" r="2.2" fill="' + ink + '" stroke="none"/></g>';
     }
     if (id === "core") {
-      // Router + mạng lưới router nhỏ quanh nó
       var pts = [[cx - 30, cy - 14], [cx, cy - 26], [cx + 30, cy - 10], [cx + 2, cy + 6]];
       var lines = pts.map(function (p) { return '<line x1="' + cx + '" y1="' + (cy + 18) + '" x2="' + p[0] + '" y2="' + p[1] + '"/>'; }).join("") +
         '<line x1="' + pts[0][0] + '" y1="' + pts[0][1] + '" x2="' + pts[1][0] + '" y2="' + pts[1][1] + '"/><line x1="' + pts[1][0] + '" y1="' + pts[1][1] + '" x2="' + pts[2][0] + '" y2="' + pts[2][1] + '"/><line x1="' + pts[2][0] + '" y1="' + pts[2][1] + '" x2="' + pts[3][0] + '" y2="' + pts[3][1] + '"/>';
@@ -87,7 +90,6 @@
       return '<g stroke="' + ink + '" stroke-width="1.6" fill="none" opacity=".9">' + lines + '</g>' + dots +
         '<circle cx="' + cx + '" cy="' + (cy + 18) + '" r="7" fill="' + ink + '"/>';
     }
-    // dest: 2 tủ server
     return '<g stroke="' + ink + '" stroke-width="2" fill="none" stroke-linejoin="round">' +
       '<rect x="' + (cx - 34) + '" y="' + (cy - 24) + '" width="28" height="46" rx="4"/>' +
       '<rect x="' + (cx + 6) + '" y="' + (cy - 24) + '" width="28" height="46" rx="4"/>' +
@@ -96,7 +98,9 @@
   }
 
   function buildInternetTiers(stage, block, aside) {
+    var pfx = prefix(block);
     var tiers = block.tiers || [];
+    var PATH_Y = 208, PATH_X1 = 60, PATH_X2 = 730;
     var svg = '<svg viewBox="0 0 790 232" role="img" aria-label="' + esc(block.title || "Sơ đồ 3 tầng Internet") + '">';
     // 4 hộp màu: tiêu đề (số + tên), tên tiếng Anh, icon, 2 dòng chú thích
     tiers.forEach(function (t) {
@@ -112,26 +116,57 @@
         '<text class="tier-cap" x="' + cx + '" y="' + (TIER_Y + TIER_H - 11) + '" text-anchor="middle">' + esc((t.captions && t.captions[1]) || "") + "</text>" +
         "</g>";
     });
+    // Mũi tên nối giữa 4 hộp: 1 → 2 → 3 → 4 (đặt giữa các khe hở 28px)
+    [187, 385, 583].forEach(function (ax, i) {
+      svg += '<g class="tier-arrow" data-arrow="' + i + '">' +
+        '<path d="M' + ax + ' 87H' + (ax + 17) + '" class="s-link"/>' +
+        '<path d="M' + (ax + 12) + ' 82l5 5-5 5" class="s-link"/></g>';
+    });
     // Gói tin chạy bên dưới 4 hộp theo đường ngang
-    svg += '<path id="ls-tier-path" d="M60 208H730" fill="none" stroke="none"/>' +
-      '<path d="M60 208H730" class="s-link s-link--dash" stroke-width="1.5"/>' +
-      '<g class="ls-pkt" id="ls-tier-pkt"><rect x="-24" y="-10" width="48" height="20" rx="10"/><text x="0" y="3.5" text-anchor="middle">GÓI TIN</text></g>' +
+    svg += '<path id="' + pfx + 'path" d="M' + PATH_X1 + ' ' + PATH_Y + 'H' + PATH_X2 + '" fill="none" stroke="none"/>' +
+      '<path d="M' + PATH_X1 + ' ' + PATH_Y + 'H' + PATH_X2 + '" class="s-link s-link--dash" stroke-width="1.5"/>' +
+      '<g class="ls-pkt" id="' + pfx + 'pkt"><rect x="-24" y="-10" width="48" height="20" rx="10"/><text x="0" y="3.5" text-anchor="middle">GÓI TIN</text></g>' +
       "</svg>";
     var box = mount(stage, svg);
     var svgEl = box.querySelector("svg");
-    var path = svgEl.querySelector("#ls-tier-path");
-    var pkt = svgEl.querySelector("#ls-tier-pkt");
+    var path = svgEl.querySelector("#" + pfx + "path");
+    var pkt = svgEl.querySelector("#" + pfx + "pkt");
     var len = path.getTotalLength();
+    var nodes = svgEl.querySelectorAll("[data-tier]");
+    var arrows = svgEl.querySelectorAll(".tier-arrow");
+    var tierDefs = {};
+    tiers.forEach(function (t) { tierDefs[t.id] = t; });
+    var show = makePanel(stage);
 
-    // Nút Tạm dừng / Chạy gói tin nằm ở góc phải tiêu đề khối (mockup: pill cam)
+    // Nút Tạm dừng / Chạy gói tin nằm ở góc phải tiêu đề khối (pill cam)
     var btn = mk("button", "ls-play", "");
     btn.type = "button";
     btn.setAttribute("aria-pressed", "false");
     if (aside) aside.appendChild(btn); else box.appendChild(btn);
 
+    // Tô đậm 1 tầng + mũi tên liền trước nó (mũi tên 0: 1→2, 1: 2→3, 2: 3→4) + panel giải thích
+    var order = ["edge", "access", "core", "dest"];
+    function paint(id) {
+      Array.prototype.forEach.call(nodes, function (n) { n.classList.toggle("is-active", n.getAttribute("data-tier") === id); });
+      var idx = order.indexOf(id);
+      Array.prototype.forEach.call(arrows, function (a) { a.classList.toggle("is-active", idx > 0 && +a.getAttribute("data-arrow") === idx - 1); });
+      var t = tierDefs[id];
+      if (t) show({ name: t.name || t.label, desc: t.desc });
+    }
+    // Gói tin đi qua hộp nào thì highlight hộp đó (chỉ khi đang "auto follow"; bấm tay thì giữ lựa chọn của người dùng)
+    var auto = true, lastPicked = null;
+    function follow(x) {
+      var hit = null;
+      Object.keys(TIER_POS).forEach(function (id) {
+        var px = TIER_POS[id].x;
+        if (x >= px - 12 && x <= px + TIER_W + 12) hit = id;
+      });
+      if (hit && hit !== lastPicked) { lastPicked = hit; paint(hit); }
+    }
     function place(p) {
       var pt = path.getPointAtLength(len * p);
       pkt.setAttribute("transform", "translate(" + pt.x.toFixed(1) + "," + pt.y.toFixed(1) + ")");
+      if (auto) follow(pt.x);
     }
     var progress = 0, last = 0, raf = null, dur = 5600;
     function frame(ts) {
@@ -141,7 +176,7 @@
       raf = requestAnimationFrame(frame);
     }
     function setPlaying(on) {
-      if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+      if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); auto = true; lastPicked = null; }
       if (!on && raf) { cancelAnimationFrame(raf); raf = null; }
       btn.setAttribute("aria-pressed", String(on));
       btn.classList.toggle("is-playing", on);
@@ -153,40 +188,48 @@
     place(0);
     setPlaying(!reduceMotion);   // tôn trọng prefers-reduced-motion: mặc định dừng
 
-    // Bấm từng tầng → tô đậm hộp đó + hiện giải thích ở panel dưới sơ đồ
-    var show = makePanel(stage);
-    var nodes = svgEl.querySelectorAll("[data-tier]");
+    // Bấm từng tầng → chọn tầng đó (dừng việc tự chạy theo gói tin để không bị ghi đè)
     function select(id, g) {
-      Array.prototype.forEach.call(nodes, function (n) { n.classList.toggle("is-active", n === g); });
-      var t = tiers.filter(function (x) { return x.id === id; })[0];
-      if (t) show({ name: t.name || t.label, desc: t.desc });
+      auto = false;
+      lastPicked = id;
+      paint(id);
     }
     bindNodes(svgEl, "data-tier", tiers.map(function (t) { return { id: t.id, name: t.name || t.label }; }), select);
-    if (nodes[0]) select(tiers[0] && tiers[0].id, nodes[0]);
+    if (reduceMotion) {
+      // Mặc định (khi dừng): chọn tầng đầu tiên
+      paint(tiers[0] && tiers[0].id);
+    }
   }
 
   /* =====================================================================
-     2. CHUYỂN MẠCH GÓI vs CHUYỂN MẠCH KÊNH — tab + thanh liên kết + slider p + 2 ô kết quả + công thức
+     2. CHUYỂN MẠCH GÓI vs CHUYỂN MẠCH KÊNH — tab + thanh liên kết (legend) + slider p + kết quả
+        + biểu đồ phân phối nhị thức P(X = k) + máy tính Store-and-Forward
      ===================================================================== */
-  // ln(n!) bằng cộng log — tránh tràn số khi N lớn
   function logFact(n) { var s = 0; for (var i = 2; i <= n; i++) s += Math.log(i); return s; }
-
-  // P(X > k) với X ~ Binomial(N, p) = tổng C(N,i) p^i (1-p)^(N-i), i = k+1..N
+  // P(X = k) với X ~ Binomial(N, p)
+  function binomPmf(N, p, k) {
+    if (p <= 0) return k === 0 ? 1 : 0;
+    if (p >= 1) return k === N ? 1 : 0;
+    return Math.exp(logFact(N) - logFact(k) - logFact(N - k) + k * Math.log(p) + (N - k) * Math.log(1 - p));
+  }
+  // P(X > k) = tổng i = k+1..N của C(N,i) p^i (1-p)^(N-i)
   function binomTail(N, p, k) {
     if (p <= 0) return 0;
     if (p >= 1) return N > k ? 1 : 0;
     var s = 0;
-    for (var i = k + 1; i <= N; i++) {
-      s += Math.exp(logFact(N) - logFact(i) - logFact(N - i) + i * Math.log(p) + (N - i) * Math.log(1 - p));
-    }
+    for (var i = k + 1; i <= N; i++) s += binomPmf(N, p, i);
     return s;
   }
-
-  // Số user tối đa N mà P(X > 10) < limit (ngưỡng nghẽn chấp nhận được) với xác suất hoạt động p
+  // Số user tối đa N mà P(X > 10) < limit với xác suất hoạt động p.
+  // P(X > 10) tăng đơn điệu theo N → tìm nhị phân trong [5, 5000] (đủ rộng cho cả p = 0,01).
   function maxUsers(p, limit) {
-    var best = 0;
-    for (var k = 5; k <= 200; k++) { if (binomTail(k, p, 10) < limit) best = k; else break; }
-    return best;
+    var lo = 5, hi = 5000;
+    if (binomTail(lo, p, 10) >= limit) return 0;
+    while (lo < hi) {
+      var mid = Math.ceil((lo + hi) / 2);
+      if (binomTail(mid, p, 10) < limit) lo = mid; else hi = mid - 1;
+    }
+    return lo;
   }
 
   var SUP = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻" };
@@ -196,27 +239,85 @@
     if (v < 0.001) { var e = v.toExponential(2).split("e"); return e[0].replace(".", ",") + " × 10" + sup(parseInt(e[1], 10)); }
     return v.toFixed(5).replace(".", ",").replace(/,?0+$/, "");
   }
+  function fmtPct(p) { return Math.round(p * 100) + "%"; }
 
-  // Thanh minh họa "Liên kết chung 1 Mbps": chia thành các khối màu (mỗi khối = 1 user đang truyền)
+  // Thanh minh họa liên kết 1 Mbps + legend:
+  //   packet : các user dùng chung liên kết, đoạn rộng hẹp khác nhau (không cố định)
+  //   circuit: 10 kênh cố định 100 kbps; các khe không ai dùng vẫn bị giữ riêng → lãng phí
+  var PACKET_WIDTHS = [4, 9, 2, 12, 6, 3, 10, 5, 8, 4, 7, 3, 11, 6];
   function linkBar(mode) {
     var bar = mk("div", "ls-bar");
-    var head = mk("div", "ls-bar__head");
-    head.appendChild(mk("span", "", mode.barLabel || ""));
-    bar.appendChild(head);
+    bar.appendChild(mk("div", "ls-bar__head", mode.barLabel || ""));
     var track = mk("div", "ls-bar__track");
-    // packet: 10 user dùng chung theo xác suất (khối rộng hẹp khác nhau) · circuit: 10 kênh cố định 100 kbps
-    var widths = mode.id === "circuit" ? [10, 10, 10, 10, 10, 10, 10, 10, 10, 10] : [4, 9, 2, 12, 6, 3, 10, 5, 8, 4, 7, 3, 11, 6];
-    widths.forEach(function (w, i) {
-      var seg = mk("i", "ls-bar__seg" + (i % 2 ? " is-alt" : ""));
-      seg.style.flexGrow = String(w);
-      track.appendChild(seg);
-    });
+    var legend = mk("div", "ls-bar__legend");
+    function leg(cls, text) {
+      var s = mk("span");
+      var i = mk("i", "ls-bar__swatch " + cls);
+      s.appendChild(i);
+      s.appendChild(document.createTextNode(text));
+      legend.appendChild(s);
+    }
+    if (mode.id === "circuit") {
+      var idle = mode.idle || [2, 5, 8];
+      for (var k = 0; k < 10; k++) {
+        var isIdle = idle.indexOf(k) !== -1;
+        var seg = mk("i", "ls-bar__seg" + (isIdle ? " is-idle" : ""));
+        seg.style.flexGrow = "10";
+        seg.title = isIdle ? "Khe trống — vẫn bị giữ riêng cho kết nối" : "Kênh 100 kbps đang truyền";
+        track.appendChild(seg);
+      }
+      leg("is-on", "Kênh 100 kbps đang dùng");
+      leg("is-idle", "Khe trống bị lãng phí (vẫn giữ riêng cho kết nối)");
+    } else {
+      PACKET_WIDTHS.forEach(function (w, i) {
+        var seg = mk("i", "ls-bar__seg" + (i % 2 ? " is-alt" : ""));
+        seg.style.flexGrow = String(w);
+        seg.title = "User " + (i + 1) + " đang truyền";
+        track.appendChild(seg);
+      });
+      leg("is-on", "User đang truyền");
+      leg("is-alt", "User khác — dùng chung liên kết, nhường nhau theo nhu cầu");
+    }
     bar.appendChild(track);
+    bar.appendChild(legend);
     if (mode.caption) bar.appendChild(mk("p", "ls-bar__cap", mode.caption));
     return bar;
   }
 
+  // Biểu đồ cột mini: phân phối xác suất P(X = k), vạch đánh dấu ngưỡng k = 10; cột k > 10 tô màu cảnh báo
+  function drawHist(svg, N, p, limit) {
+    var K = Math.max(14, Math.min(N, 30));
+    var W = 320, H = 150, left = 8, right = 8, top = 18, bottom = 26;
+    var plotW = W - left - right, plotH = H - top - bottom;
+    var bw = plotW / (K + 1);
+    var maxP = 0;
+    for (var k = 0; k <= K; k++) maxP = Math.max(maxP, binomPmf(N, p, k));
+    var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Phân phối xác suất P(X = k) với N = ' + N + ', p = ' + fmtPct(p) + '; cột k lớn hơn 10 tô màu cảnh báo nghẽn">';
+    for (k = 0; k <= K; k++) {
+      var h = maxP > 0 ? (binomPmf(N, p, k) / maxP) * plotH : 0;
+      var x = left + k * bw;
+      out += '<rect class="ls-hist__bar' + (k > 10 ? " is-warn" : "") + '" x="' + (x + 1).toFixed(1) + '" y="' + (top + plotH - h).toFixed(1) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="1.5"><title>P(X = ' + k + ') = ' + fmtProb(binomPmf(N, p, k)) + "</title></rect>";
+    }
+    // trục + nhãn k
+    out += '<path class="ls-hist__axis" d="M' + left + ' ' + (top + plotH) + 'H' + (W - right) + '"/>';
+    [0, 10, 20, 30].forEach(function (v) {
+      if (v > K) return;
+      var cx = left + v * bw + bw / 2;
+      out += '<text class="ls-hist__text" x="' + cx.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle">' + v + "</text>";
+    });
+    // vạch ngưỡng k = 10 (giữa cột 10 và cột 11)
+    var tx = left + 11 * bw;
+    if (K > 10) {
+      out += '<path class="ls-hist__line" d="M' + tx.toFixed(1) + ' ' + (top - 4) + 'V' + (top + plotH) + '"/>';
+      out += '<text class="ls-hist__label" x="' + tx.toFixed(1) + '" y="' + (top - 7) + '" text-anchor="middle">ngưỡng 10</text>';
+    }
+    out += '<text class="ls-hist__text" x="' + (W - right) + '" y="' + (H - 10) + '" text-anchor="end">P(X &gt; 10) = ' + esc(fmtProb(binomTail(N, p, 10))) + "</text>";
+    out += "</svg>";
+    svg.innerHTML = out;
+  }
+
   function buildSwitchCompare(stage, block) {
+    var pfx = prefix(block);
     var modes = block.modes || [];
     var tabs = mk("div", "ls-tabs");
     tabs.setAttribute("role", "tablist");
@@ -252,60 +353,106 @@
     });
     if (modes.length) select(0);
 
-    // Slider nhị thức: p = xác suất 1 người hoạt động → số user tối đa của Packet vs Circuit
+    // ---- Bài toán xác suất nhị thức ----
     var pr = block.prob;
     if (pr) {
       var pbox = mk("div", "ls-prob");
       pbox.innerHTML = "<h4>" + esc(pr.title) + "</h4>" +
         '<div class="ls-prob__hint"><span>' + esc(pr.hint || "Thử kéo slider") + "</span></div>" +
-        '<div id="ls-prob-desc"></div>' +
+        '<div id="' + pfx + 'prob-desc"></div>' +
         '<div class="ls-prob__formula">' + esc(pr.formula) + "</div>" +
-        '<div class="ls-slider"><div class="ls-slider__row"><label for="ls-prob-p">' + esc(pr.sliderLabel || "Xác suất hoạt động p") + '</label><output id="ls-prob-p-out"></output></div>' +
-        '<input type="range" id="ls-prob-p" min="0.01" max="0.5" step="0.01" value="0.1"></div>' +
+        '<div class="ls-slider"><div class="ls-slider__row"><label for="' + pfx + 'prob-p">' + esc(pr.sliderLabel || "Xác suất hoạt động p") + '</label><output id="' + pfx + 'prob-p-out"></output></div>' +
+        '<input type="range" id="' + pfx + 'prob-p" min="0.01" max="0.5" step="0.01" value="0.1"></div>' +
+        '<div class="ls-hist" id="' + pfx + 'hist"></div>' +
         '<div class="ls-results">' +
-        '<div class="ls-result ls-result--circuit"><h5 id="ls-res-circuit-title"></h5><b class="ls-result__big" id="ls-res-circuit-big"></b><p id="ls-res-circuit-desc"></p></div>' +
-        '<div class="ls-result ls-result--packet"><h5 id="ls-res-packet-title"></h5><b class="ls-result__big" id="ls-res-packet-big"></b><p id="ls-res-packet-desc"></p></div>' +
+        '<div class="ls-result ls-result--circuit"><h5 id="' + pfx + 'res-circuit-title"></h5><b class="ls-result__big" id="' + pfx + 'res-circuit-big"></b><p id="' + pfx + 'res-circuit-desc"></p></div>' +
+        '<div class="ls-result ls-result--packet"><h5 id="' + pfx + 'res-packet-title"></h5><b class="ls-result__big" id="' + pfx + 'res-packet-big"></b><p id="' + pfx + 'res-packet-desc"></p></div>' +
         "</div>" +
-        '<p class="ls-prob__note" id="ls-prob-note"></p>';
+        '<p class="ls-prob__note" id="' + pfx + 'prob-note"></p>' +
+        '<p class="ls-prob__note ls-prob__note--kurose" id="' + pfx + 'prob-kurose" hidden></p>';
       stage.appendChild(pbox);
-      B.appendRich(pbox.querySelector("#ls-prob-desc"), pr.desc);
-      var pIn = pbox.querySelector("#ls-prob-p");
-      var pOut = pbox.querySelector("#ls-prob-p-out");
+      var $ = function (suffix) { return pbox.querySelector("#" + pfx + suffix); };
+      var pIn = $("prob-p"), pOut = $("prob-p-out"), hist = $("hist");
       var limit = pr.limit || 0.0004;
       var c = pr.circuit || {}, pk = pr.packet || {};
-      pbox.querySelector("#ls-res-circuit-title").textContent = c.title || "";
-      pbox.querySelector("#ls-res-circuit-big").textContent = c.big || "";
-      pbox.querySelector("#ls-res-circuit-desc").textContent = c.desc || "";
-      pbox.querySelector("#ls-res-packet-title").textContent = pk.title || "";
+      $("res-circuit-title").textContent = c.title || "";
+      $("res-circuit-big").textContent = c.big || "";
+      $("res-circuit-desc").textContent = c.desc || "";
+      $("res-packet-title").textContent = pk.title || "";
+      $("prob-note").textContent = pr.note || "";
+      $("prob-kurose").textContent = pr.noteKurose || "";
+      var descEl = $("prob-desc");
+
       function update() {
         var p = parseFloat(pIn.value);
+        pOut.textContent = fmtPct(p);
+        // Đoạn mô tả cập nhật động giá trị p (db dùng chỗ giữ {{p}})
+        descEl.textContent = "";
+        B.appendRich(descEl, String(pr.desc || "").replace(/\{\{p\}\}/g, fmtPct(p)));
         var n = maxUsers(p, limit);
-        pOut.textContent = Math.round(p * 100) + "%";
-        pbox.querySelector("#ls-res-packet-big").textContent = n + " user";
-        var times = (n / 10).toFixed(1).replace(".", ",");
-        pbox.querySelector("#ls-res-packet-desc").textContent = String(pk.desc || "").replace(/\{\{x\}\}/g, times) + " (P(X > 10) ≈ " + fmtProb(binomTail(n, p, 10)) + " tại N = " + n + ")";
-        pbox.querySelector("#ls-prob-note").textContent = pr.note || "";
+        $("res-packet-big").textContent = n + " user";
+        // Tỷ lệ n/10 ≤ 1 → câu tự nhiên thay vì "tăng gấp 1,0x"
+        var ratio = n / 10;
+        var tpl = ratio <= 1 ? (pk.descSame || "Tương đương Circuit Switching (10 user) — chưa vượt được giới hạn 10 user của chuyển mạch kênh.")
+          : String(pk.desc || "").replace(/\{\{x\}\}/g, ratio.toFixed(1).replace(".", ","));
+        $("res-packet-desc").textContent = tpl + " (P(X > 10) ≈ " + fmtProb(binomTail(n, p, 10)) + " tại N = " + n + ")";
+        // p = 0,10: giải thích ngắn vì sao sách ghi 35 user còn ngưỡng chặt cho 34 user
+        $("prob-kurose").hidden = !(pr.noteKurose && Math.abs(p - 0.1) < 0.001);
+        drawHist(hist, n, p, limit);
       }
       pIn.addEventListener("input", update);
       update();
     }
 
-    // Hộp công thức Store-and-Forward
+    // ---- Máy tính Store-and-Forward: d_trans = L / R ----
     var f = block.formula;
     if (f) {
       var fbox = mk("div", "ls-formula");
+      var d = f.defaults || {};
+      var defL = d.L != null ? d.L : 1500;   // byte
+      var defR = d.R != null ? d.R : 10;     // Mbps
       fbox.innerHTML = '<p class="ls-formula__title">' + esc(f.title) + "</p>" +
-        '<span class="ls-formula__expr">d_trans = L / R</span>' +
-        '<div id="ls-formula-desc"></div>';
+        '<span class="ls-formula__expr" id="' + pfx + 'formula-expr"></span>' +
+        '<div id="' + pfx + 'formula-desc"></div>' +
+        '<div class="ls-calc">' +
+        '<label class="ls-calc__field">L – kích thước gói (byte)' +
+        '<input type="number" id="' + pfx + 'f-l" min="1" max="65535" step="1" inputmode="numeric" value="' + esc(defL) + '">' +
+        '<small id="' + pfx + 'f-lbit"></small></label>' +
+        '<label class="ls-calc__field">R – tốc độ liên kết (Mbps)' +
+        '<input type="number" id="' + pfx + 'f-r" min="0.1" max="100000" step="0.1" inputmode="decimal" value="' + esc(defR) + '"></label>' +
+        '<span class="ls-calc__out" id="' + pfx + 'f-out" aria-live="polite"></span>' +
+        "</div>";
       stage.appendChild(fbox);
-      B.appendRich(fbox.querySelector("#ls-formula-desc"), f.desc);
+      var $f = function (suffix) { return fbox.querySelector("#" + pfx + suffix); };
+      // Công thức HTML đọc từ db (f.expr) — mặc định dùng thẻ <sub>
+      $f("formula-expr").innerHTML = f.expr || "d<sub>trans</sub> = L / R";
+      B.appendRich($f("formula-desc"), f.desc);
+      var inL = $f("f-l"), inR = $f("f-r"), out = $f("f-out"), lbit = $f("f-lbit");
+      function num(v) { return String(v).replace(".", ","); }
+      // Nhóm hàng nghìn bằng dấu chấm cố định (không phụ thuộc locale trình duyệt)
+      function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+      function calc() {
+        var L = parseFloat(inL.value), R = parseFloat(inR.value);
+        if (!(L > 0) || !(R > 0)) { lbit.textContent = ""; out.textContent = "Nhập L, R > 0"; return; }
+        var bits = L * 8;
+        lbit.textContent = "= " + group(bits) + " bit (1 byte = 8 bit)";
+        var sec = bits / (R * 1e6);
+        var ms = sec * 1000;
+        var msTxt = ms >= 0.01 ? ms.toFixed(2) : ms.toPrecision(3);
+        var sTxt = sec >= 0.001 ? sec.toFixed(4) : sec.toPrecision(3);
+        out.innerHTML = "d<sub>trans</sub> = " + num(msTxt) + " ms = " + num(sTxt) + " s";
+      }
+      inL.addEventListener("input", calc);
+      inR.addEventListener("input", calc);
+      calc();
     }
   }
 
   /* =====================================================================
-     3. SƠ ĐỒ PHÂN CẤP ISP — tím (Tier-1/Peering) · xanh dương (Tier-2, IXP, Content) · xanh lá (Access, ĐH, DN, 4G/5G)
+     3. SƠ ĐỒ PHÂN CẤP ISP — tím (Tier-1/Peering) · xanh dương (Tier-2, IXP, Content) · xanh lá (hàng dưới)
+        Hàng dưới (4 hộp rộng 170+128+116+150 = 564, 3 khe 16px) được căn giữa trong viewBox 760px:
+        lề trái = lề phải = (760 − 612) / 2 = 74px.
      ===================================================================== */
-  // [x, y, w, h] + id node trong db + nhãn ngắn trong sơ đồ (tên đầy đủ & giải thích lấy từ db)
   var ISP_BOX = {
     tier1a: { x: 60, y: 10, w: 200, h: 42, id: "tier1", text: "Tier-1 ISP A", tone: "purple" },
     tier1b: { x: 500, y: 10, w: 200, h: 42, id: "tier1", text: "Tier-1 ISP B", tone: "purple" },
@@ -313,24 +460,24 @@
     tier2: { x: 30, y: 96, w: 210, h: 42, id: "tier2", text: "Tier-2 / Regional ISP", tone: "blue" },
     ixp: { x: 275, y: 96, w: 210, h: 42, id: "ixp", text: "IXP (Internet Exchange Point)", tone: "blue" },
     content: { x: 520, y: 96, w: 210, h: 42, id: "content", text: "Content Provider (CDN)", tone: "blue" },
-    access: { x: 25, y: 186, w: 170, h: 40, id: "access", text: "Access ISP (Nhà mạng)", tone: "green" },
-    edu: { x: 210, y: 186, w: 128, h: 40, id: "edu", text: "Mạng Đại học", tone: "green" },
-    corp: { x: 353, y: 186, w: 116, h: 40, id: "corp", text: "Doanh nghiệp", tone: "green" },
-    mobile: { x: 484, y: 186, w: 150, h: 40, id: "mobile", text: "Trạm 4G/5G", tone: "green" }
+    access: { x: 74, y: 186, w: 170, h: 40, id: "access", text: "Access ISP (Nhà mạng)", tone: "green" },
+    edu: { x: 260, y: 186, w: 128, h: 40, id: "edu", text: "Mạng Đại học", tone: "green" },
+    corp: { x: 404, y: 186, w: 116, h: 40, id: "corp", text: "Doanh nghiệp", tone: "green" },
+    mobile: { x: 536, y: 186, w: 150, h: 40, id: "mobile", text: "Trạm 4G/5G", tone: "green" }
   };
-  // Đường nối: xuất phát/đến đúng tâm cạnh các hộp (tâm cột: tier1a 160,31 · tier1b 600,31 · tier2 135,117 · IXP 380,117 · Content 625,117)
+  // Đường nối tính theo tâm cạnh các hộp (hàng trên y=10..52, giữa y=96..138, dưới y=186..226)
   var ISP_EDGES = [
     ["M260 31H346", "peering"], ["M414 31H500", "peering"],
-    ["M130 52C130 72 130 76 130 96", "tier1"],
-    ["M210 52C245 76 320 76 360 96", "tier1"],
-    ["M560 52C525 76 450 76 400 96", "tier1"],
+    ["M160 52C160 72 135 76 135 96", "tier1"],
+    ["M210 52C250 76 320 76 355 96", "tier1"],
+    ["M560 52C520 76 450 76 405 96", "tier1"],
     ["M630 52C630 72 625 76 625 96", "tier1"],
-    ["M110 138C110 160 108 166 108 186", "tier2"],
-    ["M160 138C190 160 250 166 274 186", "tier2"],
-    ["M375 138C390 160 405 166 411 186", "ixp"],
-    ["M615 138C610 160 580 166 560 186", "content"]
+    ["M240 117H275", "tier2 ixp"],
+    ["M135 138C135 160 146 166 159 186", "tier2"],
+    ["M170 138C205 162 280 166 324 186", "tier2"],
+    ["M380 138C400 160 440 166 462 186", "ixp"],
+    ["M625 138C622 160 614 166 611 186", "content"]
   ];
-  // Thứ tự node trong db (để gắn aria-label theo id)
   var ISP_LABELS = { tier1: "Tier-1 ISP", peering: "Peering", tier2: "Tier-2 / Regional ISP", ixp: "IXP (Internet Exchange Point)", content: "Content Provider Network", access: "Access ISP", edu: "Mạng Đại học", corp: "Doanh nghiệp", mobile: "Trạm 4G/5G" };
 
   function buildIspHierarchy(stage, block) {
@@ -342,7 +489,7 @@
     Object.keys(ISP_BOX).forEach(function (key) {
       var b = ISP_BOX[key];
       var cy = b.y + b.h / 2;
-      svg += '<g class="ls-node isp-node tone--' + b.tone + '" data-node="' + b.id + '">' +
+      svg += '<g class="ls-node isp-node tone--' + b.tone + (b.pill ? " isp-pill" : "") + '" data-node="' + b.id + '">' +
         '<rect class="isp-box" x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" rx="' + (b.pill ? 12 : 10) + '"/>' +
         '<text class="isp-text' + (b.pill ? " isp-text--pill" : "") + '" x="' + (b.x + b.w / 2) + '" y="' + (cy + 4) + '" text-anchor="middle">' + esc(b.text) + "</text>" +
         "</g>";
@@ -364,13 +511,15 @@
       stage.appendChild(cards);
     }
 
-    // Bấm vào khối → tô đậm khối + đường nối liên quan + hiện giải thích ở panel
+    // Bấm vào khối → tô đậm khối + các đường nối liên quan + hiện giải thích ở panel
     var show = makePanel(stage);
     var nodesEls = svgEl.querySelectorAll("[data-node]");
     var edges = svgEl.querySelectorAll("[data-edge]");
     function select(id) {
       Array.prototype.forEach.call(nodesEls, function (n) { n.classList.toggle("is-active", n.getAttribute("data-node") === id); });
-      Array.prototype.forEach.call(edges, function (e) { e.classList.toggle("is-active", e.getAttribute("data-edge") === id); });
+      Array.prototype.forEach.call(edges, function (e) {
+        e.classList.toggle("is-active", e.getAttribute("data-edge").split(" ").indexOf(id) !== -1);
+      });
       var n = nodes.filter(function (x) { return x.id === id; })[0];
       if (n) show(n);
     }

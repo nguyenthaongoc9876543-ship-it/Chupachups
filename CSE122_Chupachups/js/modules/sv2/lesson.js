@@ -14,7 +14,7 @@
   var B = window.NetWizLessonBlocks;
 
   function $(id) { return document.getElementById(id); }
-  function me() { var id = ((window.NetWizAuth && window.NetWizAuth.getSession()) || {}).id; return /^u\d+$/.test(id) ? id : "u4"; }
+  function me() { var id = ((window.NetWizAuth && window.NetWizAuth.getSession()) || {}).id; return /^u\d+$/.test(id) ? id : "guest"; }
 
   // ---------- localStorage: "đã học xong" + ghi chú ----------
   function doneKey() { return "netwiz_lesson_done_" + me(); }
@@ -25,6 +25,12 @@
   var TYPE_LABEL = { theory: "Lý thuyết", practice: "Thực hành" };
   // Bài tập loại nào mở bằng công cụ nào
   var TYPE2PAGE = { subnet: "network-calculation.html", port: "protocol-flashcards.html", "packet-flow": "packet-sim.html" };
+  // Phụ đề thân thiện cho thẻ luyện tập (không hiện URL thô như packet-sim.html?id=e7)
+  var PRACTICE_SUB = {
+    "packet-flow": "Mô phỏng luồng gói tin qua các tầng mạng",
+    subnet: "Tính toán subnet: địa chỉ mạng, broadcast, số host",
+    port: "Ôn giao thức và cổng dịch vụ theo tầng"
+  };
 
   var ICONS = {
     error: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
@@ -112,6 +118,7 @@
       a.href = "lesson.html?id=" + encodeURIComponent(s.id);
       a.setAttribute("role", "listitem");
       a.setAttribute("aria-label", "Bài " + (i + 1) + "/" + siblings.length + ": " + (s.title || "") + (isDone ? " (đã học xong)" : "") + (isCur ? " — bài hiện tại" : ""));
+      a.title = (s.title || "") + (isDone ? " ✓" : "");
       if (isCur) a.setAttribute("aria-current", "true");
       dots.appendChild(a);
     });
@@ -119,10 +126,12 @@
     $("ls-steps-label").textContent = "Bài " + pos + "/" + siblings.length + " · " + doneCount + "/" + siblings.length + " bài đã học xong";
   }
 
-  // ---------- Mục lục + tự highlight theo scroll ----------
+  // ---------- Mục lục + tự highlight theo scroll (cột phải desktop + thanh thu gọn mobile) ----------
   function renderToc(sections) {
     var toc = $("ls-toc");
+    var tocM = $("ls-toc-mobile-list");
     toc.textContent = "";
+    if (tocM) tocM.textContent = "";
     var targets = [];
     sections.forEach(function (s) {
       var li = document.createElement("li");
@@ -132,7 +141,24 @@
       a.textContent = s.label;
       li.appendChild(a);
       toc.appendChild(li);
-      targets.push({ id: s.id, link: a, el: s.el });
+      var links = [a];
+      // Bản thu gọn (<details>) chỉ hiện ở màn hình ≤1100px
+      if (tocM) {
+        var li2 = document.createElement("li");
+        var a2 = document.createElement("a");
+        a2.className = "ls-toc__link";
+        a2.href = "#" + s.id;
+        a2.textContent = s.label;
+        // Bấm 1 mục → tự đóng thanh mục lục
+        a2.addEventListener("click", function () {
+          var det = $("ls-toc-mobile");
+          if (det) det.open = false;
+        });
+        li2.appendChild(a2);
+        tocM.appendChild(li2);
+        links.push(a2);
+      }
+      targets.push({ id: s.id, links: links, el: s.el });
     });
 
     var activeId = "";
@@ -146,9 +172,11 @@
       if (cur.id !== activeId) {
         activeId = cur.id;
         targets.forEach(function (t) {
-          t.link.classList.toggle("is-active", t === cur);
-          if (t === cur) t.link.setAttribute("aria-current", "true");
-          else t.link.removeAttribute("aria-current");
+          t.links.forEach(function (l) {
+            l.classList.toggle("is-active", t === cur);
+            if (t === cur) l.setAttribute("aria-current", "true");
+            else l.removeAttribute("aria-current");
+          });
         });
       }
     }
@@ -157,26 +185,36 @@
     spy();
   }
 
-  // ---------- Ghi chú cá nhân (localStorage theo lessonId, tự động lưu) ----------
+  // ---------- Ghi chú cá nhân (localStorage theo lessonId, tự động lưu, Sao chép / Tải .txt) ----------
   function initNotes(lessonId) {
     var input = $("ls-notes-input");
     var status = $("ls-notes-status");
     var clear = $("ls-notes-clear");
+    var copy = $("ls-notes-copy");
+    var download = $("ls-notes-download");
+    var count = $("ls-notes-count");
     var map = readMap(notesKey());
     input.value = map[lessonId] || "";
     var timer = null;
 
-    function syncClear() { clear.hidden = !input.value; }
+    function syncTools() {
+      var has = !!input.value.trim();
+      clear.hidden = !input.value;
+      copy.hidden = !has;
+      download.hidden = !has;
+      count.textContent = input.value.length.toLocaleString("vi-VN") + " ký tự";
+    }
     function save(showTime) {
       map = readMap(notesKey());
       if (input.value.trim()) map[lessonId] = input.value;
       else delete map[lessonId];
       writeMap(notesKey(), map);
-      syncClear();
+      syncTools();
       if (showTime) status.textContent = "Đã lưu · " + new Date().toLocaleTimeString("vi-VN");
     }
     input.addEventListener("input", function () {
       status.textContent = "Đang gõ…";
+      syncTools();
       clearTimeout(timer);
       timer = setTimeout(function () { save(true); }, 400);
     });
@@ -187,7 +225,39 @@
       status.textContent = "Tự động lưu";
       input.focus();
     };
-    syncClear();
+    // Sao chép ghi chú vào clipboard (ưu tiên Clipboard API, fallback chọn văn bản + execCommand)
+    copy.onclick = function () {
+      var text = input.value;
+      if (!text) return;
+      function done(ok) {
+        status.textContent = ok ? "Đã sao chép" : "Không sao chép được — hãy chọn và nhấn Ctrl+C";
+        if (ok) setTimeout(function () { status.textContent = "Đã lưu · " + new Date().toLocaleTimeString("vi-VN"); }, 1800);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } else {
+        input.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        done(ok);
+      }
+    };
+    // Tải ghi chú thành tệp .txt (UTF-8)
+    download.onclick = function () {
+      if (!input.value.trim()) return;
+      var lesson = window.__lsLesson || {};
+      var head = "NETWIZ – Ghi chú bài học\n" + (lesson.title || lessonId) + "\n\n";
+      var blob = new Blob([head + input.value + "\n"], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "netwiz-ghi-chu-" + lessonId + ".txt";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    };
+    syncTools();
     status.textContent = "Tự động lưu";
   }
 
@@ -195,7 +265,7 @@
   function practiceCards(lesson, exercises) {
     return exercises.filter(function (e) { return e.status === "active" && e.chapterId === lesson.chapterId; })
       .map(function (e) {
-        return { title: e.title || e.id, href: (TYPE2PAGE[e.type] || "#") + "?id=" + encodeURIComponent(e.id), action: "Làm" };
+        return { title: e.title || e.id, sub: PRACTICE_SUB[e.type] || "Bài tập thực hành", href: (TYPE2PAGE[e.type] || "#") + "?id=" + encodeURIComponent(e.id), action: "Làm" };
       });
   }
   // Bài không có khối "glossary" (tổng kết) thì thêm thẻ Luyện tập ở cuối cột chính
@@ -227,7 +297,7 @@
       b.textContent = c.title;
       info.appendChild(b);
       var sub = document.createElement("span");
-      sub.textContent = c.hint || c.href;
+      sub.textContent = c.sub || c.hint || "Bài tập thực hành";
       info.appendChild(sub);
       li.appendChild(info);
       var a = document.createElement("a");
@@ -282,10 +352,10 @@
   }
 
   // ---------- Render toàn bộ bài học ----------
-  function render(lessons, chapters, exercises, subs) {
+  function render(lessons, chapters, exercises) {
     var lesson = lessons.filter(function (l) { return l.id === id; })[0];
     if (!lesson) {
-      showMsg("missing", "Không tìm thấy bài học", 'Bài học "' + id + '" không tồn tại hoặc đã bị gỡ khỏi lộ trình. Em hãy chọn bài khác trong lộ trình.', false);
+      showMsg("missing", "Không tìm thấy bài học", 'Bài học "' + id + '" không tồn tại hoặc đã bị gỡ khỏi lộ trình. Bạn hãy chọn bài khác trong lộ trình.', false);
       return;
     }
     var ch = chapters.filter(function (c) { return c.id === lesson.chapterId; })[0] || {};
@@ -328,7 +398,7 @@
     renderToc(sections);
 
     // 4) Quiz, ghi chú, footer, nút đã học xong
-    if (B && B.renderQuiz) B.renderQuiz($("ls-quiz"), $("ls-quiz-badge"), lesson.quiz);
+    if (B && B.renderQuiz) B.renderQuiz($("ls-quiz"), $("ls-quiz-badge"), lesson.quiz, { lessonId: lesson.id, storageKey: "netwiz_lesson_quiz_" + me() });
     initNotes(lesson.id);
     renderFootNav(siblings, idx);
     initDone(lesson, ch, siblings, pos);
@@ -349,8 +419,8 @@
       showMsg("missing", "Chưa chọn bài học nào", "Đường dẫn thiếu tham số ?id= bài học. Hãy quay lại lộ trình và chọn một bài để bắt đầu.", false);
       return;
     }
-    Promise.all([API.list("lessons"), API.list("chapters"), API.list("exercises"), API.list("submissions")])
-      .then(function (r) { render(r[0], r[1], r[2], r[3]); })
+    Promise.all([API.list("lessons"), API.list("chapters"), API.list("exercises")])
+      .then(function (r) { render(r[0], r[1], r[2]); })
       .catch(function () {
         showMsg("error", "Không tải được dữ liệu bài học", "Không đọc được tệp dữ liệu db.json (có thể mất kết nối hoặc dữ liệu lỗi). Kiểm tra lại rồi bấm Thử lại.", true);
       });
