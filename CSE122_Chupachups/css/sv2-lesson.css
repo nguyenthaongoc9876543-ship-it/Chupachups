@@ -171,14 +171,14 @@
 .ls-int__stage { position: relative; padding: 10px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--ls-svg-bg); }
 .ls-int__stage svg { display: block; width: 100%; height: auto; }
 .ls-int__svg text { font-family: var(--font-sans); fill: var(--ls-svg-ink); }
-.ls-int .node { cursor: pointer; outline: none; }
-.ls-int .node rect, .ls-int .node circle, .ls-int .node ellipse, .ls-int .node path { transition: fill 0.15s, stroke 0.15s; }
-.ls-int .node:hover rect, .ls-int .node:focus-visible rect,
-.ls-int .node:hover circle, .ls-int .node:focus-visible circle { stroke: var(--ls-svg-accent); }
-.ls-int .node:hover rect.fill-box, .ls-int .node:focus-visible rect.fill-box { fill: var(--ls-svg-accent-soft); }
-.ls-int .node.is-active rect { stroke: var(--ls-svg-accent); stroke-width: 2.5; fill: var(--ls-svg-accent-soft); }
-.ls-int .node.is-active circle { stroke: var(--ls-svg-accent); stroke-width: 2.5; fill: var(--ls-svg-accent-soft); }
-.ls-int .node:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; border-radius: 6px; }
+.ls-int .ls-node { cursor: pointer; outline: none; }
+.ls-int .ls-node rect, .ls-int .ls-node circle, .ls-int .ls-node ellipse, .ls-int .ls-node path { transition: fill 0.15s, stroke 0.15s; }
+.ls-int .ls-node:hover rect, .ls-int .ls-node:focus-visible rect,
+.ls-int .ls-node:hover circle, .ls-int .ls-node:focus-visible circle { stroke: var(--ls-svg-accent); }
+.ls-int .ls-node:hover rect.fill-box, .ls-int .ls-node:focus-visible rect.fill-box { fill: var(--ls-svg-accent-soft); }
+.ls-int .ls-node.is-active rect { stroke: var(--ls-svg-accent); stroke-width: 2.5; fill: var(--ls-svg-accent-soft); }
+.ls-int .ls-node.is-active circle { stroke: var(--ls-svg-accent); stroke-width: 2.5; fill: var(--ls-svg-accent-soft); }
+.ls-int .ls-node:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; border-radius: 6px; }
 .ls-int .s-node { fill: var(--ls-svg-node); stroke: var(--ls-svg-edge); stroke-width: 1.5; }
 .ls-int .s-node--soft { fill: var(--ls-svg-accent-soft); stroke: var(--ls-svg-accent); stroke-width: 1.5; }
 .ls-int .s-link { fill: none; stroke: var(--ls-svg-edge); stroke-width: 2; }
@@ -314,6 +314,11 @@
   .ls-foot { flex-direction: column; }
   .ls-foot__btn--next { text-align: left; }
   .ls-done { flex: 0 0 auto; width: 100%; }
+}
+@media (max-width: 600px) {
+  /* Điện thoại: giữ sơ đồ đủ rộng để đọc chữ, cuộn ngang trong khung thay vì co nát */
+  .ls-int__stage, .ls-sw__visual { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .ls-int__stage > svg, .ls-sw__visual > svg { min-width: 560px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sk { animation: none; }

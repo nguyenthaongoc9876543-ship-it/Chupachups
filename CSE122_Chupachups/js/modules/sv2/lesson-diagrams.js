@@ -100,7 +100,7 @@
     tiers.forEach(function (t) {
       var g = TIER_GEOM[t.id] || { x: 10, label: t.name || t.id };
       var shortName = String(t.name || g.label || "").replace(/\s*\(.*\)\s*$/, "");
-      svg += '<g class="node" data-tier="' + esc(t.id) + '">' +
+      svg += '<g class="ls-node" data-tier="' + esc(t.id) + '">' +
         '<rect x="' + g.x + '" y="52" width="170" height="176" rx="16" class="s-node fill-box"/>' +
         '<text x="' + (g.x + 85) + '" y="76" class="s-tag" text-anchor="middle">' + esc(shortName) + "</text>" +
         tierIcon(t.id, g.x + 85, 130) +
@@ -174,12 +174,12 @@
   function switchVisual(mode) {
     // Sơ đồ: Máy gửi — R1 — R2 — Máy nhận (trục ngang), gói tin chạy bằng animateMotion
     var nodes = [[26, 92, 96, 56, "Máy gửi"], [250, 84, 80, 72, "Router 1"], [430, 84, 80, 72, "Router 2"], [638, 92, 96, 56, "Máy nhận"]];
-    var s = '<svg viewBox="0 0 760 190" role="img" aria-label="Sơ đồ ' + (mode === "packet" ? "chuyển mạch gói" : "chuyển mạch kênh") + '">';
+    var s = '<svg viewBox="0 0 760 205" role="img" aria-label="Sơ đồ ' + (mode === "packet" ? "chuyển mạch gói" : "chuyển mạch kênh") + '">';
     s += '<path d="M122 120H250M330 120H430M510 120H638" class="s-link' + (mode === "circuit" ? "" : "") + '"' + (mode === "circuit" ? ' style="stroke-width:8;opacity:.35"' : "") + "/>";
     if (mode === "circuit") {
       // Kênh riêng: đường đậm nét liền + nhãn "kênh dành riêng"
       s += '<path d="M122 120H638" stroke="#14b8a6" stroke-width="3" stroke-dasharray="10 6" fill="none"/>';
-      s += '<text x="380" y="160" class="s-label--sm" text-anchor="middle">Kênh riêng được giữ suốt cuộc gọi (dù im lặng)</text>';
+      s += '<text x="380" y="192" class="s-label--sm" text-anchor="middle">Kênh riêng được giữ suốt cuộc gọi (dù im lặng)</text>';
     } else {
       // 3 gói tin chạy nối tiếp trên cùng một đường (dùng animateMotion)
       var d = "M122 120H638";
@@ -188,7 +188,7 @@
           '<animateMotion dur="4.2s" begin="-' + begin + 's" repeatCount="indefinite" path="' + d + '"/>' +
           '<text x="0" y="3.5" text-anchor="middle">G' + (i + 1) + "</text></g>";
       });
-      s += '<text x="380" y="160" class="s-label--sm" text-anchor="middle">Các gói tin dùng chung liên kết, chờ nhau ở hàng đợi router</text>';
+      s += '<text x="380" y="192" class="s-label--sm" text-anchor="middle">Các gói tin dùng chung liên kết, chờ nhau ở hàng đợi router</text>';
     }
     nodes.forEach(function (n) {
       s += '<rect x="' + n[0] + '" y="' + n[1] + '" width="' + n[2] + '" height="' + n[3] + '" rx="12" class="s-node"/>' +
@@ -370,7 +370,7 @@
     Object.keys(ISP_BOX).forEach(function (key) {
       var b = ISP_BOX[key];
       var cls = b.pill ? "s-node--soft" : "s-node fill-box";
-      svg += '<g class="node" data-node="' + b.id + '">' +
+      svg += '<g class="ls-node" data-node="' + b.id + '">' +
         '<rect x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" rx="' + (b.pill ? 13 : 13) + '" class="' + cls + '"/>' +
         '<text x="' + (b.x + b.w / 2) + '" y="' + (b.y + b.h / 2 + (b.pill ? 3.5 : 4)) + '" class="' + (b.pill ? "s-label--sm" : "s-label") + '" text-anchor="middle">' + esc(b.text) + "</text>" +
         "</g>";
