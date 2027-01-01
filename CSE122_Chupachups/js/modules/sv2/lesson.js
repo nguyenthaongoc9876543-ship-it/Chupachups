@@ -336,8 +336,21 @@
     sync();
   }
 
+  // Bài đầu tiên của chương kế tiếp (cùng khóa học) — dùng cho nút "Sang Chương X: … →" ở cuối chương
+  function nextChapterLesson(chapters, lessons, chapterId) {
+    var cur = chapters.filter(function (c) { return c.id === chapterId; })[0];
+    if (!cur) return null;
+    var after = chapters.filter(function (c) { return c.courseId === cur.courseId && c.order > cur.order; })
+      .sort(function (a, b) { return a.order - b.order; });
+    for (var i = 0; i < after.length; i++) {
+      var ls = lessons.filter(function (l) { return l.chapterId === after[i].id; }).sort(function (a, b) { return a.order - b.order; });
+      if (ls.length) return { ch: after[i], lesson: ls[0] };
+    }
+    return null;
+  }
+
   // ---------- Điều hướng bài trước / bài sau ----------
-  function renderFootNav(siblings, idx) {
+  function renderFootNav(siblings, idx, chapters, lessons, lesson) {
     var prev = siblings[idx - 1], next = siblings[idx + 1];
     var pv = $("ls-prev"), nx = $("ls-next");
     function fill(a, item, dir) {
@@ -349,6 +362,18 @@
     }
     fill(pv, prev, -1);
     fill(nx, next, 1);
+    // Hết bài trong chương → nút sang chương kế tiếp (vd. l5: "Sang Chương 2: Tầng ứng dụng →")
+    if (!next && chapters && lessons) {
+      var nxCh = nextChapterLesson(chapters, lessons, lesson.chapterId);
+      if (nxCh) {
+        var chTitle = String(nxCh.ch.title || "").replace(/^Chương\s*\d+\s*:\s*/i, "");
+        var label = "Sang Chương " + nxCh.ch.order + ": " + chTitle;
+        nx.hidden = false;
+        nx.href = "lesson.html?id=" + encodeURIComponent(nxCh.lesson.id);
+        nx.querySelector(".ls-foot__name").textContent = label + " →";
+        nx.setAttribute("aria-label", label);
+      }
+    }
   }
 
   // ---------- Render toàn bộ bài học ----------
@@ -400,7 +425,7 @@
     // 4) Quiz, ghi chú, footer, nút đã học xong
     if (B && B.renderQuiz) B.renderQuiz($("ls-quiz"), $("ls-quiz-badge"), lesson.quiz, { lessonId: lesson.id, storageKey: "netwiz_lesson_quiz_" + me() });
     initNotes(lesson.id);
-    renderFootNav(siblings, idx);
+    renderFootNav(siblings, idx, chapters, lessons, lesson);
     initDone(lesson, ch, siblings, pos);
 
     setView("ready");

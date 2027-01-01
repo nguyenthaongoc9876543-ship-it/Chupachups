@@ -17,10 +17,15 @@
 
   // Chèn chữ có **đậm** và `code` vào một phần tử (esc trước rồi mới thay thẻ → an toàn XSS)
   function appendRich(el, text) {
-    var parts = String(text == null ? "" : text).split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+    var parts = String(text == null ? "" : text).split(/(\*\*[^*]+\*\*|`[^`]+`|d_(?:nodal|proc|queue|trans|prop)\b)/g);
     parts.forEach(function (part) {
       if (!part) return;
-      if (/^\*\*[^*]+\*\*$/.test(part)) {
+      if (/^d_(?:nodal|proc|queue|trans|prop)$/.test(part)) {
+        el.appendChild(document.createTextNode("d"));
+        var sub = document.createElement("sub");
+        sub.textContent = part.slice(2);
+        el.appendChild(sub);
+      } else if (/^\*\*[^*]+\*\*$/.test(part)) {
         var b = document.createElement("strong");
         b.textContent = part.slice(2, -2);
         el.appendChild(b);
@@ -116,6 +121,41 @@
     return sec;
   }
 
+  // Dải đóng gói dữ liệu [MAC | IP | TCP | Data | FCS] — phân màu theo tầng (tab.chain)
+  function renderChain(chain) {
+    var box = document.createElement("div");
+    box.className = "ls-encap";
+    if (chain.title) {
+      var tt = document.createElement("p");
+      tt.className = "ls-encap__title";
+      tt.textContent = chain.title;
+      box.appendChild(tt);
+    }
+    var row = document.createElement("ul");
+    row.className = "ls-encap__row";
+    (chain.boxes || []).forEach(function (b) {
+      var li = document.createElement("li");
+      li.className = "ls-encap__box t-" + (b.tone || "blue");
+      var el = document.createElement("b");
+      el.textContent = b.label || "";
+      li.appendChild(el);
+      if (b.note) {
+        var sm = document.createElement("small");
+        sm.textContent = b.note;
+        li.appendChild(sm);
+      }
+      row.appendChild(li);
+    });
+    box.appendChild(row);
+    if (chain.note) {
+      var nt = document.createElement("p");
+      nt.className = "ls-encap__note";
+      appendRich(nt, chain.note);
+      box.appendChild(nt);
+    }
+    return box;
+  }
+
   /* ---------- Kiểu tabs: chuyển đổi góc nhìn + mini-card + hộp giao thức ---------- */
   function renderTabs(block) {
     var sec = section(block);
@@ -153,6 +193,7 @@
       pan.hidden = i !== 0;
 
       if (t.paragraph) pan.appendChild(para(t.paragraph, "ls-tabpanel__lead"));
+      if (t.chain) pan.appendChild(renderChain(t.chain));
 
       // Lưới mini-card 2 cột: số thứ tự + tên + mô tả
       if (t.cards && t.cards.length) {
@@ -329,7 +370,7 @@
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "ls-chip";
-        btn.textContent = c;
+        appendRich(btn, c);
         btn.setAttribute("aria-expanded", "false");
         btn.setAttribute("aria-controls", defId);
         btn.onclick = function () { openDef(c, btn); };
@@ -383,6 +424,22 @@
     sec.appendChild(stage);
     var fn = (window.NetWizLessonBlocks && NetWizLessonBlocks.interactive) ? NetWizLessonBlocks.interactive[block.kind] : null;
     if (fn) fn(stage, block, hd.aside);
+    // Gợi ý "← Vuốt ngang để xem thêm →" + bóng mờ mép phải khi khung sơ đồ tràn ngang (mobile)
+    var stEl = stage.querySelector(".ls-int__stage");
+    if (stEl) {
+      var hint = document.createElement("p");
+      hint.className = "ls-tablewrap__hint";
+      hint.setAttribute("aria-hidden", "true");
+      hint.textContent = "← Vuốt ngang để xem thêm →";
+      stage.appendChild(hint);
+      var syncHint = function () {
+        var over = stEl.scrollWidth > stEl.clientWidth + 1;
+        stEl.classList.toggle("is-scrollable", over);
+        hint.classList.toggle("is-shown", over);
+      };
+      window.addEventListener("resize", syncHint);
+      setTimeout(syncHint, 0);
+    }
     else {
       sec.appendChild(para("Chưa hỗ trợ loại sơ đồ: " + (block.kind || "?")));
     }
@@ -469,7 +526,7 @@
 
       var qt = document.createElement("p");
       qt.className = "ls-quiz__q";
-      qt.textContent = q.q;
+      appendRich(qt, q.q);
       box.appendChild(qt);
 
       var optsBox = document.createElement("div");
@@ -499,7 +556,7 @@
         var mark = document.createElement("b");
         mark.textContent = String.fromCharCode(65 + oi);
         var span = document.createElement("span");
-        span.textContent = opt;
+        appendRich(span, opt);
         b.appendChild(mark);
         b.appendChild(span);
         b.onclick = function () {
@@ -516,7 +573,7 @@
           var tag = document.createElement("b");
           tag.textContent = right ? "✓ Chính xác. " : "✗ Chưa đúng — đáp án: " + (q.options[q.answer] || "") + ". ";
           explain.appendChild(tag);
-          explain.appendChild(document.createTextNode(q.explain || ""));
+          appendRich(explain, q.explain || "");
           score.textContent = "Đúng: " + st.correct + "/" + qs.length;
           next.hidden = false;
           next.textContent = st.at + 1 < qs.length ? "Câu tiếp →" : "Xem kết quả →";
@@ -561,14 +618,14 @@
       if (wrong.length) {
         var rv = document.createElement("div");
         rv.className = "ls-quiz__review";
-        rv.appendChild(mkEl("p", "ls-quiz__review-title", "Xem lại " + wrong.length + " câu trả lời sai:"));
+        rv.appendChild(mkRich("p", "ls-quiz__review-title", "Xem lại " + wrong.length + " câu trả lời sai:"));
         wrong.forEach(function (i) {
           var q = qs[i];
           var item = mkEl("div", "ls-quiz__review-item");
-          item.appendChild(mkEl("p", "ls-quiz__review-q", "Câu " + (i + 1) + ": " + q.q));
-          if (st.answers[i] != null) item.appendChild(mkEl("p", "ls-quiz__review-bad", "Bạn chọn: " + (q.options[st.answers[i]] || "")));
-          item.appendChild(mkEl("p", "ls-quiz__review-ok", "Đáp án đúng: " + (q.options[q.answer] || "")));
-          if (q.explain) item.appendChild(mkEl("p", "ls-quiz__review-ex", q.explain));
+          item.appendChild(mkRich("p", "ls-quiz__review-q", "Câu " + (i + 1) + ": " + q.q));
+          if (st.answers[i] != null) item.appendChild(mkRich("p", "ls-quiz__review-bad", "Bạn chọn: " + (q.options[st.answers[i]] || "")));
+          item.appendChild(mkRich("p", "ls-quiz__review-ok", "Đáp án đúng: " + (q.options[q.answer] || "")));
+          if (q.explain) item.appendChild(mkRich("p", "ls-quiz__review-ex", q.explain));
           rv.appendChild(item);
         });
         box.appendChild(rv);
@@ -586,6 +643,11 @@
       el.className = cls;
       el.textContent = text;
       return el;
+    }
+    function mkRich(tag, cls, text) {
+      var el = document.createElement(tag);
+      el.className = cls;
+      return appendRich(el, text);
     }
 
     draw();

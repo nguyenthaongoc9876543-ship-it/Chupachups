@@ -283,10 +283,438 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "Mạng máy tính là tập hợp các thiết bị tính toán được nối với nhau bằng đường truyền để chia sẻ tài nguyên và dữ liệu.\n• Thành phần: thiết bị đầu cuối, thiết bị mạng (switch, router), đường truyền.\n• Phân loại theo phạm vi: LAN, MAN, WAN.\n• Dịch vụ mạng: chia sẻ tệp, web, email, in ấn."
+          "id": "hai-goc-nhin",
+          "type": "tabs",
+          "eyebrow": "PHẦN 1 · 1.1.1",
+          "toc": "1. Mạng máy tính là gì?",
+          "title": "Mạng máy tính — Định nghĩa & lợi ích",
+          "tabs": [
+            {
+              "id": "dinh-nghia",
+              "label": "Định nghĩa",
+              "paragraph": "**Mạng máy tính** là tập hợp các thiết bị tính toán được nối với nhau bằng các đường truyền để **chia sẻ tài nguyên và dữ liệu**. Nhờ mạng, máy tính trao đổi dữ liệu, dùng chung máy in, ổ cứng, tài nguyên và cùng kết nối Internet.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Thiết bị đầu cuối (Host / End System)",
+                  "desc": "PC, laptop, điện thoại, máy chủ, thiết bị IoT — nơi chạy ứng dụng và tạo ra dữ liệu."
+                },
+                {
+                  "no": "2",
+                  "title": "Thiết bị mạng (Switch, Router)",
+                  "desc": "Switch chuyển dữ liệu trong cùng mạng LAN; Router nối các mạng với nhau (LAN → WAN → Internet)."
+                },
+                {
+                  "no": "3",
+                  "title": "Đường truyền (Link)",
+                  "desc": "Môi trường mang tín hiệu: cáp đồng, cáp quang, sóng vô tuyến (Wi-Fi, 4G/5G)."
+                },
+                {
+                  "no": "4",
+                  "title": "Phần mềm mạng & giao thức",
+                  "desc": "Bộ quy tắc để các thiết bị “nói chuyện” được với nhau: TCP/IP, Ethernet, hệ điều hành mạng…"
+                }
+              ],
+              "note": {
+                "title": "Mạng máy tính và Internet khác nhau thế nào?",
+                "text": "Mạng máy tính có thể chỉ gồm vài máy trong một phòng (**LAN**). **Internet** là mạng của các mạng — kết nối hàng tỷ thiết bị toàn cầu bằng bộ giao thức TCP/IP.",
+                "columns": [
+                  {
+                    "title": "Mạng nội bộ (LAN)",
+                    "steps": [
+                      "Phạm vi: một phòng, một tòa nhà",
+                      "Sở hữu: một tổ chức tự quản lý",
+                      "Ví dụ: Wi-Fi của trường học"
+                    ]
+                  },
+                  {
+                    "title": "Internet",
+                    "steps": [
+                      "Phạm vi: toàn cầu",
+                      "Sở hữu: nhiều nhà mạng (ISP) liên kết",
+                      "Ví dụ: web, email, xem video"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "loi-ich",
+              "label": "Lợi ích",
+              "paragraph": "Mạng máy tính được dùng rộng rãi vì giúp **chia sẻ tài nguyên**, **liên lạc** và **làm việc nhóm** hiệu quả hơn.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Chia sẻ dữ liệu & tệp",
+                  "desc": "Một tệp đặt trên máy chủ, cả phòng cùng mở và chỉnh sửa."
+                },
+                {
+                  "no": "2",
+                  "title": "Chia sẻ tài nguyên phần cứng",
+                  "desc": "Dùng chung máy in, máy scan, ổ cứng mạng NAS và một đường Internet."
+                },
+                {
+                  "no": "3",
+                  "title": "Liên lạc & cộng tác",
+                  "desc": "Email, nhắn tin, gọi video, lưu trữ đám mây, học trực tuyến."
+                },
+                {
+                  "no": "4",
+                  "title": "Giảm chi phí — tăng hiệu quả",
+                  "desc": "Không cần mỗi máy một máy in; quản lý, sao lưu tập trung."
+                }
+              ],
+              "note": {
+                "title": "Hai vai trò cơ bản: Client – Server",
+                "text": "Trong mạng, **client** (máy khách) gửi yêu cầu dịch vụ còn **server** (máy chủ) lắng nghe và trả lời. Một máy có thể đóng cả hai vai trò.",
+                "columns": [
+                  {
+                    "title": "Client (máy khách)",
+                    "steps": [
+                      "Gửi yêu cầu (request)",
+                      "Ví dụ: trình duyệt web trên PC"
+                    ]
+                  },
+                  {
+                    "title": "Server (máy chủ)",
+                    "steps": [
+                      "Nhận yêu cầu và trả lời (response)",
+                      "Ví dụ: máy chủ web của trường"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "thanh-phan",
+          "type": "table",
+          "eyebrow": "PHẦN 2 · 1.1.2",
+          "toc": "2. Thành phần của mạng",
+          "title": "Các thành phần của một mạng máy tính",
+          "intro": "Một mạng máy tính hoàn chỉnh gồm 4 nhóm thành phần phối hợp với nhau:",
+          "columns": [
+            "Nhóm thành phần",
+            "Vai trò",
+            "Ví dụ",
+            "Ghi chú"
+          ],
+          "rows": [
+            [
+              "Thiết bị đầu cuối (Host)",
+              "Tạo, gửi và nhận dữ liệu; chạy ứng dụng mạng",
+              "PC, laptop, điện thoại, máy in mạng, camera IP",
+              {
+                "text": "Ở biên mạng",
+                "tone": "blue"
+              }
+            ],
+            [
+              "Thiết bị mạng (Switch, Router)",
+              "Chuyển tiếp dữ liệu giữa các thiết bị / giữa các mạng",
+              "Switch LAN, Access Point Wi-Fi, Router, Modem",
+              {
+                "text": "Truy cập / Lõi mạng",
+                "tone": "green"
+              }
+            ],
+            [
+              "Đường truyền (Link)",
+              "Môi trường vật lý mang tín hiệu (hữu tuyến hoặc vô tuyến)",
+              "Cáp đồng, cáp quang, sóng Wi-Fi, 4G/5G",
+              {
+                "text": "Tốc độ đo bằng bps",
+                "tone": "amber"
+              }
+            ],
+            [
+              "Phần mềm & giao thức",
+              "Quy tắc giao tiếp, quản lý và bảo mật mạng",
+              "TCP/IP, Ethernet, hệ điều hành mạng",
+              {
+                "text": "“Ngôn ngữ chung”",
+                "tone": "blue"
+              }
+            ]
+          ],
+          "caption": "Ví dụ thực tế: laptop nối Wi-Fi → Access Point + Switch (thiết bị mạng) → Router → Modem cáp quang (đường truyền) → Internet."
+        },
+        {
+          "id": "phan-loai-pham-vi",
+          "type": "interactive",
+          "kind": "net-scope",
+          "eyebrow": "PHẦN 3 · 1.1.3",
+          "toc": "3. Phân loại theo phạm vi",
+          "title": "Phân loại mạng theo phạm vi: LAN · MAN · WAN",
+          "intro": "Người ta thường phân loại mạng theo **phạm vi địa lý**. Bấm vào từng hộp để xem chi tiết.",
+          "scopes": [
+            {
+              "id": "lan",
+              "no": "1",
+              "label": "LAN",
+              "en": "Local Area Network",
+              "captions": [
+                "~100 m – 1 km",
+                "Một tòa nhà / khuôn viên"
+              ],
+              "name": "Mạng cục bộ (LAN)",
+              "desc": "Mạng trong một phòng, một tòa nhà hoặc khuôn viên (trường học, công ty). Tốc độ cao (100 Mbps – 10 Gbps), do một tổ chức tự quản lý."
+            },
+            {
+              "id": "man",
+              "no": "2",
+              "label": "MAN",
+              "en": "Metropolitan Area Network",
+              "captions": [
+                "~5 – 50 km",
+                "Một thành phố"
+              ],
+              "name": "Mạng đô thị (MAN)",
+              "desc": "Mạng phạm vi thành phố, kết nối nhiều LAN lại — thường do một ISP hoặc chính quyền đô thị vận hành. Ví dụ: mạng cáp quang của thành phố."
+            },
+            {
+              "id": "wan",
+              "no": "3",
+              "label": "WAN",
+              "en": "Wide Area Network",
+              "captions": [
+                "Quốc gia / toàn cầu",
+                "Internet là WAN lớn nhất"
+              ],
+              "name": "Mạng diện rộng (WAN)",
+              "desc": "Mạng phủ rộng nhiều quốc gia, châu lục, nối các LAN và MAN nhờ hạ tầng của nhiều nhà mạng. **Internet** là WAN lớn nhất thế giới."
+            }
+          ]
+        },
+        {
+          "id": "dich-vu-mang",
+          "type": "tabs",
+          "eyebrow": "PHẦN 4 · 1.1.4",
+          "toc": "4. Dịch vụ & ứng dụng mạng",
+          "title": "Dịch vụ mạng — Mạng được dùng để làm gì?",
+          "tabs": [
+            {
+              "id": "dich-vu",
+              "label": "Dịch vụ cơ bản",
+              "paragraph": "Những dịch vụ mạng kinh điển vẫn được dùng hằng ngày:",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Chia sẻ tệp (File sharing)",
+                  "desc": "Chia sẻ thư mục/tệp giữa các máy trong LAN (SMB) hoặc kho lưu trữ đám mây."
+                },
+                {
+                  "no": "2",
+                  "title": "Web (WWW)",
+                  "desc": "Duyệt trang web bằng trình duyệt, dùng giao thức HTTP/HTTPS."
+                },
+                {
+                  "no": "3",
+                  "title": "Thư điện tử (Email)",
+                  "desc": "Gửi và nhận thư qua SMTP (gửi), IMAP/POP3 (nhận)."
+                },
+                {
+                  "no": "4",
+                  "title": "Chia sẻ thiết bị ngoại vi",
+                  "desc": "Nhiều máy cùng dùng một máy in, máy scan, ổ cứng mạng NAS."
+                }
+              ],
+              "note": {
+                "title": "Dịch vụ mạng hay ứng dụng mạng?",
+                "text": "**Dịch vụ mạng** là chức năng hệ thống giúp thiết bị chia sẻ tài nguyên (tệp, máy in, tên miền). **Ứng dụng mạng** là chương trình người dùng chạy trên nền dịch vụ đó.",
+                "columns": [
+                  {
+                    "title": "Dịch vụ mạng",
+                    "steps": [
+                      "Chia sẻ tệp, máy in mạng",
+                      "DHCP cấp địa chỉ IP",
+                      "DNS phân giải tên miền"
+                    ]
+                  },
+                  {
+                    "title": "Ứng dụng mạng (ví dụ)",
+                    "steps": [
+                      "Chrome — xem trang web",
+                      "Outlook — đọc email",
+                      "Zalo, Google Meet — liên lạc"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "ung-dung",
+              "label": "Ứng dụng hiện đại",
+              "paragraph": "Ngày nay mạng là nền tảng của hầu hết ứng dụng số trong đời sống:",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Học trực tuyến & video hội nghị",
+                  "desc": "Lớp học Zoom/Google Meet, nền tảng học tập như NetWiz."
+                },
+                {
+                  "no": "2",
+                  "title": "Mạng xã hội & truyền thông",
+                  "desc": "Facebook, TikTok, YouTube — video được phục vụ qua mạng CDN."
+                },
+                {
+                  "no": "3",
+                  "title": "Thương mại điện tử & thanh toán",
+                  "desc": "Mua sắm, ngân hàng trực tuyến được bảo vệ bằng HTTPS."
+                },
+                {
+                  "no": "4",
+                  "title": "IoT & điện toán đám mây",
+                  "desc": "Camera IP, cảm biến nhà thông minh, máy chủ đám mây."
+                }
+              ],
+              "note": {
+                "title": "Cùng một hạ tầng, nhiều ứng dụng",
+                "text": "Mọi ứng dụng trên đều chạy chung hạ tầng Internet nhờ **kiến trúc phân tầng**: ứng dụng chỉ quan tâm giao thức của mình, không cần biết bên dưới là Wi-Fi hay cáp quang.",
+                "columns": [
+                  {
+                    "title": "Ứng dụng",
+                    "steps": [
+                      "HTTP → web · SMTP → email",
+                      "DNS → đổi tên miền thành IP"
+                    ]
+                  },
+                  {
+                    "title": "Hạ tầng bên dưới",
+                    "steps": [
+                      "TCP/UDP — tầng giao vận",
+                      "IP — tầng mạng",
+                      "Wi-Fi / cáp quang — tầng liên kết"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · TỔNG KẾT & THỰC HÀNH",
+          "toc": "5. Tổng kết & Luyện tập",
+          "title": "Từ khóa cần nhớ & Luyện tập đúng chủ đề",
+          "chips": [
+            "Host / End System",
+            "Switch",
+            "Router",
+            "Đường truyền (Link)",
+            "LAN",
+            "MAN",
+            "WAN",
+            "Client – Server"
+          ],
+          "items": [
+            {
+              "term": "Host / End System",
+              "def": "Thiết bị đầu cuối chạy ứng dụng mạng (PC, laptop, điện thoại, máy chủ)."
+            },
+            {
+              "term": "Switch",
+              "def": "Thiết bị chuyển mạch trong mạng LAN, nối các thiết bị cùng mạng."
+            },
+            {
+              "term": "Router",
+              "def": "Thiết bị nối các mạng khác nhau và tìm đường đi cho gói tin (LAN → WAN → Internet)."
+            },
+            {
+              "term": "Đường truyền (Link)",
+              "def": "Môi trường vật lý mang tín hiệu: cáp đồng, cáp quang, sóng vô tuyến."
+            },
+            {
+              "term": "LAN",
+              "def": "Mạng cục bộ trong một phòng, tòa nhà hoặc khuôn viên (~100 m – 1 km)."
+            },
+            {
+              "term": "MAN",
+              "def": "Mạng đô thị phạm vi thành phố (~5 – 50 km)."
+            },
+            {
+              "term": "WAN",
+              "def": "Mạng diện rộng nhiều quốc gia / toàn cầu; Internet là WAN lớn nhất."
+            },
+            {
+              "term": "Client – Server",
+              "def": "Client gửi yêu cầu dịch vụ — Server nhận yêu cầu và trả lời."
+            }
+          ],
+          "practice": [
+            {
+              "title": "Xem lại sơ đồ phân loại LAN · MAN · WAN",
+              "href": "#phan-loai-pham-vi",
+              "hint": "Ôn lại Phần 3: bấm từng hộp để xem chi tiết"
+            },
+            {
+              "title": "Ôn tên & cổng giao thức mạng phổ biến",
+              "href": "protocol-flashcards.html?id=l2",
+              "hint": "Bộ thẻ giao thức theo tầng Application → Link"
+            }
+          ]
+        }
+      ],
+      "heroSub": "Bài mở đầu Chương 1: mạng máy tính là gì, gồm những thành phần nào, được phân loại theo phạm vi ra sao (LAN · MAN · WAN) và mạng được dùng để làm gì trong học tập, công việc.",
+      "typeLabel": "Lý thuyết cơ bản",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 1",
+      "quiz": [
+        {
+          "q": "Mạng máy tính là gì?",
+          "options": [
+            "Tập hợp thiết bị tính toán nối với nhau bằng đường truyền để chia sẻ tài nguyên, dữ liệu",
+            "Một chương trình xem trang web được cài đặt sẵn trên máy tính",
+            "Một loại dây cáp quang tốc độ cao nối hai thành phố lớn",
+            "Một địa chỉ IP dùng để định danh máy tính khi truy cập mạng"
+          ],
+          "answer": 0,
+          "explain": "Mạng máy tính = tập hợp thiết bị tính toán nối với nhau bằng đường truyền nhằm chia sẻ tài nguyên và dữ liệu."
+        },
+        {
+          "q": "Thiết bị nào được dùng để nối nhiều mạng khác nhau với nhau?",
+          "options": [
+            "Switch — chuyển mạch trong một mạng LAN",
+            "Router — nối các mạng khác nhau với nhau",
+            "Cáp quang — đường truyền tốc độ cao",
+            "Máy in mạng — thiết bị ngoại vi dùng chung"
+          ],
+          "answer": 1,
+          "explain": "Router nối các mạng với nhau (ví dụ LAN với WAN/Internet). Switch chỉ chuyển dữ liệu giữa các thiết bị trong cùng một mạng LAN."
+        },
+        {
+          "q": "Phạm vi địa lý của mạng LAN thường khoảng bao nhiêu?",
+          "options": [
+            "~5 – 50 km (một thành phố)",
+            "Vài trăm km đến nhiều quốc gia",
+            "~100 m – 1 km (một tòa nhà, khuôn viên)",
+            "Toàn cầu (toàn thế giới)"
+          ],
+          "answer": 2,
+          "explain": "LAN là mạng cục bộ trong một phòng, tòa nhà hoặc khuôn viên (~100 m – 1 km). Phạm vi thành phố là MAN, nhiều quốc gia là WAN."
+        },
+        {
+          "q": "WAN khác LAN chủ yếu ở điểm nào?",
+          "options": [
+            "WAN chỉ dùng cáp quang, còn LAN chỉ dùng Wi-Fi",
+            "WAN không dùng địa chỉ IP, chỉ LAN mới dùng địa chỉ IP",
+            "WAN luôn có tốc độ truyền thấp hơn so với LAN",
+            "WAN phủ phạm vi rộng (quốc gia / toàn cầu), LAN có phạm vi nhỏ"
+          ],
+          "answer": 3,
+          "explain": "Dấu hiệu phân biệt là phạm vi: LAN trong một tòa nhà/khuôn viên; WAN phủ rộng nhiều quốc gia, châu lục — Internet là WAN lớn nhất."
+        },
+        {
+          "q": "Nhóm nào KHÔNG phải là thành phần cơ bản của mạng máy tính?",
+          "options": [
+            "Phần mềm xem video cài ngoài mạng",
+            "Thiết bị đầu cuối (host) như máy tính, điện thoại",
+            "Đường truyền (link) như cáp quang, Wi-Fi",
+            "Thiết bị mạng (switch, router)"
+          ],
+          "answer": 0,
+          "explain": "Thành phần cơ bản gồm: thiết bị đầu cuối, thiết bị mạng, đường truyền và phần mềm/giao thức mạng. Một ứng dụng cụ thể không phải thành phần bắt buộc của mạng."
         }
       ]
     },
@@ -829,10 +1257,383 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "Độ trễ tổng = trễ xử lý + trễ hàng đợi + trễ truyền + trễ lan truyền.\n• Trễ truyền = L/R (kích thước gói / tốc độ đường truyền).\n• Trễ lan truyền = d/s (khoảng cách / tốc độ lan truyền).\n• Thông lượng bị giới hạn bởi tuyến nối chậm nhất (bottleneck)."
+          "id": "bon-loai-tre",
+          "type": "tabs",
+          "eyebrow": "PHẦN 1 · 1.4.1",
+          "toc": "1. Bốn loại độ trễ",
+          "title": "Độ trễ trong mạng — Bốn loại cơ bản",
+          "tabs": [
+            {
+              "id": "khai-niem",
+              "label": "4 loại trễ",
+              "paragraph": "Khi một gói tin đi từ máy gửi tới máy nhận, nó chịu **4 loại độ trễ** cộng lại: trễ xử lý, trễ hàng đợi, trễ truyền dẫn và trễ lan truyền.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Trễ xử lý (Processing delay)",
+                  "desc": "Router kiểm tra header, xác định cổng ra, kiểm tra lỗi bit. Cỡ thường rất nhỏ: vài µs đến vài ms."
+                },
+                {
+                  "no": "2",
+                  "title": "Trễ hàng đợi (Queueing delay)",
+                  "desc": "Thời gian gói tin chờ trong hàng đợi (bộ đệm) của router khi link ra đang bận. Thay đổi tuỳ lưu lượng."
+                },
+                {
+                  "no": "3",
+                  "title": "Trễ truyền dẫn (Transmission delay)",
+                  "desc": "Thời gian đẩy hết các bit của gói lên link: d_trans = L / R. Phụ thuộc kích thước gói và tốc độ link."
+                },
+                {
+                  "no": "4",
+                  "title": "Trễ lan truyền (Propagation delay)",
+                  "desc": "Thời gian tín hiệu lan qua môi trường vật lý: d_prop = d / s. Phụ thuộc khoảng cách và tốc độ sóng."
+                }
+              ],
+              "note": {
+                "title": "Độ trễ tổng (Total nodal delay)",
+                "text": "**d_nodal = d_proc + d_queue + d_trans + d_prop**. Trong đó d_trans = **L / R** (L: kích thước gói – bit, R: tốc độ link – bit/giây) và d_prop = **d / s** (d: khoảng cách – mét, s: tốc độ lan truyền ~2×10⁸ m/s trong cáp quang/đồng).",
+                "columns": [
+                  {
+                    "title": "Ví dụ 1 — Trễ truyền dẫn",
+                    "steps": [
+                      "Gói L = 1 500 byte = 12 000 bit",
+                      "Link R = 10 Mbps = 10⁷ bit/s",
+                      "d_trans = 12 000 / 10⁷ = 1,2 ms"
+                    ]
+                  },
+                  {
+                    "title": "Ví dụ 2 — Trễ lan truyền",
+                    "steps": [
+                      "Khoảng cách d = 2 000 km = 2×10⁶ m",
+                      "Tốc độ lan truyền s ≈ 2×10⁸ m/s",
+                      "d_prop = 2×10⁶ / 2×10⁸ = 10 ms"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "cong-thuc",
+              "label": "So sánh nhanh",
+              "paragraph": "Hai chỉ số hay bị nhầm: **d_trans** phụ thuộc kích thước gói và tốc độ link (không phụ thuộc khoảng cách); **d_prop** phụ thuộc khoảng cách và môi trường (không phụ thuộc kích thước gói).",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "d_trans = L / R",
+                  "desc": "Gói càng to hoặc link càng chậm → thời gian đẩy hết bit càng lâu."
+                },
+                {
+                  "no": "2",
+                  "title": "d_prop = d / s",
+                  "desc": "Đường càng dài hoặc sóng lan càng chậm → tín hiệu tới nơi càng muộn."
+                },
+                {
+                  "no": "3",
+                  "title": "Cùng 1 link nhưng gói nhỏ hơn",
+                  "desc": "d_trans giảm theo gói, còn d_prop gần như không đổi."
+                },
+                {
+                  "no": "4",
+                  "title": "Link nhanh hơn (R lớn)",
+                  "desc": "d_trans giảm, nhưng d_prop không phụ thuộc R nên không đổi."
+                }
+              ],
+              "note": {
+                "title": "Ai chi phối?",
+                "text": "Với **link tốc độ cao** và gói nhỏ, trễ lan truyền thường lớn hơn trễ truyền dẫn (vì dài hàng nghìn km). Với **link chậm** (VD modem quay số, R nhỏ), trễ truyền dẫn lại chiếm ưu thế.",
+                "columns": [
+                  {
+                    "title": "Trễ truyền dẫn lớn khi…",
+                    "steps": [
+                      "Gói tin lớn (L lớn)",
+                      "Liên kết chậm (R nhỏ)"
+                    ]
+                  },
+                  {
+                    "title": "Trễ lan truyền lớn khi…",
+                    "steps": [
+                      "Khoảng cách xa (d lớn)",
+                      "Môi trường có s nhỏ (VD vệ tinh)"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "delay-lab",
+          "type": "interactive",
+          "kind": "delay-lab",
+          "eyebrow": "PHẦN 2 · 1.4.2",
+          "toc": "2. Lab: d_trans vs d_prop",
+          "title": "Trễ truyền dẫn vs Trễ lan truyền (tính trực tiếp)",
+          "intro": "Thay đổi kích thước gói **L**, tốc độ link **R**, khoảng cách **d** và tốc độ lan truyền **s** để so sánh hai loại trễ.",
+          "formula": {
+            "trans": "d_trans = (L × 8) / (R × 10⁶)",
+            "prop": "d_prop = d / s"
+          },
+          "defaults": {
+            "L": 1500,
+            "R": 10,
+            "d": 2000,
+            "s": 200000000
+          }
+        },
+        {
+          "id": "mat-goi",
+          "type": "tabs",
+          "eyebrow": "PHẦN 3 · 1.4.3",
+          "toc": "3. Hàng đợi & mất gói",
+          "title": "Độ mất gói (Packet Loss) — Vì sao gói tin biến mất?",
+          "tabs": [
+            {
+              "id": "nguyen-nhan",
+              "label": "Nguyên nhân",
+              "paragraph": "Bộ đệm (hàng đợi) của router có **dung lượng hữu hạn**. Khi hàng đợi đầy, gói tin mới đến sẽ bị **loại bỏ (drop)** — đó là mất gói.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Hàng đợi đầy (queue full)",
+                  "desc": "Nhiều gói cùng dồn về một link ra trong thời gian ngắn → bộ đệm đầy → gói đến sau bị loại bỏ."
+                },
+                {
+                  "no": "2",
+                  "title": "Lưu lượng đột biến (bursty)",
+                  "desc": "Lưu lượng co bóp: lúc rỗng, lúc ập tới nhiều gói; link chia sẻ chung nên dễ ngập tức thời."
+                },
+                {
+                  "no": "3",
+                  "title": "Lỗi bit trên liên kết",
+                  "desc": "Tín hiệu nhiễu làm hỏng bit → gói bị kiểm tra lỗi (checksum) và loại bỏ ở máy nhận/router."
+                },
+                {
+                  "no": "4",
+                  "title": "TTL hết hạn (routing loop)",
+                  "desc": "Gói tin kẹt vòng định tuyến → trường TTL giảm dần đến 0 → router loại bỏ và báo ICMP."
+                }
+              ],
+              "note": {
+                "title": "Mất gói được bù bằng cách nào?",
+                "text": "Ở tầng giao vận, **TCP** phát hiện gói bị mất (timeout hoặc ACK trùng) và **truyền lại**. **UDP** không truyền lại — gói mất là mất luôn (phù hợp ứng dụng chấp nhận mất để ít trễ như video realtime).",
+                "columns": [
+                  {
+                    "title": "TCP",
+                    "steps": [
+                      "Phát hiện mất gói",
+                      "Truyền lại → dữ liệu đủ",
+                      "Đổi lại phải chịu thêm trễ"
+                    ]
+                  },
+                  {
+                    "title": "UDP",
+                    "steps": [
+                      "Không truyền lại",
+                      "Không bị trễ thêm khi mất gói",
+                      "Dữ liệu có thể thiếu"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "giam-mat",
+              "label": "Giảm mất gói",
+              "paragraph": "Mạng có thể giảm mất gói bằng các biện pháp ở router, ở giao thức vận tải và ở quản trị mạng:",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Tăng bộ đệm router",
+                  "desc": "Chứa được nhiều gói hơn khi lưu lượng tăng (nhưng quá lớn lại làm trễ hàng đợi tăng)."
+                },
+                {
+                  "no": "2",
+                  "title": "Điều khiển tắc nghẽn",
+                  "desc": "TCP giảm tốc độ gửi khi phát hiện mất gói / ACK bị trễ (slow start, congestion avoidance)."
+                },
+                {
+                  "no": "3",
+                  "title": "Cân bằng tải & chất lượng dịch vụ (QoS)",
+                  "desc": "Đưa gói quan trọng (video họp, VoIP) đi hàng đợi ưu tiên."
+                },
+                {
+                  "no": "4",
+                  "title": "Nâng cấp link / thêm đường",
+                  "desc": "Tăng tốc độ link cổ chai hoặc thêm đường dự phòng khi một link quá tải."
+                }
+              ],
+              "note": {
+                "title": "Trễ hàng đợi tăng khi…",
+                "text": "Khi lưu lượng càng tiến gần dung lượng link, **trễ hàng đợi** (và mất gói) tăng rất nhanh. Hệ quả: cần dự trữ dung lượng và điều khiển luồng để tránh tắc nghẽn.",
+                "columns": [
+                  {
+                    "title": "Lưu lượng thấp",
+                    "steps": [
+                      "Hàng đợi gần như rỗng",
+                      "d_queue ≈ 0, ít mất gói"
+                    ]
+                  },
+                  {
+                    "title": "Lưu lượng gần / vượt dung lượng",
+                    "steps": [
+                      "Hàng đợi dài dần",
+                      "d_queue lớn và bắt đầu mất gói"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "thong-luong",
+          "type": "interactive",
+          "kind": "throughput",
+          "eyebrow": "PHẦN 4 · 1.4.4",
+          "toc": "4. Thông lượng & Bottleneck",
+          "title": "Thông lượng (Throughput) và liên kết cổ chai (Bottleneck)",
+          "intro": "Khi dữ liệu đi qua nhiều liên kết, **thông lượng** bị giới hạn bởi liên kết chậm nhất — gọi là **bottleneck**. Bấm vào một liên kết hoặc thay đổi tốc độ bên dưới.",
+          "links": [
+            {
+              "id": "r1",
+              "label": "Link 1: Server → Router 1",
+              "value": 10
+            },
+            {
+              "id": "r2",
+              "label": "Link 2: Router 1 → Router 2",
+              "value": 2
+            },
+            {
+              "id": "r3",
+              "label": "Link 3: Router 2 → Client",
+              "value": 100
+            }
+          ],
+          "fileSizeMB": 10
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · TỔNG KẾT & THỰC HÀNH",
+          "toc": "5. Tổng kết & Luyện tập",
+          "title": "Từ khóa cần nhớ & Luyện tập đúng chủ đề",
+          "chips": [
+            "d_proc",
+            "d_queue",
+            "d_trans = L/R",
+            "d_prop = d/s",
+            "d_nodal",
+            "Packet Loss",
+            "Throughput",
+            "Bottleneck"
+          ],
+          "items": [
+            {
+              "term": "d_proc",
+              "def": "Trễ xử lý: router kiểm tra header, chọn cổng ra, kiểm tra lỗi."
+            },
+            {
+              "term": "d_queue",
+              "def": "Trễ hàng đợi: thời gian gói chờ trong bộ đệm router khi link ra đang bận."
+            },
+            {
+              "term": "d_trans = L/R",
+              "def": "Trễ truyền dẫn: L là kích thước gói (bit), R là tốc độ link (bit/giây)."
+            },
+            {
+              "term": "d_prop = d/s",
+              "def": "Trễ lan truyền: d là khoảng cách (m), s là tốc độ lan truyền của tín hiệu (m/s)."
+            },
+            {
+              "term": "d_nodal",
+              "def": "Độ trễ tổng của một nút mạng = d_proc + d_queue + d_trans + d_prop."
+            },
+            {
+              "term": "Packet Loss",
+              "def": "Mất gói: gói bị loại bỏ khi hàng đợi router đầy hoặc bị lỗi bit."
+            },
+            {
+              "term": "Throughput",
+              "def": "Lượng dữ liệu thực sự truyền được trong một đơn vị thời gian (bps)."
+            },
+            {
+              "term": "Bottleneck",
+              "def": "Liên kết có tốc độ nhỏ nhất trên tuyến — quyết định thông lượng của cả đường."
+            }
+          ],
+          "practice": [
+            {
+              "title": "Mô phỏng luồng gói tin qua các tầng mạng",
+              "href": "packet-sim.html?id=e7",
+              "hint": "Theo dõi gói tin đi qua từng tầng"
+            },
+            {
+              "title": "Tính toán một số bài về độ trễ (tự ghi chú)",
+              "href": "#delay-lab",
+              "hint": "Quay lại bảng tính Lab ở Phần 2 để luyện tay"
+            }
+          ]
+        }
+      ],
+      "heroSub": "Bài nâng cao Chương 1 (Kurose & Ross – mục 1.4): phân biệt 4 loại độ trễ, cách tính trễ truyền dẫn và trễ lan truyền, vì sao gói tin bị mất và cách đo thông lượng qua nhiều liên kết (bottleneck).",
+      "typeLabel": "Lý thuyết chuyên sâu",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 1",
+      "quiz": [
+        {
+          "q": "Độ trễ truyền dẫn (transmission delay) của gói L bit trên liên kết tốc độ R bit/giây là:",
+          "options": [
+            "d_trans = d / s",
+            "d_trans = L / R",
+            "d_trans = R / L",
+            "d_trans = L × R"
+          ],
+          "answer": 1,
+          "explain": "d_trans = L / R — thời gian đẩy toàn bộ các bit của gói lên liên kết. Không phụ thuộc khoảng cách."
+        },
+        {
+          "q": "Trễ lan truyền (propagation delay) của tín hiệu trên quãng đường d với tốc độ lan truyền s là:",
+          "options": [
+            "d_prop = d × s",
+            "d_prop = s / d",
+            "d_prop = d / s",
+            "d_prop = d / (2 × s)"
+          ],
+          "answer": 2,
+          "explain": "d_prop = d / s. Ví dụ d = 2 000 km = 2×10⁶ m, s ≈ 2×10⁸ m/s → d_prop = 10 ms."
+        },
+        {
+          "q": "Yếu tố nào KHÔNG làm thay đổi trễ lan truyền?",
+          "options": [
+            "Khoảng cách giữa hai đầu đường truyền",
+            "Tốc độ lan truyền của tín hiệu trong môi trường",
+            "Loại môi trường truyền (cáp đồng, cáp quang, vô tuyến)",
+            "Tốc độ liên kết R (bit/giây)"
+          ],
+          "answer": 3,
+          "explain": "d_prop = d / s chỉ phụ thuộc khoảng cách d và tốc độ lan truyền s, không phụ thuộc tốc độ liên kết R."
+        },
+        {
+          "q": "Gói tin bị mất (packet loss) ở router chủ yếu xảy ra khi nào?",
+          "options": [
+            "Khi hàng đợi (bộ đệm) của router bị đầy hoặc gói bị lỗi bit",
+            "Khi gói tin có kích thước quá lớn so với địa chỉ IP",
+            "Khi máy nhận đã kết nối Internet nhưng chưa mở trình duyệt",
+            "Khi link ra có tốc độ nhanh hơn link vào"
+          ],
+          "answer": 0,
+          "explain": "Hàng đợi router có dung lượng hữu hạn: khi đầy gói mới đến bị loại bỏ (drop). Gói bị lỗi bit cũng bị loại bỏ khi kiểm tra."
+        },
+        {
+          "q": "Một tuyến đi qua 3 liên kết tốc độ 10 Mbps, 2 Mbps và 100 Mbps. Thông lượng tối đa của tuyến là:",
+          "options": [
+            "100 Mbps",
+            "2 Mbps",
+            "10 Mbps",
+            "112 Mbps"
+          ],
+          "answer": 1,
+          "explain": "Thông lượng bị giới hạn bởi liên kết chậm nhất (bottleneck) = 2 Mbps, dù các link khác nhanh hơn."
         }
       ]
     },
@@ -851,10 +1652,558 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "Mô hình OSI gồm 7 lớp: Vật lý, Liên kết dữ liệu, Mạng, Giao vận, Phiên, Trình bày, Ứng dụng.\n• Mỗi lớp cung cấp dịch vụ cho lớp trên và dùng dịch vụ lớp dưới.\n• Phân tầng giúp giảm phức tạp, dễ thay thế và dễ triển khai."
+          "id": "phan-tang-la-gi",
+          "type": "tabs",
+          "eyebrow": "PHẦN 1 · 1.5.1",
+          "toc": "1. Vì sao cần phân tầng?",
+          "title": "Kiến trúc phân tầng — Vì sao mạng được chia thành các lớp?",
+          "tabs": [
+            {
+              "id": "khai-niem",
+              "label": "Phân tầng là gì?",
+              "paragraph": "**Kiến trúc phân tầng** chia bài toán truyền dữ liệu phức tạp thành nhiều lớp nhỏ xếp chồng lên nhau. Mỗi lớp chỉ làm một phần việc, dùng dịch vụ của lớp dưới và cung cấp dịch vụ cho lớp trên.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Mỗi lớp có nhiệm vụ riêng",
+                  "desc": "Lớp trên không cần biết lớp dưới làm thế nào — chỉ cần biết dịch vụ lớp dưới cung cấp."
+                },
+                {
+                  "no": "2",
+                  "title": "Giao diện giữa các lớp",
+                  "desc": "Hai lớp kề nhau trao đổi qua giao diện (interface) được quy định rõ ràng."
+                },
+                {
+                  "no": "3",
+                  "title": "Giao thức trong mỗi lớp",
+                  "desc": "Cùng một lớp ở hai máy khác nhau nói chuyện với nhau bằng giao thức của lớp đó."
+                },
+                {
+                  "no": "4",
+                  "title": "Hai máy trao đổi đồng cấp (peer-to-peer)",
+                  "desc": "Tầng tương ứng ở máy gửi và máy nhận trao đổi với nhau theo giao thức tương ứng."
+                }
+              ],
+              "note": {
+                "title": "Ví dụ đời thường: gửi thư",
+                "text": "Muốn gửi thư cho bạn, ta viết nội dung (lớp cao nhất) → bỏ vào phong bì ghi địa chỉ (lớp giữa) → đưa bưu tá chở đi (lớp thấp nhất). Mỗi “lớp” chỉ cần biết việc của mình.",
+                "columns": [
+                  {
+                    "title": "Người gửi (máy gửi)",
+                    "steps": [
+                      "Viết nội dung thư",
+                      "Bỏ phong bì, ghi địa chỉ",
+                      "Đưa bưu tá"
+                    ]
+                  },
+                  {
+                    "title": "Người nhận (máy nhận)",
+                    "steps": [
+                      "Nhận phong bì từ bưu tá",
+                      "Mở phong bì, đọc địa chỉ",
+                      "Đọc nội dung thư"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "loi-ich",
+              "label": "Lợi ích",
+              "paragraph": "Thiết kế theo tầng giúp mạng dễ phát triển, dễ thay thế và dễ chuẩn hóa:",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Giảm độ phức tạp",
+                  "desc": "Chia bài toán lớn thành các phần nhỏ, dễ thiết kế và kiểm thử từng lớp."
+                },
+                {
+                  "no": "2",
+                  "title": "Dễ thay thế từng lớp",
+                  "desc": "Đổi Wi-Fi sang cáp quang ở lớp dưới mà ứng dụng phía trên không cần thay đổi."
+                },
+                {
+                  "no": "3",
+                  "title": "Dễ triển khai & học",
+                  "desc": "Mỗi lớp có nhiệm vụ rõ ràng, dễ chuẩn hóa cho nhiều nhà sản xuất."
+                },
+                {
+                  "no": "4",
+                  "title": "Chuẩn hóa quốc tế",
+                  "desc": "Các hãng khác nhau làm thiết bị vẫn kết nối được vì cùng tuân thủ mô hình."
+                }
+              ],
+              "note": {
+                "title": "Nguyên tắc phục vụ",
+                "text": "Mỗi lớp cung cấp **dịch vụ** cho lớp trên và dùng **dịch vụ** lớp dưới. Chỉ lớp thấp nhất mới thực sự gửi tín hiệu ra môi trường vật lý; lớp cao nhất là nơi chạy ứng dụng.",
+                "columns": [
+                  {
+                    "title": "Lớp trên (người dùng dịch vụ)",
+                    "steps": [
+                      "Ứng dụng: gửi dữ liệu cần truyền",
+                      "Không cần quan tâm mạng bên dưới"
+                    ]
+                  },
+                  {
+                    "title": "Lớp dưới (nhà cung cấp dịch vụ)",
+                    "steps": [
+                      "Nhận dữ liệu từ lớp trên",
+                      "Đóng gói thêm thông tin, chuyển tiếp"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "osi",
+          "type": "interactive",
+          "kind": "osi-7",
+          "eyebrow": "PHẦN 2 · 1.5.2",
+          "toc": "2. Mô hình OSI 7 tầng",
+          "title": "Mô hình OSI 7 tầng (tương tác)",
+          "intro": "**OSI** (Open Systems Interconnection) là mô hình tham chiếu 7 lớp. Bấm vào từng lớp để xem nhiệm vụ, PDU và giao thức tiêu biểu.",
+          "layers": [
+            {
+              "no": 7,
+              "id": "app",
+              "name": "Application",
+              "vi": "Tầng ứng dụng",
+              "pdu": "Data (dữ liệu)",
+              "desc": "Giao diện cho người dùng và ứng dụng mạng: xem web, gửi email, truyền tệp. Lớp duy nhất trực tiếp làm việc với ứng dụng.",
+              "protos": [
+                "HTTP",
+                "HTTPS",
+                "SMTP",
+                "FTP",
+                "DNS"
+              ]
+            },
+            {
+              "no": 6,
+              "id": "present",
+              "name": "Presentation",
+              "vi": "Tầng trình bày",
+              "pdu": "Data",
+              "desc": "Chuyển đổi định dạng dữ liệu (mã hóa ký tự, nén, mã hóa bảo mật) để hai máy hiểu được nhau.",
+              "protos": [
+                "ASCII",
+                "UTF-8",
+                "TLS (mã hóa)",
+                "nén dữ liệu"
+              ]
+            },
+            {
+              "no": 5,
+              "id": "session",
+              "name": "Session",
+              "vi": "Tầng phiên",
+              "pdu": "Data",
+              "desc": "Thiết lập, duy trì và kết thúc phiên làm việc giữa hai ứng dụng (ai đang nói chuyện với ai).",
+              "protos": [
+                "RPC",
+                "NetBIOS",
+                "quản lý phiên đăng nhập"
+              ]
+            },
+            {
+              "no": 4,
+              "id": "transport",
+              "name": "Transport",
+              "vi": "Tầng giao vận",
+              "pdu": "Segment (đoạn)",
+              "desc": "Chia dữ liệu thành đoạn, gắn số thứ tự, đảm bảo tới đích đủ và đúng thứ tự (hoặc truyền nhanh không đảm bảo) và chống tắc nghẽn.",
+              "protos": [
+                "TCP",
+                "UDP"
+              ]
+            },
+            {
+              "no": 3,
+              "id": "network",
+              "name": "Network",
+              "vi": "Tầng mạng",
+              "pdu": "Packet (gói)",
+              "desc": "Định địa chỉ logic (địa chỉ IP) và tìm đường đi (định tuyến) giữa các mạng khác nhau.",
+              "protos": [
+                "IPv4",
+                "IPv6",
+                "ICMP",
+                "OSPF",
+                "BGP"
+              ]
+            },
+            {
+              "no": 2,
+              "id": "link",
+              "name": "Data Link",
+              "vi": "Tầng liên kết dữ liệu",
+              "pdu": "Frame (khung)",
+              "desc": "Đóng gói thành khung, gắn địa chỉ MAC, phát hiện lỗi và điều khiển truy cập đường truyền trong cùng một mạng.",
+              "protos": [
+                "Ethernet",
+                "Wi-Fi (802.11)",
+                "PPP",
+                "ARP"
+              ]
+            },
+            {
+              "no": 1,
+              "id": "physical",
+              "name": "Physical",
+              "vi": "Tầng vật lý",
+              "pdu": "Bits (tín hiệu)",
+              "desc": "Truyền các bit thô dưới dạng tín hiệu điện / ánh sáng / sóng qua môi trường vật lý (cáp, không khí).",
+              "protos": [
+                "Cáp đồng",
+                "Cáp quang",
+                "Sóng vô tuyến",
+                "RS-232"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bang-osi",
+          "type": "table",
+          "eyebrow": "PHẦN 3 · 1.5.3",
+          "toc": "3. Tóm tắt 7 tầng (bảng)",
+          "title": "Tóm tắt chức năng 7 tầng OSI",
+          "intro": "Bảng tra nhanh: mỗi tầng làm gì, đơn vị dữ liệu (PDU) và giao thức tiêu biểu.",
+          "columns": [
+            "Tầng (OSI)",
+            "Vai trò chính",
+            "PDU",
+            "Thiết bị / ví dụ"
+          ],
+          "rows": [
+            [
+              "7. Ứng dụng (Application)",
+              "Giao diện cho ứng dụng người dùng",
+              {
+                "text": "Data",
+                "tone": "green"
+              },
+              "HTTP, SMTP, FTP, DNS"
+            ],
+            [
+              "6. Trình bày (Presentation)",
+              "Định dạng, nén, mã hóa dữ liệu",
+              {
+                "text": "Data",
+                "tone": "green"
+              },
+              "UTF-8, TLS"
+            ],
+            [
+              "5. Phiên (Session)",
+              "Thiết lập, duy trì, kết thúc phiên",
+              {
+                "text": "Data",
+                "tone": "green"
+              },
+              "Quản lý phiên đăng nhập"
+            ],
+            [
+              "4. Giao vận (Transport)",
+              "Chia đoạn, đảm bảo tin cậy, chống tắc nghẽn",
+              {
+                "text": "Segment",
+                "tone": "amber"
+              },
+              "TCP, UDP"
+            ],
+            [
+              "3. Mạng (Network)",
+              "Địa chỉ logic (IP) và định tuyến giữa các mạng",
+              {
+                "text": "Packet",
+                "tone": "blue"
+              },
+              "IP, ICMP, Router"
+            ],
+            [
+              "2. Liên kết (Data Link)",
+              "Đóng khung, địa chỉ MAC, phát hiện lỗi",
+              {
+                "text": "Frame",
+                "tone": "blue"
+              },
+              "Ethernet, Wi-Fi, Switch"
+            ],
+            [
+              "1. Vật lý (Physical)",
+              "Truyền bit dưới dạng tín hiệu vật lý",
+              {
+                "text": "Bits",
+                "tone": "amber"
+              },
+              "Cáp quang, sóng vô tuyến"
+            ]
+          ],
+          "caption": "Mẹo nhớ thứ tự từ tầng 7 xuống 1: Application → Presentation → Session → Transport → Network → Data Link → Physical. Lưu ý: ngày nay mã hóa TLS thường được xem là nằm giữa tầng Transport và tầng Application (không còn là việc riêng của tầng Presentation như OSI mô tả)."
+        },
+        {
+          "id": "dong-goi",
+          "type": "tabs",
+          "eyebrow": "PHẦN 4 · 1.5.4",
+          "toc": "4. Đóng gói dữ liệu",
+          "title": "Đóng gói dữ liệu (Encapsulation) khi dữ liệu đi xuống các tầng",
+          "tabs": [
+            {
+              "id": "di-xuong",
+              "label": "Đi xuống (đóng gói)",
+              "paragraph": "Khi dữ liệu đi **từ tầng cao xuống tầng thấp**, mỗi tầng thêm header (và có thể trailer) của mình vào — gọi là **đóng gói**.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Tầng Ứng dụng → Data",
+                  "desc": "Ứng dụng tạo ra dữ liệu (ví dụ nội dung yêu cầu GET /index.html)."
+                },
+                {
+                  "no": "2",
+                  "title": "Tầng Giao vận → Segment",
+                  "desc": "Thêm header TCP/UDP: cổng nguồn, cổng đích, số thứ tự."
+                },
+                {
+                  "no": "3",
+                  "title": "Tầng Mạng → Packet",
+                  "desc": "Thêm header IP: địa chỉ IP nguồn và địa chỉ IP đích."
+                },
+                {
+                  "no": "4",
+                  "title": "Tầng Liên kết → Frame → Bits",
+                  "desc": "Thêm header MAC nguồn/đích, trailer kiểm tra lỗi rồi đổi thành tín hiệu bit gửi ra đường truyền."
+                }
+              ],
+              "note": {
+                "title": "Encapsulation = “bọc nhiều lớp”",
+                "text": "Mỗi tầng bọc dữ liệu của tầng trên vào một “phong bì” mới có nhãn riêng. Máy nhận làm ngược lại (**decapsulation**) — mở từng lớp từ ngoài vào trong để lấy dữ liệu ban đầu.",
+                "columns": [
+                  {
+                    "title": "Đi xuống: thêm header",
+                    "steps": [
+                      "Data",
+                      "Segment = TCP + Data",
+                      "Packet = IP + Segment",
+                      "Frame = MAC + Packet + FCS"
+                    ]
+                  },
+                  {
+                    "title": "Đi lên: bỏ header",
+                    "steps": [
+                      "Bits → Frame",
+                      "Frame → Packet",
+                      "Packet → Segment",
+                      "Segment → Data"
+                    ]
+                  }
+                ]
+              },
+              "chain": {
+                "title": "Khung Ethernet sau khi đóng gói (đi xuống các tầng):",
+                "boxes": [
+                  {
+                    "label": "MAC",
+                    "note": "Liên kết dữ liệu",
+                    "tone": "green"
+                  },
+                  {
+                    "label": "IP",
+                    "note": "Tầng mạng",
+                    "tone": "amber"
+                  },
+                  {
+                    "label": "TCP",
+                    "note": "Tầng giao vận",
+                    "tone": "blue"
+                  },
+                  {
+                    "label": "Data",
+                    "note": "Tầng ứng dụng",
+                    "tone": "purple"
+                  },
+                  {
+                    "label": "FCS",
+                    "note": "Kiểm tra lỗi",
+                    "tone": "green"
+                  }
+                ],
+                "note": "Mỗi tầng thêm phần đầu của mình khi đi xuống: **TCP** (cổng, số thứ tự) → **IP** (địa chỉ IP) → **MAC** (địa chỉ vật lý); **FCS** ở cuối khung giúp phát hiện lỗi bit."
+              }
+            },
+            {
+              "id": "ai-hieu-gi",
+              "label": "Mỗi tầng đọc gì?",
+              "paragraph": "Trong cùng một chặng truyền, mỗi thiết bị chỉ đọc thông tin ở tầng mà nó xử lý:",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Switch (tầng 2)",
+                  "desc": "Đọc địa chỉ MAC trong Frame để chuyển khung tin trong cùng mạng LAN."
+                },
+                {
+                  "no": "2",
+                  "title": "Router (tầng 3)",
+                  "desc": "Đọc địa chỉ IP trong Packet để chọn đường đi tới mạng đích."
+                },
+                {
+                  "no": "3",
+                  "title": "Máy tính / Server (tầng 4–7)",
+                  "desc": "Nhận đủ gói, ghép lại thành segment rồi dữ liệu cho ứng dụng."
+                },
+                {
+                  "no": "4",
+                  "title": "Tường lửa / Proxy",
+                  "desc": "Có thể đọc được cả IP, cổng (tầng 4) hoặc nội dung HTTP (tầng 7)."
+                }
+              ],
+              "note": {
+                "title": "Vì sao cần gói “địa chỉ” ở nhiều tầng?",
+                "text": "Mỗi tầng có loại địa chỉ phù hợp với phạm vi của nó: **MAC** dùng trong một mạng LAN; **IP** dùng để tìm đường giữa các mạng; **cổng (port)** xác định ứng dụng nhận dữ liệu trên máy đích.",
+                "columns": [
+                  {
+                    "title": "MAC address",
+                    "steps": [
+                      "Ví dụ: 00:1A:2B:3C:4D:5E",
+                      "Được switch dùng trong LAN"
+                    ]
+                  },
+                  {
+                    "title": "IP + Port",
+                    "steps": [
+                      "Ví dụ: 142.250.1.1 : 443",
+                      "Router dùng IP, máy trích port cho ứng dụng"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · TỔNG KẾT & THỰC HÀNH",
+          "toc": "5. Tổng kết & Luyện tập",
+          "title": "Từ khóa cần nhớ & Luyện tập đúng chủ đề",
+          "chips": [
+            "OSI 7 tầng",
+            "Encapsulation",
+            "Data",
+            "Segment",
+            "Packet",
+            "Frame",
+            "Bits",
+            "Peer-to-peer"
+          ],
+          "items": [
+            {
+              "term": "OSI 7 tầng",
+              "def": "Mô hình tham chiếu Open Systems Interconnection gồm 7 lớp từ Physical đến Application."
+            },
+            {
+              "term": "Encapsulation",
+              "def": "Đóng gói: mỗi tầng thêm header của mình vào dữ liệu tầng trên khi đưa dữ liệu xuống."
+            },
+            {
+              "term": "Data",
+              "def": "Đơn vị dữ liệu ở tầng Ứng dụng (tầng 7–5)."
+            },
+            {
+              "term": "Segment",
+              "def": "Đơn vị dữ liệu ở tầng Giao vận (TCP/UDP)."
+            },
+            {
+              "term": "Packet",
+              "def": "Đơn vị dữ liệu ở tầng Mạng (IP)."
+            },
+            {
+              "term": "Frame",
+              "def": "Đơn vị dữ liệu ở tầng Liên kết dữ liệu (Ethernet, Wi-Fi)."
+            },
+            {
+              "term": "Bits",
+              "def": "Tín hiệu bit thô ở tầng Vật lý."
+            },
+            {
+              "term": "Peer-to-peer",
+              "def": "Hai tầng tương ứng ở máy gửi và máy nhận trao đổi với nhau theo giao thức của tầng đó."
+            }
+          ],
+          "practice": [
+            {
+              "title": "Luồng gói tin qua các tầng (Application → Data link)",
+              "href": "packet-sim.html?id=e7",
+              "hint": "Mô phỏng luồng gói tin qua các tầng mạng"
+            },
+            {
+              "title": "Ôn tên giao thức theo tầng",
+              "href": "protocol-flashcards.html?id=l2",
+              "hint": "Bộ thẻ giao thức theo tầng"
+            }
+          ]
+        }
+      ],
+      "heroSub": "Vì sao mạng được thiết kế theo các tầng? Mô hình 7 tầng OSI gồm những lớp nào, mỗi lớp làm gì và dữ liệu được đóng gói (encapsulation) ra sao khi đi xuống các tầng.",
+      "typeLabel": "Lý thuyết chuyên sâu",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 1",
+      "quiz": [
+        {
+          "q": "Mô hình tham chiếu OSI gồm bao nhiêu tầng?",
+          "options": [
+            "4 tầng",
+            "5 tầng",
+            "7 tầng",
+            "9 tầng"
+          ],
+          "answer": 2,
+          "explain": "OSI gồm 7 tầng: Vật lý, Liên kết dữ liệu, Mạng, Giao vận, Phiên, Trình bày, Ứng dụng."
+        },
+        {
+          "q": "Tầng nào của OSI chịu trách nhiệm định địa chỉ IP và tìm đường đi (định tuyến) giữa các mạng?",
+          "options": [
+            "Tầng liên kết dữ liệu (Data Link)",
+            "Tầng giao vận (Transport)",
+            "Tầng vật lý (Physical)",
+            "Tầng mạng (Network)"
+          ],
+          "answer": 3,
+          "explain": "Tầng Mạng dùng địa chỉ logic (IP) và các giao thức định tuyến để chuyển gói tin giữa các mạng. Thiết bị điển hình là router."
+        },
+        {
+          "q": "Đơn vị dữ liệu (PDU) ở tầng Giao vận (Transport) là:",
+          "options": [
+            "Segment",
+            "Packet",
+            "Frame",
+            "Bits"
+          ],
+          "answer": 0,
+          "explain": "Tầng Giao vận đóng gói dữ liệu thành Segment; tầng Mạng là Packet; tầng Liên kết là Frame; tầng Vật lý là Bits."
+        },
+        {
+          "q": "Thứ tự các tầng OSI từ tầng cao (7) xuống tầng thấp (1) là:",
+          "options": [
+            "Vật lý, Liên kết dữ liệu, Mạng, Giao vận, Phiên, Trình bày, Ứng dụng",
+            "Ứng dụng, Trình bày, Phiên, Giao vận, Mạng, Liên kết dữ liệu, Vật lý",
+            "Ứng dụng, Phiên, Trình bày, Mạng, Giao vận, Liên kết dữ liệu, Vật lý",
+            "Vật lý, Mạng, Giao vận, Liên kết dữ liệu, Phiên, Trình bày, Ứng dụng"
+          ],
+          "answer": 1,
+          "explain": "Từ 7 xuống 1: Application → Presentation → Session → Transport → Network → Data Link → Physical."
+        },
+        {
+          "q": "Vai trò chính của kiến trúc phân tầng là gì?",
+          "options": [
+            "Tăng số lượng dây cáp cần dùng trong mạng",
+            "Buộc mọi thiết bị phải do một hãng sản xuất",
+            "Giảm độ phức tạp, dễ thay thế từng lớp và dễ chuẩn hóa",
+            "Thay thế hoàn toàn giao thức TCP/IP"
+          ],
+          "answer": 2,
+          "explain": "Phân tầng chia bài toán lớn thành các phần nhỏ, mỗi lớp có nhiệm vụ riêng → dễ thiết kế, thay thế, triển khai và chuẩn hóa."
         }
       ]
     },
@@ -873,10 +2222,389 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "TCP/IP gồm 4 lớp: Ứng dụng, Giao vận, Mạng, Liên kết.\n• Lớp Ứng dụng: HTTP, DNS, SMTP, FTP.\n• Lớp Giao vận: TCP, UDP.\n• Lớp Mạng: IP, ICMP.\n• Lớp Liên kết: Ethernet, Wi-Fi.\n• Internet bắt đầu từ ARPANET (1969), chuyển sang TCP/IP (1983)."
+          "id": "tcpip",
+          "type": "interactive",
+          "kind": "tcpip-layers",
+          "eyebrow": "PHẦN 1 · 1.6.1",
+          "toc": "1. Mô hình TCP/IP 4 tầng",
+          "title": "Mô hình TCP/IP 4 tầng (tương tác)",
+          "intro": "**TCP/IP** là bộ giao thức thực tế mà Internet dùng. Bấm vào từng tầng để xem chức năng và các giao thức tiêu biểu.",
+          "layers": [
+            {
+              "no": 4,
+              "id": "app",
+              "name": "Application",
+              "vi": "Tầng ứng dụng",
+              "desc": "Chứa các ứng dụng mạng và giao thức ứng dụng, gộp ba tầng trên của OSI (Application + Presentation + Session).",
+              "protos": [
+                "HTTP",
+                "HTTPS",
+                "DNS",
+                "SMTP",
+                "FTP"
+              ]
+            },
+            {
+              "no": 3,
+              "id": "transport",
+              "name": "Transport",
+              "vi": "Tầng giao vận",
+              "desc": "Truyền dữ liệu giữa hai tiến trình đầu cuối. TCP đảm bảo tin cậy, có thứ tự; UDP nhanh, không đảm bảo.",
+              "protos": [
+                "TCP",
+                "UDP"
+              ]
+            },
+            {
+              "no": 2,
+              "id": "network",
+              "name": "Internet",
+              "vi": "Tầng mạng (Internet)",
+              "desc": "Định địa chỉ IP và định tuyến gói tin giữa các mạng khác nhau (tương ứng tầng Network của OSI).",
+              "protos": [
+                "IPv4",
+                "IPv6",
+                "ICMP"
+              ]
+            },
+            {
+              "no": 1,
+              "id": "link",
+              "name": "Network Access",
+              "vi": "Tầng liên kết (Network Access)",
+              "desc": "Kết nối vật lý và truyền khung dữ liệu trong mạng: gộp tầng Liên kết dữ liệu + Vật lý của OSI.",
+              "protos": [
+                "Ethernet",
+                "Wi-Fi",
+                "ARP"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "so-sanh-osi",
+          "type": "table",
+          "eyebrow": "PHẦN 2 · 1.6.2",
+          "toc": "2. So sánh TCP/IP và OSI",
+          "title": "So sánh mô hình TCP/IP và mô hình OSI",
+          "intro": "OSI là **mô hình lý thuyết 7 tầng** để nghiên cứu; TCP/IP là **mô hình thực tế 4 tầng** Internet đang chạy. Hai mô hình ánh xạ với nhau như sau:",
+          "columns": [
+            "Tầng TCP/IP (4 tầng)",
+            "Tương ứng OSI",
+            "Giao thức điển hình",
+            "Chức năng"
+          ],
+          "rows": [
+            [
+              "4. Application",
+              "Application + Presentation + Session",
+              {
+                "text": "HTTP, HTTPS, DNS, SMTP, FTP",
+                "tone": "green"
+              },
+              "Ứng dụng mạng và định dạng dữ liệu"
+            ],
+            [
+              "3. Transport",
+              "Transport",
+              {
+                "text": "TCP, UDP",
+                "tone": "amber"
+              },
+              "Truyền giữa hai tiến trình đầu cuối"
+            ],
+            [
+              "2. Internet",
+              "Network",
+              {
+                "text": "IP, ICMP",
+                "tone": "blue"
+              },
+              "Địa chỉ IP và định tuyến giữa các mạng"
+            ],
+            [
+              "1. Network Access",
+              "Data Link + Physical",
+              {
+                "text": "Ethernet, Wi-Fi, ARP",
+                "tone": "blue"
+              },
+              "Truyền khung/bít trên môi trường vật lý"
+            ]
+          ],
+          "caption": "Ghi nhớ nhanh: 3 tầng trên OSI gộp thành Application của TCP/IP; 2 tầng dưới gộp thành Network Access."
+        },
+        {
+          "id": "lich-su",
+          "type": "interactive",
+          "kind": "timeline",
+          "eyebrow": "PHẦN 3 · 1.7.1",
+          "toc": "3. Lịch sử Internet",
+          "title": "Lịch sử Internet — những mốc quan trọng",
+          "intro": "Internet phát triển qua hơn 50 năm. Bấm vào từng mốc để xem chi tiết.",
+          "events": [
+            {
+              "year": "1969",
+              "title": "ARPANET ra đời",
+              "desc": "Mạng ARPANET (Bộ Quốc phòng Mỹ) nối 4 máy tính đầu tiên — tiền thân của Internet."
+            },
+            {
+              "year": "1974",
+              "title": "Đề xuất TCP/IP",
+              "desc": "Cerf và Kahn công bố giao thức TCP/IP: nền tảng giúp các mạng khác nhau kết nối thành mạng của các mạng."
+            },
+            {
+              "year": "1983",
+              "title": "Chuyển sang TCP/IP",
+              "desc": "ARPANET chính thức chuyển hẳn sang TCP/IP (ngày 1/1/1983) — được coi là “sinh nhật” của Internet hiện đại."
+            },
+            {
+              "year": "1989–1991",
+              "title": "World Wide Web",
+              "desc": "Tim Berners-Lee phát minh WWW (HTML, HTTP, URL) tại CERN; trình duyệt web ra đời."
+            },
+            {
+              "year": "1995",
+              "title": "Internet thương mại hóa",
+              "desc": "Internet mở cho mọi tổ chức, doanh nghiệp; ISP thương mại xuất hiện, người dân bắt đầu dùng Internet."
+            },
+            {
+              "year": "2000–2010",
+              "title": "Băng rộng, Wi-Fi, di động",
+              "desc": "DSL/cáp quang thay quay số; Wi-Fi; mạng xã hội; điện thoại thông minh và 3G/4G."
+            },
+            {
+              "year": "2015–nay",
+              "title": "Cloud, IoT, 5G, AI",
+              "desc": "Điện toán đám mây, mạng CDN, IoT, 5G, AI — Internet trở thành hạ tầng số toàn cầu."
+            }
+          ]
+        },
+        {
+          "id": "quan-ly",
+          "type": "tabs",
+          "eyebrow": "PHẦN 4 · 1.7.2",
+          "toc": "4. Ai quản lý Internet?",
+          "title": "Ai quản lý Internet & Vì sao TCP/IP thắng?",
+          "tabs": [
+            {
+              "id": "quan-ly",
+              "label": "Tổ chức quản lý",
+              "paragraph": "Internet không do một công ty hay quốc gia nào độc quyền quản lý — nó được vận hành theo các tổ chức mở:",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "IETF — chuẩn giao thức",
+                  "desc": "Nhóm kỹ thuật phát triển chuẩn giao thức Internet (RFC); ví dụ HTTP, DNS, TCP."
+                },
+                {
+                  "no": "2",
+                  "title": "ICANN — địa chỉ & tên miền",
+                  "desc": "Quản lý không gian tên miền (DNS), địa chỉ IP, chuyển nhượng tên miền toàn cầu."
+                },
+                {
+                  "no": "3",
+                  "title": "ISP — nhà cung cấp mạng",
+                  "desc": "Các nhà mạng vận hành hạ tầng kết nối người dùng và kết nối với nhau (peering, IXP)."
+                },
+                {
+                  "no": "4",
+                  "title": "W3C — chuẩn Web",
+                  "desc": "Phát triển các chuẩn cho World Wide Web (HTML, CSS, XML…)."
+                }
+              ],
+              "note": {
+                "title": "Internet = hạ tầng mở",
+                "text": "Internet là **hạ tầng mở** vì bất kỳ mạng nào cũng có thể kết nối nếu tuân thủ bộ giao thức chung TCP/IP — nhờ đó mạng máy tính khắp thế giới liên kết thành một “mạng của các mạng”.",
+                "columns": [
+                  {
+                    "title": "Chuẩn mở (RFC, W3C)",
+                    "steps": [
+                      "Ai cũng đọc và cài đặt được",
+                      "Nhiều hãng cùng làm được thiết bị"
+                    ]
+                  },
+                  {
+                    "title": "Không độc quyền",
+                    "steps": [
+                      "Nhiều ISP, nhiều nhà sản xuất",
+                      "Đấu giá lõi hạ tầng không thuộc riêng ai"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "vi-sao",
+              "label": "Vì sao TCP/IP thắng?",
+              "paragraph": "TCP/IP trở thành bộ giao thức chung của Internet nhờ những ưu điểm lớn:",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Đơn giản, thực tế",
+                  "desc": "Mô hình 4 tầng gọn nhẹ, dễ cài đặt trên mọi loại mạng."
+                },
+                {
+                  "no": "2",
+                  "title": "Mở, miễn phí",
+                  "desc": "Đặc tả công khai (RFC), ai cũng có thể cài đặt — không phải giao thức riêng của hãng nào."
+                },
+                {
+                  "no": "3",
+                  "title": "Chạy trên mọi công nghệ",
+                  "desc": "Cùng TCP/IP chạy được trên Ethernet, Wi-Fi, cáp quang, vệ tinh…"
+                },
+                {
+                  "no": "4",
+                  "title": "Có TCP đảm bảo tin cậy",
+                  "desc": "Dữ liệu đến đủ và đúng thứ tự, phù hợp hầu hết ứng dụng."
+                }
+              ],
+              "note": {
+                "title": "TCP/IP và OSI — mô hình nào được dùng?",
+                "text": "OSI là chuẩn lý thuyết để giảng dạy và tham chiếu (nhiều thiết bị dùng tên tầng OSI). TCP/IP là bộ giao thức **thực tế** Internet dùng. Khi nói “tầng giao vận”, “tầng mạng”… ta dùng tên của OSI để mô tả các tầng của TCP/IP.",
+                "columns": [
+                  {
+                    "title": "OSI (lý thuyết)",
+                    "steps": [
+                      "7 tầng rõ ràng",
+                      "Chuẩn giáo dục, tham chiếu"
+                    ]
+                  },
+                  {
+                    "title": "TCP/IP (thực tế)",
+                    "steps": [
+                      "4 tầng",
+                      "Bộ giao thức Internet đang chạy"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · TỔNG KẾT & THỰC HÀNH",
+          "toc": "5. Tổng kết & Luyện tập",
+          "title": "Từ khóa cần nhớ & Luyện tập đúng chủ đề",
+          "chips": [
+            "TCP/IP 4 tầng",
+            "Application",
+            "Transport",
+            "Internet",
+            "Network Access",
+            "ARPANET",
+            "TCP/IP 1983",
+            "WWW"
+          ],
+          "items": [
+            {
+              "term": "TCP/IP 4 tầng",
+              "def": "Mô hình thực tế của Internet: Application, Transport, Internet, Network Access."
+            },
+            {
+              "term": "Application",
+              "def": "Tầng ứng dụng (gộp Application + Presentation + Session của OSI): HTTP, DNS, SMTP, FTP."
+            },
+            {
+              "term": "Transport",
+              "def": "Tầng giao vận: TCP (tin cậy, có thứ tự) và UDP (nhanh, không đảm bảo)."
+            },
+            {
+              "term": "Internet",
+              "def": "Tầng mạng của TCP/IP: IPv4/IPv6, ICMP — định địa chỉ và định tuyến."
+            },
+            {
+              "term": "Network Access",
+              "def": "Tầng liên kết + vật lý: Ethernet, Wi-Fi, ARP."
+            },
+            {
+              "term": "ARPANET",
+              "def": "Mạng máy tính thử nghiệm năm 1969 của Bộ Quốc phòng Mỹ — tiền thân của Internet."
+            },
+            {
+              "term": "TCP/IP 1983",
+              "def": "Ngày 1/1/1983 ARPANET chuyển hẳn sang TCP/IP — mốc “sinh nhật” của Internet hiện đại."
+            },
+            {
+              "term": "WWW",
+              "def": "World Wide Web do Tim Berners-Lee phát minh (1989–1991): HTML, HTTP, URL."
+            }
+          ],
+          "practice": [
+            {
+              "title": "Luồng gói tin qua các tầng mạng",
+              "href": "packet-sim.html?id=e7",
+              "hint": "Mô phỏng luồng gói tin qua các tầng mạng"
+            },
+            {
+              "title": "Ôn giao thức theo từng tầng",
+              "href": "protocol-flashcards.html?id=l2",
+              "hint": "Bộ thẻ giao thức theo tầng Application → Link"
+            }
+          ]
+        }
+      ],
+      "heroSub": "Mô hình TCP/IP 4 tầng — mô hình thực tế Internet đang dùng — cùng lịch sử hình thành Internet từ ARPANET (1969) đến TCP/IP (1983) và Web, mạng băng rộng, di động ngày nay.",
+      "typeLabel": "Lý thuyết cơ bản",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 1",
+      "quiz": [
+        {
+          "q": "Mô hình TCP/IP gồm mấy tầng và tên các tầng từ trên xuống là gì?",
+          "options": [
+            "7 tầng: Ứng dụng, Trình bày, Phiên, Giao vận, Mạng, Liên kết, Vật lý",
+            "3 tầng: Application, Internet, Link",
+            "5 tầng: Application, Transport, Network, Data Link, Physical",
+            "4 tầng: Application, Transport, Internet, Network Access"
+          ],
+          "answer": 3,
+          "explain": "TCP/IP có 4 tầng: Application, Transport, Internet, Network Access."
+        },
+        {
+          "q": "Giao thức nào thuộc tầng Transport của TCP/IP?",
+          "options": [
+            "TCP và UDP",
+            "HTTP",
+            "IP",
+            "Ethernet"
+          ],
+          "answer": 0,
+          "explain": "Tầng Transport gồm TCP (tin cậy, có thứ tự) và UDP (nhanh, không đảm bảo). HTTP là tầng Application, IP là tầng Internet, Ethernet là Network Access."
+        },
+        {
+          "q": "Tầng nào của TCP/IP tương ứng với tầng Network của OSI?",
+          "options": [
+            "Application",
+            "Internet",
+            "Transport",
+            "Network Access"
+          ],
+          "answer": 1,
+          "explain": "Tầng Internet của TCP/IP (IPv4, IPv6, ICMP) tương ứng tầng Network (tầng 3) của OSI."
+        },
+        {
+          "q": "Sự kiện nào được coi là mốc chuyển ARPANET sang TCP/IP trong lịch sử Internet?",
+          "options": [
+            "Năm 1969 — ARPANET ra đời",
+            "Năm 1991 — WWW ra đời",
+            "Năm 1983 — ARPANET chuyển hẳn sang TCP/IP",
+            "Năm 1995 — Internet thương mại hóa"
+          ],
+          "answer": 2,
+          "explain": "Ngày 1/1/1983 ARPANET chuyển sang TCP/IP — mốc “sinh nhật” của Internet hiện đại."
+        },
+        {
+          "q": "Nhận định nào đúng về quan hệ giữa mô hình OSI và TCP/IP?",
+          "options": [
+            "OSI là bộ giao thức đang chạy Internet, TCP/IP chỉ là mô hình lý thuyết",
+            "TCP/IP có 7 tầng giống hệt mô hình OSI",
+            "TCP/IP thay thế hoàn toàn OSI nên không ai dùng tên tầng OSI nữa",
+            "OSI là mô hình lý thuyết 7 tầng; TCP/IP là bộ giao thức thực tế 4 tầng mà Internet đang dùng"
+          ],
+          "answer": 3,
+          "explain": "OSI là mô hình tham chiếu 7 tầng để giảng dạy/nghiên cứu; TCP/IP là bộ giao thức thực tế 4 tầng Internet đang dùng. Tên tầng OSI vẫn hay được dùng để mô tả các tầng TCP/IP."
         }
       ]
     },
