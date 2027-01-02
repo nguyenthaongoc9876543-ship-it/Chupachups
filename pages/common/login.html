@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Đăng nhập — NetWiz, nền tảng học Mạng máy tính CSE122: mô phỏng gói tin, xây tô pô, tính subnet, thẻ giao thức.">
+  <meta property="og:title" content="Đăng nhập | NetWiz">
+  <meta property="og:description" content="Đăng nhập — NetWiz, nền tảng học Mạng máy tính CSE122: mô phỏng gói tin, xây tô pô, tính subnet, thẻ giao thức.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NetWiz">
+  <title>Đăng nhập | NetWiz</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="../../css/auth.css">
+</head>
+<body class="auth-page" data-auth-page="login">
+  <header class="auth-topbar">
+    <div class="auth-topbar__inner">
+      <a class="auth-brand" href="../visitor/index.html">
+        <span class="auth-brand__badge" aria-hidden="true">NW</span>
+        <span class="auth-brand__name">NetWiz</span>
+      </a>
+      <nav class="auth-topbar__nav" aria-label="Điều hướng">
+        <a class="auth-topbar__link" href="../visitor/index.html">Giới thiệu</a>
+        <a class="auth-topbar__pill" href="login.html">Đăng nhập</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card" aria-labelledby="login-title">
+      <img class="auth-card__logo" src="../../assets/icons/favicon.svg" alt="NetWiz" width="48" height="48">
+      <h1 class="auth-title" id="login-title">Đăng nhập</h1>
+      <p class="auth-subtitle">Dùng tài khoản sinh viên NetWiz để vào lớp học phần.</p>
+      <p class="auth-hint">Nhập email và mật khẩu đã đăng ký. Nếu quên, chọn “Quên mật khẩu”.</p>
+
+      <div class="auth-alert auth-alert--danger" id="login-alert" role="alert" hidden>
+        <p class="auth-alert__title" id="login-alert-title">Đăng nhập không thành công</p>
+        <p class="auth-alert__message" id="login-alert-message"></p>
+      </div>
+
+      <form class="auth-form" id="login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="login-email">Email sinh viên</label>
+          <input class="form-control" type="email" id="login-email" name="email" autocomplete="email"
+            placeholder="ten@truong.edu.vn" aria-describedby="login-email-error">
+          <p class="form-error" id="login-email-error" hidden></p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-password">Mật khẩu</label>
+          <div class="auth-password">
+            <input class="form-control" type="password" id="login-password" name="password"
+              autocomplete="current-password" placeholder="Nhập mật khẩu" aria-describedby="login-password-error">
+            <button class="auth-password__toggle" type="button" data-password-toggle="login-password"
+              aria-controls="login-password" aria-pressed="false">Hiện</button>
+          </div>
+          <p class="form-error" id="login-password-error" hidden></p>
+        </div>
+
+        <div class="auth-form__row">
+          <a class="auth-link" href="forgot-password.html">Quên mật khẩu?</a>
+        </div>
+
+        <button class="auth-submit" type="submit">Đăng nhập</button>
+      </form>
+
+      
+      <div class="auth-suggest" aria-labelledby="login-suggest-title">
+        <h2 class="auth-suggest__title" id="login-suggest-title">Tài khoản gợi ý — bấm để điền</h2>
+        <ul class="auth-suggest__list">
+          <li>
+            <button type="button" class="auth-account" data-login-fill="admin@netwiz.edu.vn" data-login-pass="123456">
+              <span class="auth-account__role auth-account__role--admin">Quản trị</span>
+              <span class="auth-account__email">admin@netwiz.edu.vn</span>
+              <span class="auth-account__pass">123456</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="auth-account" data-login-fill="an.nguyen@netwiz.edu.vn" data-login-pass="123456">
+              <span class="auth-account__role auth-account__role--teacher">Giảng viên</span>
+              <span class="auth-account__email">an.nguyen@netwiz.edu.vn</span>
+              <span class="auth-account__pass">123456</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="auth-account" data-login-fill="binh.tran@netwiz.edu.vn" data-login-pass="123456">
+              <span class="auth-account__role auth-account__role--student">Sinh viên</span>
+              <span class="auth-account__email">binh.tran@netwiz.edu.vn</span>
+              <span class="auth-account__pass">123456</span>
+            </button>
+          </li>
+        </ul>
+        <p class="auth-suggest__note" id="login-fill-note" role="status" aria-live="polite" hidden></p>
+        <p class="auth-suggest__note">Tài khoản dữ liệu mẫu — mật khẩu chung <code>123456</code>.</p>
+      </div>
+
+<p class="auth-footer">Chưa có tài khoản? <a class="auth-link" href="register.html">Đăng ký</a></p>
+    </section>
+  </main>
+
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js" defer></script>
+  <script src="../../js/ui.js" defer></script>
+  <script src="../../js/modules/auth.js" defer></script>
+  <script src="../../js/snow-bar.js" defer></script>
+</body>
+</html>

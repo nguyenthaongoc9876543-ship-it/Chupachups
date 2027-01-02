@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Bảng điều khiển sinh viên — NetWiz, nền tảng học Mạng máy tính CSE122: mô phỏng gói tin, xây tô pô, tính subnet, thẻ giao thức.">
+  <meta property="og:title" content="Bảng điều khiển sinh viên | NetWiz">
+  <meta property="og:description" content="Bảng điều khiển sinh viên — NetWiz, nền tảng học Mạng máy tính CSE122: mô phỏng gói tin, xây tô pô, tính subnet, thẻ giao thức.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NetWiz">
+  <title>Bảng điều khiển sinh viên | NetWiz</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="../../css/sv2.css">
+  <link rel="stylesheet" href="../../css/sv2-dashboard.css">
+</head>
+<body data-page="student-dashboard">
+  <main class="page" id="main">
+    <div id="content">
+      <p class="sd-eyebrow">Không gian học tập</p>
+      <h1>Bảng điều khiển sinh viên</h1>
+      <p class="sd-lead">Theo dõi tiến độ và kết quả học tập của bạn.</p>
+      <div id="state" class="alert alert--info" role="status">Đang tải dữ liệu…</div>
+      <button class="btn btn--outline" id="retry" type="button" hidden>Thử lại</button>
+      <div id="app" hidden>
+        <div class="grid grid--3" id="stats"></div>
+        <div class="sd-two">
+          <section class="card" aria-labelledby="h-modules"><h2 id="h-modules">Tiến độ 3 module</h2><p class="sd-sub">Tỷ lệ bài đạt theo từng module</p><div id="modules"></div></section>
+          <section class="card" aria-labelledby="h-chart"><h2 id="h-chart">Biểu đồ điểm</h2><p class="sd-sub">Điểm các bài đã chấm · Thang 10</p><div id="chart"></div></section>
+        </div>
+        <section class="card sd-path" aria-labelledby="h-path">
+          <div class="sd-head"><div><h2 id="h-path">Lộ trình học phần · 5 chương</h2><p class="sd-sub">Theo bài giảng mạng máy tính — chương, bài học và tiến độ bài tập</p></div><span class="sd-pill" id="path-pill"></span></div>
+          <ol class="sd-path__list" id="path"></ol>
+        </section>
+        <section class="card sd-list" aria-labelledby="h-rows">
+          <div class="sd-head">
+            <div><h2 id="h-rows">Bài đã nộp</h2><p class="sd-sub">Lịch sử và kết quả bài tập</p></div>
+            <div class="sd-filter">
+              <label class="sr-only" for="filter">Lọc theo trạng thái</label>
+              <select class="form-control" id="filter"><option value="">Trạng thái · Tất cả</option><option value="pending">Trạng thái · Đang chờ</option><option value="passed">Trạng thái · Đạt</option><option value="failed">Trạng thái · Chưa đạt</option></select>
+            </div>
+          </div>
+          <div class="table-wrapper sd-table" tabindex="0" role="region" aria-label="Bảng bài đã nộp"><table class="table"><thead><tr><th>Bài tập</th><th>Ngày nộp</th><th>Trạng thái</th><th>Điểm</th></tr></thead><tbody id="rows"></tbody></table></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/modules/sv2/student-dashboard.js"></script>
+  <script src="../../js/snow-bar.js" defer></script>
+</body>
+</html>
