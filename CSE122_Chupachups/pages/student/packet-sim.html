@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng gói tin - NetWiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            netwiz: {
+              blue: '#1A6DFF',
+              blueDark: '#1254CC',
+              bg: '#F4F7FC',
+              green: '#16A34A',
+              orange: '#F59E0B',
+              purple: '#7C3AED',
+              sidebarTop: '#E4F2FF',
+              sidebarBottom: '#D4F5F0',
+            }
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03)',
+            pill: '0 6px 16px -4px rgba(26, 109, 255, 0.4)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .sidebar-gradient {
+      background: linear-gradient(180deg, #E4F2FF 0%, #C5E0FF 60%, #D4F5F0 100%);
+    }
+    .dark .sidebar-gradient {
+      background: linear-gradient(180deg, #0F172A 0%, #111827 100%);
+    }
+    .hero-gradient {
+      background: radial-gradient(circle at 12px 12px, rgba(26, 109, 255, 0.09) 1.5px, transparent 1.5px),
+                  linear-gradient(105deg, #E3F0FF 0%, #EBF6FA 55%, #E3F8F1 100%);
+      background-size: 24px 24px, 100% 100%;
+    }
+    .dark .hero-gradient {
+      background: radial-gradient(circle at 12px 12px, rgba(96, 165, 250, 0.14) 1.5px, transparent 1.5px),
+                  linear-gradient(105deg, #172554 0%, #0F172A 55%, #064E3B 100%);
+      background-size: 24px 24px, 100% 100%;
+    }
+    .dot-canvas {
+      background-color: #FAFCFF;
+      background-image: radial-gradient(#CBD5E1 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+    }
+    .dark .dot-canvas {
+      background-color: #0B1120;
+      background-image: radial-gradient(#1E293B 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+    }
+    .node-card {
+      user-select: none;
+      touch-action: none;
+      transition: box-shadow 0.18s ease, transform 0.15s ease, border-color 0.15s ease;
+    }
+    .node-card.selected {
+      box-shadow: 0 0 0 3px rgba(26, 109, 255, 0.25), 0 10px 25px -5px rgba(26, 109, 255, 0.2);
+      border-color: #1A6DFF !important;
+    }
+    .node-card.sim-active {
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.35), 0 10px 25px -5px rgba(22, 163, 74, 0.3);
+      border-color: #16A34A !important;
+      transform: scale(1.06);
+    }
+    .link-line {
+      transition: stroke 0.2s ease, stroke-width 0.2s ease;
+    }
+    @keyframes packetPulse {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(26, 109, 255, 0.9)); }
+      50% { filter: drop-shadow(0 0 14px rgba(22, 163, 74, 0.95)); }
+    }
+    .packet-dot {
+      animation: packetPulse 1s infinite ease-in-out;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+    .pz-world { position:absolute; inset:0; transform-origin:0 0; }
+    .pz-world svg { overflow:visible; }
+    .pz-canvas { cursor:grab; touch-action:none; }
+    .pz-canvas.panning { cursor:grabbing; }
+    .pz-tools { position:absolute; right:10px; bottom:10px; z-index:20; display:flex; gap:4px; align-items:center; background:#fff; border:1px solid #CBD5E1; border-radius:12px; padding:4px; color:#0F172A; }
+    .pz-tools button { min-width:32px; height:32px; border-radius:8px; font-weight:700; cursor:pointer; padding:0 8px; }
+    .pz-tools button:hover { background:#E8F1FD; }
+    .dark .pz-tools { background:#0F172A; border-color:#334155; color:#E2E8F0; }
+    .dark .pz-tools button:hover { background:#1E293B; }
+    #view-packet .dot-canvas { background-image:none; }
+    .packet { position:absolute; z-index:10; width:44px; height:32px; margin:-16px 0 0 -22px; border-radius:8px; background:#FF7A00; border:2px solid #fff; display:flex; align-items:center; justify-content:center; box-shadow:0 0 18px 6px rgba(255,122,0,.65); pointer-events:none; }
+    .packet::after { content:''; position:absolute; inset:-8px; border:3px solid #FF7A00; border-radius:14px; animation:ring 1s linear infinite; animation-delay:inherit; }
+    .flow { stroke-dasharray:10 8; animation:flow .5s linear infinite; }
+    @keyframes ring { from { transform:scale(.8); opacity:1 } to { transform:scale(1.5); opacity:0 } }
+    @keyframes flow { to { stroke-dashoffset:-18 } }
+  </style>
+  <script>try { const t = localStorage.getItem('netwiz_theme'); if (t) document.documentElement.classList.toggle('dark', t === 'dark'); } catch (e) {}</script>
+<style>
+  select option, select optgroup { background:#FFFFFF; color:#0F172A; }
+  .dark select { color-scheme: dark; }
+  .dark select option, .dark select optgroup { background:#0F172A; color:#F1F5F9; }
+</style>
+<link rel="stylesheet" href="../../css/style.css" />
+<link rel="stylesheet" href="../../css/responsive.css" />
+<script src="../../js/api.js"></script>
+<script src="../../js/main.js" defer></script>
+<script src="../../js/ui.js" defer></script>
+<script src="../../js/modules/visitor-nav.js" defer></script>
+<script src="../../js/snow-bar.js" defer></script>
+<script>new MutationObserver(() => document.documentElement.classList.toggle('dark', document.documentElement.getAttribute('data-theme') === 'dark')).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });</script>
+</head>
+<body class="bg-netwiz-bg dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased overflow-x-hidden">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div hidden><span id="header-title"></span><a id="nav-topology"></a><a id="nav-packet"></a><div id="sidebar"></div><div id="sidebar-backdrop"></div></div>
+<main class="page flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-5">
+<h1 class="sr-only">Mô phỏng gói tin</h1>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 1: THIẾT KẾ TÔ PÔ (STUDENT TOPOLOGY EDITOR)          -->
+        <!-- ========================================================= -->
+        <section id="view-topology" class="hidden"></section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 2: MÔ PHỎNG GÓI TIN (PACKET FLOW SIMULATOR)          -->
+        <!-- ========================================================= -->
+        <section id="view-packet" class="space-y-5">
+          <!-- Hero Banner -->
+          <div class="hero-gradient rounded-2xl border border-blue-100 dark:border-slate-700/70 p-6 sm:p-7 shadow-soft relative overflow-hidden">
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div>
+                <h2 class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-slate-900 dark:text-white">Mô phỏng gói tin</h2>
+                <p class="text-[13.5px] text-slate-600 dark:text-slate-300 mt-1.5">
+                  Theo dõi đường đi, độ trễ và phân tích chi tiết từng lớp OSI theo thời gian thực
+                </p>
+                <div class="mt-5 flex flex-wrap items-center gap-3">
+                  <button onclick="resetSimulation()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-100 text-[13.5px] font-semibold border border-slate-200 dark:border-slate-700 shadow-xs hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                    Đặt lại
+                  </button>
+                  <button onclick="startSimulation()" class="px-5 py-2.5 rounded-xl bg-netwiz-blue hover:bg-netwiz-blueDark text-white text-[13.5px] font-semibold shadow-pill transition flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    Chạy mô phỏng
+                  </button>
+                </div>
+                <div class="mt-4 flex items-center gap-2">
+                  <span class="h-1.5 w-16 rounded-full bg-netwiz-blue"></span>
+                  <span class="h-1.5 w-10 rounded-full bg-netwiz-orange"></span>
+                  <span class="h-1.5 w-10 rounded-full bg-emerald-500"></span>
+                </div>
+              </div>
+
+              <!-- Decorative Packet Illustration -->
+              <div class="hidden md:flex items-center justify-center shrink-0 pr-2">
+                <svg viewBox="0 0 440 240" style="width:min(440px,38vw);height:auto;display:block" aria-hidden="true"><circle cx="225" cy="105" r="102" fill="#3B82F6" opacity=".10"/><circle cx="385" cy="62" r="50" fill="#14B8A6" opacity=".10"/><path d="M95 150L225 82L365 130M225 100V185" fill="none" stroke="#3B82F6" stroke-width="3.5" stroke-dasharray="3 9" stroke-linecap="round"/><ellipse cx="80" cy="212" rx="72" ry="17.28" fill="#1E3A8A" opacity=".13"/><path d="M18 168L80 199.0V211.0L18 180Z" fill="#2563EB"/><path d="M142 168L80 199.0V211.0L142 180Z" fill="#1D4ED8"/><path d="M18 168L80 137.0L142 168L80 199.0Z" fill="#93C5FD"/><path d="M48 160V88L112 120V192Z" fill="#1E3A8A"/><path d="M55 99L105 124V180L55 155Z" fill="#0B1F4D"/><path d="M62 113l30 15M62 127l36 18M62 141l22 11" stroke="#5EEAD4" stroke-width="5" stroke-linecap="round"/><ellipse cx="225" cy="130" rx="70" ry="16.8" fill="#1E3A8A" opacity=".13"/><path d="M159 62L225 95.0V123.0L159 90Z" fill="#FBBF24"/><path d="M291 62L225 95.0V123.0L291 90Z" fill="#F59E0B"/><path d="M159 62L225 29.0L291 62L225 95.0Z" fill="#FDE68A"/><path d="M196 62h58M196 62l13-8M196 62l13 8M254 62l-13-8M254 62l-13 8" fill="none" stroke="#92400E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M173 95l8 4M188 103l8 4M203 110l8 4" stroke="#FFF7D6" stroke-width="5" stroke-linecap="round"/><ellipse cx="368" cy="182" rx="62" ry="14.879999999999999" fill="#1E3A8A" opacity=".13"/><path d="M312 130v30c0 35 112 35 112 0v-30Z" fill="#1D4ED8"/><ellipse cx="368" cy="130" rx="56" ry="27" fill="#60A5FA"/><path d="M345 119l46 22M391 119l-46 22M345 119h13M345 119v9M391 141h-13M391 141v-9M391 119h-13M391 119v9M345 141h13M345 141v-9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><ellipse cx="225" cy="232" rx="40" ry="9.6" fill="#1E3A8A" opacity=".13"/><path d="M193 174L225 190.0V226.0L193 210Z" fill="#2DD4BF"/><path d="M257 174L225 190.0V226.0L257 210Z" fill="#14B8A6"/><path d="M193 174L225 158.0L257 174L225 190.0Z" fill="#99F6E4"/><path d="M201 193l17 9M201 205l17 9" stroke="#064E3B" stroke-width="4" stroke-linecap="round"/><circle cx="242" cy="205" r="3.5" fill="#ECFDF5"/><circle cx="159" cy="116" r="6" fill="#F59E0B" stroke="#fff" stroke-width="2.5"/><circle cx="291" cy="105" r="6" fill="#F59E0B" stroke="#fff" stroke-width="2.5"/><circle cx="140" cy="40" r="5" fill="#3B82F6" stroke="#fff" stroke-width="2.5"/><circle cx="322" cy="34" r="4" fill="#3B82F6" stroke="#fff" stroke-width="2.5"/><circle cx="430" cy="196" r="5" fill="#14B8A6" stroke="#fff" stroke-width="2.5"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Simulation Control Toolbar Card -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-soft grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+            <div>
+              <label class="block text-[12px] font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nguồn (Source)</label>
+              <select id="sim-src" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-netwiz-blue/30"></select>
+            </div>
+            <div>
+              <label class="block text-[12px] font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Đích (Destination)</label>
+              <select id="sim-dst" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-netwiz-blue/30"></select>
+            </div>
+            <div>
+              <label class="block text-[12px] font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Giao thức (Protocol)</label>
+              <select id="sim-proto" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-netwiz-blue/30">
+                <option value="ICMP">ICMP (Ping)</option>
+                <option value="HTTP">HTTP (Port 80)</option>
+                <option value="TCP">TCP Handshake</option>
+                <option value="DNS">DNS (Port 53)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[12px] font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Tốc độ mô phỏng</label>
+              <input id="sim-speed" type="range" min="1" max="5" value="3" class="w-full accent-netwiz-blue h-2 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer" />
+            </div>
+            <div class="flex gap-2">
+              <button onclick="startSimulation()" class="flex-1 py-2.5 px-4 rounded-xl bg-netwiz-blue hover:bg-netwiz-blueDark text-white text-[13px] font-semibold shadow-xs transition">
+                Gửi gói tin
+              </button>
+              <button onclick="resetSimulation()" class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[13px] font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                Xóa
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Simulation Canvas + Event Log & OSI Inspector -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Visual Network Canvas (7 cols) -->
+            <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft overflow-hidden flex flex-col">
+              <div class="px-4 py-3 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                  <h3 class="text-[14px] font-bold text-slate-900 dark:text-white">Đường đi gói tin trực quan</h3>
+                  <p id="sim-status-text" class="text-[11.5px] text-slate-500 dark:text-slate-400">Chọn nguồn & đích rồi nhấn "Chạy mô phỏng"</p>
+                </div>
+                <span id="sim-live-badge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Sẵn sàng</span>
+              </div>
+              <div class="relative w-full h-[380px] dot-canvas overflow-hidden">
+                <svg id="sim-svg" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+                <div id="sim-nodes" class="absolute inset-0"></div>
+              </div>
+            </div>
+
+            <!-- OSI Inspector & Event Log (5 cols) -->
+            <div class="lg:col-span-5 flex flex-col gap-5">
+              <!-- OSI Packet Inspector -->
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-soft">
+                <h3 class="text-[14px] font-bold text-slate-900 dark:text-white mb-3">Phân tích lớp OSI</h3>
+                <div id="osi-breakdown" class="space-y-2 text-[12.5px]">
+                  <div class="p-2.5 rounded-xl bg-blue-50/70 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/50">
+                    <span class="font-bold text-netwiz-blue">Lớp 4 · Giao vận:</span> <span id="osi-l4" class="font-mono text-slate-700 dark:text-slate-200">ICMP Echo Request</span>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800/50">
+                    <span class="font-bold text-netwiz-green">Lớp 3 · Mạng (IP):</span> <span id="osi-l3" class="font-mono text-slate-700 dark:text-slate-200">—</span>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800/50">
+                    <span class="font-bold text-amber-600">Lớp 2 · Liên kết dữ liệu (MAC):</span> <span id="osi-l2" class="font-mono text-slate-700 dark:text-slate-200">—</span>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-purple-50/70 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50">
+                    <span class="font-bold text-netwiz-purple">Lớp 1 · Vật lý:</span> <span id="osi-l1" class="font-mono text-slate-700 dark:text-slate-200">Cáp xoắn đôi Cat6 · 1000 Mbps</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Event Log -->
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-soft flex-1 flex flex-col max-h-[240px]">
+                <h3 class="text-[14px] font-bold text-slate-900 dark:text-white mb-2">Nhật ký sự kiện (Event Log)</h3>
+                <div id="sim-log-list" class="overflow-y-auto space-y-2 pr-1 text-[12px]">
+                  <div class="text-slate-400 dark:text-slate-500 italic py-4 text-center">Chưa có gói tin nào được gửi.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        <!-- 4 Compact KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 border-l-4 border-l-netwiz-blue p-5 shadow-soft">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-[13px] font-medium text-slate-500 dark:text-slate-400">Gói tin đã gửi</p>
+                  <p id="sim-kpi-sent" class="hidden">0</p><p id="stat-sent" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5">—</p>
+                </div>
+                <div class="w-11 h-11 rounded-full bg-blue-50 dark:bg-blue-900/30 text-netwiz-blue flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg>
+                </div>
+              </div>
+              <span class="inline-block mt-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 dark:bg-blue-900/30 text-netwiz-blue dark:text-blue-300">Gồm cả lần thất bại</span>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 border-l-4 border-l-netwiz-green p-5 shadow-soft">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-[13px] font-medium text-slate-500 dark:text-slate-400">Tỷ lệ thành công</p>
+                  <p id="sim-kpi-success" class="hidden">100%</p><p id="stat-success" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5">—</p>
+                </div>
+                <div class="w-11 h-11 rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-netwiz-green flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+                </div>
+              </div>
+              <span id="stat-success-note" class="inline-block mt-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-900/30 text-netwiz-green dark:text-emerald-300"></span>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 border-l-4 border-l-netwiz-orange p-5 shadow-soft">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-[13px] font-medium text-slate-500 dark:text-slate-400">Độ trễ TB</p>
+                  <p id="sim-kpi-latency" class="hidden">0 ms</p><p id="stat-latency" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5">—</p>
+                </div>
+                <div class="w-11 h-11 rounded-full bg-amber-50 dark:bg-amber-900/30 text-netwiz-orange flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                </div>
+              </div>
+              <span class="inline-block mt-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">Một chiều, số giả lập</span>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 border-l-4 border-l-netwiz-purple p-5 shadow-soft">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-[13px] font-medium text-slate-500 dark:text-slate-400">Số đoạn cáp đi qua</p>
+                  <p id="sim-kpi-hops" class="hidden">0</p><p id="stat-hops" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5">—</p>
+                </div>
+                <div class="w-11 h-11 rounded-full bg-purple-50 dark:bg-purple-900/30 text-netwiz-purple flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8c0 4.5-6 9-6 9s-6-4.5-6-9a6 6 0 0 1 12 0z"/><circle cx="12" cy="8" r="2"/></svg>
+                </div>
+              </div>
+              <span id="stat-hops-note" class="inline-block mt-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-50 dark:bg-purple-900/30 text-netwiz-purple dark:text-purple-300"></span>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  
+<style>
+.pk{--bg:#EEF5FF;--fg:#10244D;--muted:#52679A;--line:#BFD3F5;--card:#FFFFFF;--slab:#DCE9FF;--slab-line:#7C9BDA;--slab-text:#3F5C9E;background:var(--bg);color:var(--fg);border:1px solid var(--line);padding:14px;border-radius:16px;font-size:12px}
+.dark .pk{--bg:#0b1b45;--fg:#dbe6ff;--muted:#8ea2d4;--line:#2a417c;--card:transparent;--slab:#13265a;--slab-line:#4b66a8;--slab-text:#7e93c4}
+.pk-row{display:grid;grid-template-columns:clamp(58px,17%,120px) 1fr clamp(58px,17%,120px);gap:10px;align-items:center;margin-top:8px}
+.pk-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pk-d svg{display:block;width:100%;overflow:visible;transition:transform .3s}.pk-d text{font-weight:700;font-size:14px;text-anchor:middle}
+.pk-d.now svg{transform:translateY(-4px);filter:drop-shadow(0 6px 10px #f5b02ecc)}.pk-d.done svg{filter:drop-shadow(0 5px 6px #0006)}
+.pk-pc{width:64px;display:block}
+.pk-c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;grid-template-columns:105px 1fr;gap:8px;min-width:0;overflow-wrap:anywhere}
+.pk-c.now{border-color:#f5b02e;box-shadow:0 0 14px #f5b02e55}.pk-c small{display:block;color:var(--muted)}
+.pk-wire{margin-top:14px;text-align:center}.pk-line{position:relative;border-top:2px dashed #4868b8;margin:16px 6px 6px}
+.pk-dot{position:absolute;top:-8px;left:0;width:14px;height:14px;border-radius:50%;background:#f5b02e;transition:left .9s linear}
+.pk-btn{border:1px solid #5a78c8;border-radius:9px;padding:7px 14px;font-weight:700}
+.pk-bar{flex:1;border-top:3px solid var(--line);padding-top:3px;color:var(--muted);font-size:10px}.pk-bar.on{border-color:#3b82f6;color:var(--fg)}
+@media(max-width:600px){.pk-c{grid-template-columns:1fr}}
+</style>
+<script src="../../js/modules/packet-sim.js"></script>
+</body>
+</html>
