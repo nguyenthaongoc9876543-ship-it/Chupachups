@@ -3,11 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Xem mô phỏng mẫu - NetWiz — NetWiz, nền tảng học Mạng máy tính CSE122: mô phỏng gói tin, xây tô pô, tính subnet, thẻ giao thức.">
+  <meta property="og:title" content="Xem mô phỏng mẫu - NetWiz | CSE122">
+  <meta property="og:description" content="Xem mô phỏng mẫu - NetWiz — NetWiz, nền tảng học Mạng máy tính CSE122: mô phỏng gói tin, xây tô pô, tính subnet, thẻ giao thức.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NetWiz">
   <title>Xem mô phỏng mẫu - NetWiz | CSE122</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
   <link rel="stylesheet" href="../../css/visitor-packet-preview.css" />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
   <header class="navbar">
@@ -21,7 +27,8 @@
         <a href="visitor-packet-preview.html" class="active">Mô phỏng mẫu</a>
         <a href="visitor-topic-feedback.html">Góp ý chủ đề</a>
       </nav>
-      <div class="nav-actions">
+      <div class="nav-actions" style="display:flex;gap:8px;align-items:center">
+        <a href="../common/register.html" class="btn">Đăng ký</a>
         <a href="../common/login.html" class="btn btn-primary">Đăng nhập</a>
       </div>
     </div>
@@ -66,8 +73,8 @@
       <section class="preview-grid" id="normalState">
         <div class="stage-card">
           <div class="stage-header">
-            <strong class="stage-title" id="stageTitle">HTTP Request · GET /index.html</strong>
-            <span class="step-pill" id="stepBadge">Bước 2/4</span>
+            <strong class="stage-title" id="stageTitle"></strong>
+            <span class="step-pill" id="stepBadge"></span>
           </div>
           <div class="layers-stack" id="layersStack" role="list"></div>
           <div class="player-bar">
@@ -75,9 +82,9 @@
             <button type="button" class="btn btn-dark-ghost" id="nextBtn">Bước tiếp</button>
             <div class="progress-wrap">
               <div class="progress-track" aria-hidden="true">
-                <div class="progress-fill" id="progressFill" style="width: 50%;"></div>
+                <div class="progress-fill" id="progressFill" style="width: 0;"></div>
               </div>
-              <span class="progress-label" id="progressLabel">2/4</span>
+              <span class="progress-label" id="progressLabel"></span>
             </div>
           </div>
         </div>
@@ -86,20 +93,17 @@
           <ol class="guide-list" id="guideList"></ol>
           <a href="../common/login.html" class="btn btn-primary guide-cta">Đăng nhập để tự tạo sơ đồ</a>
         </aside>
+<div class="extra"><div class="card"><h2>Gói tin lớn dần qua từng tầng</h2><div id="growList"></div></div><div class="card"><h2 id="headerTitle"></h2><div id="headerBody"></div></div></div>
       </section>
     </div>
   </main>
 
-  <div class="demo-bar" aria-label="Chuyển trạng thái xem trước">
-    <span>Trạng thái:</span>
-    <button type="button" data-state="normal" class="active">Thường</button>
-    <button type="button" data-state="loading">Đang tải</button>
-    <button type="button" data-state="empty">Rỗng</button>
-    <button type="button" data-state="error">Lỗi</button>
-  </div>
-  <script src="../../js/api.js"></script>
+<script src="../../js/api.js"></script>
   <script src="../../js/main.js"></script>
   <script src="../../js/ui.js"></script>
   <script src="../../js/modules/visitor-packet-preview.js"></script>
+  <script src="../../js/modules/visitor-nav.js"></script>
+  <script src="../../js/snow-bar.js" defer></script>
+<script>if (location.protocol === "file:") document.body.insertAdjacentHTML("afterbegin", "<p role=\"alert\" style=\"background:#fff1d9;color:#7a4b00;padding:12px;text-align:center;font-weight:700\">Trang đang mở trực tiếp từ file nên không đọc được db.json. Hãy chạy chay-web.bat hoặc Live Server.</p>");</script>
 </body>
 </html>

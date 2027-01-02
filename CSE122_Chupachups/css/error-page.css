@@ -238,3 +238,13 @@
     width: 100%;
   }
 }
+
+.error-illus {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 var(--space-3);
+}
+.error-illus svg {
+  max-width: 100%;
+  height: auto;
+}
