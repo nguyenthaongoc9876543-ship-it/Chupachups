@@ -389,3 +389,49 @@
 .auth-account__pass { flex: none; font-size: 12px; color: var(--color-text-muted, #64748b); font-family: ui-monospace, Consolas, monospace; }
 .auth-suggest__note { margin: 8px 0 0; font-size: 12px; color: var(--color-text-muted, #64748b); }
 .auth-suggest__note[hidden] { display: none; }
+
+/* ---------- Đăng nhập: 2 cột (desktop), xếp dọc (tablet), gọn (mobile) ---------- */
+body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-topbar__nav { gap: 24px; }
+body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-main { display: grid; grid-template-columns: 52% 48%; align-items: stretch; padding: 0; }
+body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-hero { padding: 44px clamp(24px, 4vw, 56px); background: linear-gradient(140deg, #e4f2ff, #bbdcff 70%, #ccf3ee); color: #0f2d6b; }
+body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-hero__title { margin: 0 0 10px; color: inherit; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.3; }
+body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-hero__text { margin: 0; font-size: 14px; color: #3b5488; }
+body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-hero__art { display: block; width: 100%; max-width: 440px; height: auto; margin: 56px auto 0; }
+body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-side { display: flex; align-items: center; justify-content: center; padding: 32px 24px; }
+body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-card { max-width: 344px; padding: 24px 28px; border-radius: 16px; box-shadow: 0 6px 0 var(--color-primary-50); }
+body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-card .auth-title, body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-card .auth-subtitle { text-align: left; }
+body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-subtitle { margin-top: 2px; }
+body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-labelrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-submit { margin-top: 20px; box-shadow: 0 3px 0 var(--color-primary-800); }
+body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-suggest { padding: 10px 12px 12px; border: 1px dashed var(--color-border-strong); border-radius: 10px; }
+body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-suggest__list { grid-template-columns: repeat(3, 1fr); }
+body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-account { justify-content: center; min-height: 36px; padding: 0; border: 0; background: none; border-radius: 8px; }
+body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-account__role { width: 100%; padding: 6px 4px; border-radius: 8px; text-align: center; }
+
+@media (max-width: 1023px) {
+  body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-main { display: flex; flex-direction: column; }
+  body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-hero { padding: 28px 32px; text-align: center; }
+  body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-hero__art { max-width: 380px; margin-top: 16px; }
+  body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-card { max-width: 440px; }
+}
+@media (max-width: 599px) {
+  body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-topbar__inner { height: auto; flex-wrap: wrap; gap: 6px; padding-block: 10px; }
+  body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-topbar__link { display: inline; font-size: 13px; }
+  body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-topbar__nav { gap: 16px; }
+  body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-hero { padding: 18px 16px; text-align: left; }
+  body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-hero__art { display: none; }
+  body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-side { padding: 16px; }
+  body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-card { padding: 20px 16px; }
+}
+@media (max-width: 1023px) {
+  body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-main { justify-content: flex-start; }
+  body:is([data-auth-page="login"], [data-auth-page="register"]) .auth-topbar__link { display: inline; }
+}
+
+/* ---------- Đăng ký: điều kiện mật khẩu ---------- */
+.auth-page .auth-rules { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; }
+.auth-page .auth-rules[hidden] { display: none; }
+.auth-rules span::before { content: "○ "; }
+.auth-rules span.is-met { color: var(--color-success-700); font-weight: 600; }
+.auth-rules span.is-met::before { content: "✓ "; }
+body[data-auth-page="register"] .auth-page .form-group, body[data-auth-page="register"] .form-group { margin-bottom: 12px; }

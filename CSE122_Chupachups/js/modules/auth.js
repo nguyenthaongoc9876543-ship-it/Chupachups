@@ -126,6 +126,11 @@
       }).catch(function (error) {
         submit.disabled = false;
         var code = error && error.code;
+        // Chỉ gợi ý đặt lại khi sai email/mật khẩu; nhớ email để trang sau điền sẵn
+        $("login-reset").hidden = code !== "INVALID_CREDENTIALS";
+        if (code === "INVALID_CREDENTIALS") {
+          try { sessionStorage.setItem("netwiz_reset_email", emailValue); } catch (e) { /* bỏ qua */ }
+        }
         alertTitle.textContent = "Đăng nhập không thành công";
         if (code === "INVALID_CREDENTIALS") {
           alertMessage.textContent = "Email hoặc mật khẩu không đúng. Vui lòng thử lại.";
@@ -164,6 +169,16 @@
 
     [name, email, password, confirm].forEach(clearOnInput);
 
+    /* Đánh dấu từng điều kiện mật khẩu ngay khi gõ */
+    function updateRules() {
+      var v = password.input.value;
+      var ok = { length: v.length >= MIN_PASSWORD, letter: /[a-z]/i.test(v), number: /\d/.test(v) };
+      Object.keys(ok).forEach(function (key) {
+        password.help.querySelector('[data-rule="' + key + '"]').classList.toggle("is-met", ok[key]);
+      });
+    }
+    password.input.addEventListener("input", updateRules);
+
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       successBox.hidden = true;
@@ -189,6 +204,7 @@
         submit.disabled = false;
         password.input.value = "";
         confirm.input.value = "";
+        updateRules();
         successBox.hidden = false;
       }).catch(function (error) {
         submit.disabled = false;
@@ -259,6 +275,13 @@
   function init() {
     bindPasswordToggles();
     var page = document.body.getAttribute("data-auth-page");
+    if (page === "forgot") {
+      try {
+        var saved = sessionStorage.getItem("netwiz_reset_email");
+        if (saved && $("forgot-email")) $("forgot-email").value = saved;
+        sessionStorage.removeItem("netwiz_reset_email");
+      } catch (e) { /* bỏ qua */ }
+    }
     if (page === "login") initLogin();
     else if (page === "register") initRegister();
     else if (page === "forgot") initForgot();
