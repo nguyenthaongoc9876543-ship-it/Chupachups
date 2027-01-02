@@ -1,0 +1,90 @@
+/* NetWiz – topology.css: CSS riêng của trang topology-editor.html */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .sidebar-gradient {
+      background: linear-gradient(180deg, #E4F2FF 0%, #C5E0FF 60%, #D4F5F0 100%);
+    }
+    .dark .sidebar-gradient {
+      background: linear-gradient(180deg, #0F172A 0%, #111827 100%);
+    }
+    .hero-gradient {
+      background: radial-gradient(circle at 12px 12px, rgba(26, 109, 255, 0.09) 1.5px, transparent 1.5px),
+                  linear-gradient(105deg, #E3F0FF 0%, #EBF6FA 55%, #E3F8F1 100%);
+      background-size: 24px 24px, 100% 100%;
+    }
+    .dark .hero-gradient {
+      background: radial-gradient(circle at 12px 12px, rgba(96, 165, 250, 0.14) 1.5px, transparent 1.5px),
+                  linear-gradient(105deg, #172554 0%, #0F172A 55%, #064E3B 100%);
+      background-size: 24px 24px, 100% 100%;
+    }
+    .dot-canvas {
+      background-color: #FAFCFF;
+      background-image: radial-gradient(#CBD5E1 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+    }
+    .dark .dot-canvas {
+      background-color: #0B1120;
+      background-image: radial-gradient(#1E293B 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+    }
+    .node-card {
+      user-select: none;
+      touch-action: none;
+      transition: box-shadow 0.18s ease, transform 0.15s ease, border-color 0.15s ease;
+    }
+    .node-card.selected {
+      box-shadow: 0 0 0 3px rgba(26, 109, 255, 0.25), 0 10px 25px -5px rgba(26, 109, 255, 0.2);
+      border-color: #1A6DFF !important;
+    }
+    .node-card.sim-active {
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.35), 0 10px 25px -5px rgba(22, 163, 74, 0.3);
+      border-color: #16A34A !important;
+      transform: scale(1.06);
+    }
+    .link-line {
+      transition: stroke 0.2s ease, stroke-width 0.2s ease;
+    }
+    @keyframes packetPulse {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(26, 109, 255, 0.9)); }
+      50% { filter: drop-shadow(0 0 14px rgba(22, 163, 74, 0.95)); }
+    }
+    .packet-dot {
+      animation: packetPulse 1s infinite ease-in-out;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+    .pz-world { position:absolute; inset:0; transform-origin:0 0; }
+    .pz-world svg { overflow:visible; }
+    .pz-canvas { cursor:grab; touch-action:none; }
+    .pz-canvas.panning { cursor:grabbing; }
+    .pz-tools { position:absolute; right:10px; bottom:10px; z-index:20; display:flex; gap:4px; align-items:center; background:#fff; border:1px solid #CBD5E1; border-radius:12px; padding:4px; color:#0F172A; }
+    .pz-tools button { min-width:32px; height:32px; border-radius:8px; font-weight:700; cursor:pointer; padding:0 8px; }
+    .pz-tools button:hover { background:#E8F1FD; }
+    .dark .pz-tools { background:#0F172A; border-color:#334155; color:#E2E8F0; }
+    .dark .pz-tools button:hover { background:#1E293B; }
+    #view-packet .dot-canvas { background-image:none; }
+    .packet { position:absolute; z-index:10; width:44px; height:32px; margin:-16px 0 0 -22px; border-radius:8px; background:#FF7A00; border:2px solid #fff; display:flex; align-items:center; justify-content:center; box-shadow:0 0 18px 6px rgba(255,122,0,.65); pointer-events:none; }
+    .packet::after { content:''; position:absolute; inset:-8px; border:3px solid #FF7A00; border-radius:14px; animation:ring 1s linear infinite; animation-delay:inherit; }
+    .flow { stroke-dasharray:10 8; animation:flow .5s linear infinite; }
+    @keyframes ring { from { transform:scale(.8); opacity:1 } to { transform:scale(1.5); opacity:0 } }
+    @keyframes flow { to { stroke-dashoffset:-18 } }
+  select option, select optgroup { background:#FFFFFF; color:#0F172A; }
+  .dark select { color-scheme: dark; }
+  .dark select option, .dark select optgroup { background:#0F172A; color:#F1F5F9; }
+  #canvas-tools { display:flex; flex-wrap:wrap; gap:8px; padding:8px 12px; }
+  #canvas-tools { align-items:center; }
+  #canvas-tools button { width:auto; flex:0 0 auto; flex-direction:row; justify-content:center; gap:6px; padding:6px 10px; font-size:13px; white-space:nowrap; }
+  #canvas-tools .device-btn span:first-child { width:26px; height:26px; }
+  .tool-divider { width:1px; align-self:stretch; background:#CBD5E1; margin:0 4px; }
+  .dark .tool-divider { background:#334155; }
+  @media (max-width:640px) { .tool-divider { display:none; } #canvas-tools button { flex:1 1 30%; } }
+  #main-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; }
+
+/* Điện thoại: đưa menu lên trên lớp phủ mờ */
+@media (max-width: 768px) {
+  aside.sidebar { z-index: calc(var(--z-overlay) + 1); }
+}
