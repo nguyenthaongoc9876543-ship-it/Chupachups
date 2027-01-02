@@ -16,6 +16,18 @@
     { label: "7 – <9", test: function (s) { return s >= 7 && s < 9; } },
     { label: "9 – 10", test: function (s) { return s >= 9; } }
   ];
+  /* Nhóm kỹ năng theo loại bài tập: Chương (IP–subnet) · Tô pô (luồng gói tin) · Giao thức (cổng dịch vụ) */
+  var SKILL_GROUPS = [
+    { key: "chapter", label: "Chương", full: "Chương · IP–Subnet", types: ["subnet", "binary"] },
+    { key: "topology", label: "Tô pô", full: "Tô pô · Luồng gói tin", types: ["packet-flow"] },
+    { key: "protocol", label: "Giao thức", full: "Giao thức · Cổng dịch vụ", types: ["port"] }
+  ];
+  var CHAPTER_STATUS = {
+    open: ["badge--success", "Đang mở"],
+    closed: ["badge--plain", "Đã tắt"],
+    partial: ["badge--warning", "Một phần"],
+    empty: ["badge--plain", "Chưa có bài học"]
+  };
 
   function $(id) { return document.getElementById(id); }
   function esc(v) {
@@ -29,6 +41,8 @@
     if (!iso) return "—";
     var d = new Date(iso);
     if (isNaN(d.getTime())) return "—";
+    // Hạn nộp lưu 23:59Z: giữ đúng ngày đã đặt, không đổi sang múi giờ máy
+    if (/T23:59:00(\.000)?Z$/.test(iso)) return iso.slice(0, 10).split("-").reverse().join("/");
     return pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear();
   }
   function fmtScore(n) {
@@ -42,11 +56,13 @@
     status: $("ta-status"), stats: $("ta-stats"), exportBtn: $("ta-export"),
     filterForm: $("ta-filter"), exerciseSel: $("ta-exercise"), resetBtn: $("ta-reset"),
     distBody: $("ta-dist-body"), distSub: $("ta-dist-sub"), summaryBody: $("ta-summary-body"),
-    byExBody: $("ta-byex-body"), byStuBody: $("ta-bystu-body"), byStuSub: $("ta-bystu-sub")
+    byExBody: $("ta-byex-body"), byStuBody: $("ta-bystu-body"), byStuSub: $("ta-bystu-sub"),
+    skillBody: $("ta-skill-body"), skillSub: $("ta-skill-sub"),
+    chapterBody: $("ta-chapter-body"), chapterSub: $("ta-chapter-sub")
   };
   if (!el.stats || !el.byExBody) return;
 
-  var state = { users: [], exercises: [], submissions: [], teacher: null, exerciseId: "" };
+  var state = { users: [], exercises: [], submissions: [], courses: [], chapters: [], lessons: [], teacher: null, exerciseId: "" };
 
   function announce(msg) { if (el.status) el.status.textContent = msg; }
 
@@ -90,6 +106,8 @@
     el.summaryBody.innerHTML = '<p class="muted"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải tóm tắt…</p>';
     el.byExBody.innerHTML = '<tr><td colspan="7"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải bài tập…</td></tr>';
     el.byStuBody.innerHTML = '<tr><td colspan="6"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải học viên…</td></tr>';
+    if (el.skillBody) el.skillBody.innerHTML = '<p class="muted"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải năng lực…</p>';
+    if (el.chapterBody) el.chapterBody.innerHTML = '<tr><td colspan="6"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải chương…</td></tr>';
     announce("Đang tải dữ liệu phân tích lớp…");
   }
 
@@ -108,6 +126,8 @@
     el.summaryBody.innerHTML = '<p class="muted">Không đọc được số liệu tổng quan.</p>';
     el.byExBody.innerHTML = '<tr><td colspan="7" class="muted">Không tải được danh sách bài tập.</td></tr>';
     el.byStuBody.innerHTML = '<tr><td colspan="6" class="muted">Không tải được danh sách học viên.</td></tr>';
+    if (el.skillBody) el.skillBody.innerHTML = '<p class="muted">Không đọc được số liệu năng lực.</p>';
+    if (el.chapterBody) el.chapterBody.innerHTML = '<tr><td colspan="6" class="muted">Không tải được danh sách chương.</td></tr>';
     if (el.exerciseSel) el.exerciseSel.disabled = false;
     announce("Không tải được dữ liệu phân tích. " + msg);
   }
@@ -139,10 +159,16 @@
   function loadAll() {
     hideError();
     setBusy(true);
-    return Promise.all([API.list("users"), API.list("exercises"), API.list("submissions")]).then(function (res) {
+    return Promise.all([
+      API.list("users"), API.list("exercises"), API.list("submissions"),
+      API.list("courses"), API.list("chapters"), API.list("lessons")
+    ]).then(function (res) {
       state.users = res[0];
       state.exercises = res[1];
       state.submissions = res[2];
+      state.courses = res[3];
+      state.chapters = res[4];
+      state.lessons = res[5];
       state.teacher = currentTeacher(state.users);
 
       var myExercises = state.teacher
@@ -184,6 +210,10 @@
     var filtered = state.exerciseId
       ? allSubs.filter(function (s) { return s.exerciseId === state.exerciseId; })
       : allSubs;
+    var days = Number((document.getElementById("ta-range") || {}).value || 0);
+    if (days) filtered = filtered.filter(function (s) { return Date.now() - new Date(s.submittedAt) <= days * 86400000; });
+    var sample = document.getElementById("ta-sample");
+    if (sample) sample.textContent = "Cỡ mẫu: " + filtered.length + " bài nộp, " + filtered.filter(function (s) { return s.status !== "pending"; }).length + " bài đã chấm. Số liệu ít nên chỉ mang tính tham khảo.";
 
     var graded = filtered.filter(function (s) { return s.status !== "pending"; });
     var pending = filtered.filter(function (s) { return s.status === "pending"; });
@@ -303,8 +333,105 @@
     }
 
     el.updated.textContent = "Cập nhật lúc " + fmtDate(new Date().toISOString()) + " · Giảng viên: " + (teacher.fullName || teacher.email);
+    renderSkillsAndChapters(myExercises, exerciseById);
     if (el.exportBtn) el.exportBtn.disabled = !myExercises.length;
     announce("Đã tải phân tích lớp.");
+  }
+
+  /* ---------- Năng lực theo nhóm kỹ năng + Theo chương ---------- */
+  function badge(map, key) {
+    var it = map[key] || ["badge--plain", key || "—"];
+    return '<span class="badge ' + it[0] + '">' + esc(it[1]) + "</span>";
+  }
+
+  function renderSkillsAndChapters(myExercises, exerciseById) {
+    renderSkills(myExercises, exerciseById);
+    renderChapters();
+  }
+
+  function renderSkills(myExercises, exerciseById) {
+    if (!el.skillBody) return;
+    el.skillSub.textContent = "Điểm trung bình (thang 10) theo 3 nhóm kỹ năng · tất cả bài tập đã giao";
+    var rows = SKILL_GROUPS.map(function (g) {
+      var exIds = {};
+      var exCount = 0;
+      myExercises.forEach(function (e) { if (g.types.indexOf(e.type) !== -1) { exIds[e.id] = true; exCount++; } });
+      var subs = state.submissions.filter(function (s) { return exIds[s.exerciseId]; });
+      var graded = subs.filter(function (s) { return s.status !== "pending"; });
+      var passed = graded.filter(function (s) { return s.status === "passed"; });
+      var pts = graded.map(function (s) { return score10(s, exerciseById[s.exerciseId]); })
+        .filter(function (v) { return v !== null && !isNaN(v); });
+      var avg = pts.length ? pts.reduce(function (t, v) { return t + v; }, 0) / pts.length : null;
+      return { g: g, exCount: exCount, subs: subs.length, graded: graded.length, avg: avg, pass: graded.length ? pct(passed.length, graded.length) : null };
+    });
+    var hasData = rows.some(function (r) { return r.avg !== null; });
+    if (!hasData) {
+      el.skillBody.innerHTML = '<div class="empty-state"><span class="empty-state__icon" aria-hidden="true">🧭</span>' +
+        '<p class="empty-state__title">Chưa có bài đã chấm</p>' +
+        '<p class="empty-state__text">Khi bài nộp được chấm, năng lực theo nhóm sẽ hiện ở đây.</p></div>';
+      return;
+    }
+    var aria = "Năng lực theo nhóm: " + rows.map(function (r) {
+      return r.g.full + " có " + (r.avg === null ? "chưa có dữ liệu" : "điểm trung bình " + fmtScore(r.avg));
+    }).join(", ");
+    var html = '<div class="bar-chart" role="img" aria-label="' + esc(aria) + '">';
+    rows.forEach(function (r) {
+      var h = r.avg === null ? 0 : Math.round(r.avg * 10);
+      var cls = "bar-chart__bar" + (r.avg === null ? " bar-chart__bar--muted" : "");
+      var tip = r.g.full + ": " + (r.avg === null ? "chưa có dữ liệu" : "Điểm TB " + fmtScore(r.avg) + " · Tỉ lệ đạt " + r.pass + "% · " + r.graded + " bài đã chấm");
+      html += '<div class="bar-chart__item" title="' + esc(tip) + '">' +
+        '<div class="' + cls + '" style="--bar-height: ' + h + '%"></div>' +
+        '<span class="bar-chart__label">' + esc(r.g.label) + "</span></div>";
+    });
+    html += "</div>";
+    html += '<div class="chart-legend mt-4">';
+    rows.forEach(function (r) {
+      html += '<span class="chart-legend__item"><span class="chart-legend__dot"></span> ' + esc(r.g.label) + ": " +
+        (r.avg === null ? "—" : fmtScore(r.avg) + " điểm · " + r.pass + "% đạt · " + r.graded + " bài") + "</span>";
+    });
+    html += "</div>";
+    el.skillBody.innerHTML = html;
+  }
+
+  function renderChapters() {
+    if (!el.chapterBody) return;
+    var teacher = state.teacher;
+    var myCourse = {};
+    state.courses.forEach(function (c) { if (teacher && c.teacherId === teacher.id) myCourse[c.id] = c; });
+    var rows = state.chapters.filter(function (ch) { return myCourse[ch.courseId]; });
+    rows.sort(function (a, b) {
+      var ca = (myCourse[a.courseId] || {}).code || "", cb = (myCourse[b.courseId] || {}).code || "";
+      return ca.localeCompare(cb) || (Number(a.order) || 0) - (Number(b.order) || 0);
+    });
+    if (!rows.length) {
+      el.chapterSub.textContent = "Chương, mức thực hành và bài học của học phần phụ trách";
+      el.chapterBody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><span class="empty-state__icon" aria-hidden="true">📖</span>' +
+        '<p class="empty-state__title">Chưa có chương nào</p>' +
+        '<p class="empty-state__text">Học phần giảng viên phụ trách chưa có chương trong dữ liệu.</p></div></td></tr>';
+      return;
+    }
+    var lessonsByCh = {};
+    state.lessons.forEach(function (l) { (lessonsByCh[l.chapterId] = lessonsByCh[l.chapterId] || []).push(l); });
+    var openCh = 0, practiceCh = 0;
+    el.chapterBody.innerHTML = rows.map(function (ch) {
+      var ls = lessonsByCh[ch.id] || [];
+      var practice = ls.filter(function (l) { return l.type === "practice"; }).length;
+      var theory = ls.filter(function (l) { return l.type === "theory"; }).length;
+      var active = ls.filter(function (l) { return l.status === "active"; }).length;
+      var st = !ls.length ? "empty" : active === ls.length ? "open" : active === 0 ? "closed" : "partial";
+      if (st === "open" || st === "partial") openCh++;
+      if (practice) practiceCh++;
+      var c = myCourse[ch.courseId] || {};
+      return "<tr>" +
+        '<td><span class="teacher-name">Chương ' + esc(ch.order) + ". " + esc(ch.title || ch.id) + "</span></td>" +
+        "<td>" + esc(c.code || c.id || "") + "</td>" +
+        '<td class="table__cell--number">' + fmtNumber(ls.length) + "</td>" +
+        '<td class="table__cell--number">' + fmtNumber(practice) + "</td>" +
+        '<td class="table__cell--number">' + fmtNumber(theory) + "</td>" +
+        "<td>" + badge(CHAPTER_STATUS, st) + "</td>" +
+        "</tr>";
+    }).join("");
+    el.chapterSub.textContent = rows.length + " chương · " + openCh + " chương đang mở · " + practiceCh + " chương có bài thực hành";
   }
 
   /* ---------- Sự kiện lọc ---------- */
@@ -368,6 +495,9 @@
     });
   }
 
+  var range = document.getElementById("ta-range");
+  if (range && el.exerciseSel) range.addEventListener("change", function () { el.exerciseSel.dispatchEvent(new Event("change")); });
+  if (range && el.resetBtn) el.resetBtn.addEventListener("click", function () { range.value = ""; }, true);
   if (el.retry) el.retry.addEventListener("click", loadAll);
 
   window.NetWizTeacherClassAnalysis = { reload: loadAll, state: state };

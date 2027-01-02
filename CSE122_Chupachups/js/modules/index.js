@@ -20,12 +20,41 @@ const TOOLS_DATA = [
   }
 ];
 
-const TOPICS_DATA = [
-  { title: "Mô hình OSI & TCP/IP", meta: "7 tầng · 4 tầng", level: "Cơ bản", badge: "badge-basic" },
-  { title: "Địa chỉ IPv4 & Subnetting", meta: "192.168.10.0/24", level: "Trung cấp", badge: "badge-mid" },
-  { title: "ARP, DHCP, DNS", meta: "Port 67/68 · 53", level: "Cơ bản", badge: "badge-basic" },
-  { title: "Định tuyến tĩnh & OSPF", meta: "OSPF area 0", level: "Nâng cao", badge: "badge-adv" }
-];
+const API = window.NetWizAPI;
+API.config.dbUrl = "../../db.json";
+
+const BADGES = { "Cơ bản": "badge-basic", "Trung cấp": "badge-mid", "Nâng cao": "badge-adv" };
+let topics = []; // nạp từ db.json qua api.js
+
+function loadHome() {
+  setState("loading");
+  return Promise.all([
+    API.list("chapters", { where: { courseId: "c1" }, sortBy: "order", expand: ["course"], limit: 6 }),
+    API.count("topologies", { type: "template" }),
+    API.count("exercises"),
+    API.count("protocols"),
+    API.list("lessons")
+  ])
+    .then(([chapters, topologies, exercises, protocols, lessons]) => {
+      topics = chapters.map((ch) => ({
+        title: ch.title,
+        count: lessons.filter((l) => l.chapterId === ch.id).length,
+        meta: ch.description,
+        level: ch.course ? ch.course.level : "Cơ bản"
+      }));
+      renderTopics();
+      document.getElementById("heroStats").innerHTML = [
+        [topologies, "sơ đồ mạng mẫu"],
+        [exercises, "bài tập thực hành"],
+        [protocols, "giao thức mạng"]
+      ]
+        .map(([value, label]) => `<div class="stat"><strong>${value}</strong><span>${label}</span></div>`)
+        .join("");
+      const forced = new URLSearchParams(window.location.search).get("state");
+      setState(forced || (topics.length ? "normal" : "empty"));
+    })
+    .catch((e) => { console.error(e); setState("error"); });
+}
 
 function renderTools() {
   const el = document.getElementById("toolsGrid");
@@ -43,15 +72,7 @@ function renderTools() {
 
 function renderTopics() {
   const el = document.getElementById("topicsGrid");
-  el.innerHTML = TOPICS_DATA.map(
-    (t) => `
-      <article class="card topic-card">
-        <h3>${t.title}</h3>
-        <p>${t.meta}</p>
-        <span class="badge ${t.badge}">${t.level}</span>
-      </article>
-    `
-  ).join("");
+el.innerHTML = topics.map((t) => `<article class="card lesson"><b>${t.count}<small>bài học</small></b><div><h3>${t.title} <em>${t.level}</em></h3><p>${t.meta}</p></div></article>`).join("");
 }
 
 function setState(state) {
@@ -97,12 +118,7 @@ function setState(state) {
 
 document.addEventListener("DOMContentLoaded", () => {
   renderTools();
-  renderTopics();
-
-  // Hỗ trợ ?state=loading|empty|error trên URL
-  const params = new URLSearchParams(window.location.search);
-  const initialState = params.get("state") || "normal";
-  setState(initialState);
+  loadHome();
 
   document.querySelectorAll(".demo-bar button").forEach((btn) => {
     btn.addEventListener("click", () => setState(btn.dataset.state));
@@ -110,9 +126,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const retryBtn = document.getElementById("retryBtn");
   if (retryBtn) {
-    retryBtn.addEventListener("click", () => {
-      setState("loading");
-      setTimeout(() => setState("normal"), 600);
-    });
+    retryBtn.addEventListener("click", loadHome);
   }
+});
+
+// Bài chia subnet thử nhanh trên trang chủ
+document.querySelectorAll("#quizBtns button").forEach((b) => {
+  b.addEventListener("click", () => {
+    const ok = b.textContent.endsWith(".63");
+    b.classList.toggle("ok", ok);
+    document.getElementById("quizResult").textContent = ok ? "Đúng. Dải host hợp lệ là .1 đến .62, tổng cộng 62 host." : "Chưa đúng, hãy thử lại.";
+  });
 });

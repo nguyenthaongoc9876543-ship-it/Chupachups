@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bài học | NetWiz</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="../../css/sv2-lesson.css">
+</head>
+<body data-page="lesson">
+  <!-- Thanh reading progress (fixed trên cùng, chạy theo scroll) -->
+  <div class="ls-readbar" id="ls-readbar" aria-hidden="true"><span class="ls-readbar__fill" id="ls-readbar-fill"></span></div>
+
+  <main class="page" id="main">
+    <div id="content" class="ls">
+
+      <!-- Trạng thái 1: Đang tải (skeleton) -->
+      <div class="ls-skel" id="ls-skel" aria-hidden="true">
+        <div class="ls-skel__hero">
+          <span class="sk sk--pill"></span>
+          <span class="sk sk--title"></span>
+          <span class="sk sk--line"></span>
+          <span class="sk sk--steps"></span>
+        </div>
+        <div class="ls-skel__grid">
+          <div class="ls-skel__main">
+            <div class="ls-card sk-card"><span class="sk sk--h"></span><span class="sk sk--line"></span><span class="sk sk--line sk--short"></span></div>
+            <div class="ls-card sk-card"><span class="sk sk--h"></span><span class="sk sk--line"></span><span class="sk sk--line sk--short"></span></div>
+          </div>
+          <div class="ls-skel__side">
+            <div class="ls-card sk-card"><span class="sk sk--h"></span><span class="sk sk--line"></span><span class="sk sk--line sk--short"></span></div>
+            <div class="ls-card sk-card"><span class="sk sk--h"></span><span class="sk sk--line"></span><span class="sk sk--line sk--short"></span></div>
+          </div>
+        </div>
+        <p class="sr-only" role="status">Đang tải bài học…</p>
+      </div>
+
+      <!-- Trạng thái 2 & 3: Lỗi tải dữ liệu / Không tìm thấy bài học -->
+      <section class="ls-msg" id="ls-msg" hidden aria-labelledby="ls-msg-title">
+        <span class="ls-msg__icon" id="ls-msg-icon" aria-hidden="true"></span>
+        <h2 class="ls-msg__title" id="ls-msg-title"></h2>
+        <p class="ls-msg__text" id="ls-msg-text"></p>
+        <div class="ls-msg__actions">
+          <button class="btn btn--primary" id="retry" type="button" hidden>Thử lại</button>
+          <a class="btn btn--outline" href="student-dashboard.html#h-path">← Về lộ trình học phần</a>
+        </div>
+      </section>
+
+      <!-- Trạng thái 4: Bài học -->
+      <article id="lesson" hidden>
+        <header class="ls-hero">
+          <div class="ls-hero__main">
+            <div class="ls-hero__top">
+              <span class="ls-hero__chap" id="ls-chapter-pill"></span>
+              <div class="ls-steps__dots" id="ls-steps" role="list" aria-label="Tiến độ các bài trong chương"></div>
+              <span class="sr-only" id="ls-steps-label"></span>
+            </div>
+            <h1 id="ls-title"></h1>
+            <p class="ls-hero__desc" id="ls-sub"></p>
+            <div class="ls-hero__badges">
+              <span class="ls-badge ls-badge--type" id="ls-type"></span>
+              <span class="ls-badge ls-badge--dur" id="ls-dur"></span>
+              <span class="ls-badge ls-badge--level" id="ls-level"></span>
+              <span class="ls-badge ls-badge--book" id="ls-book"></span>
+            </div>
+          </div>
+          <div class="ls-hero__side">
+            <a class="ls-hero__back" id="ls-crumb" href="student-dashboard.html#h-path">← Về lộ trình học phần</a>
+            <svg class="ls-hero__art" viewBox="0 0 260 150" aria-hidden="true">
+              <path d="M28 34L122 78M122 78L208 26M122 78L232 112M122 78L158 124M158 124L232 112M208 26L232 112M28 34L158 124" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/>
+              <path d="M122 78L158 124" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 4" opacity=".55"/>
+              <circle cx="28" cy="34" r="5" fill="currentColor"/><circle cx="122" cy="78" r="6" fill="currentColor"/><circle cx="208" cy="26" r="5" fill="currentColor"/><circle cx="232" cy="112" r="5" fill="currentColor"/><circle cx="158" cy="124" r="4" fill="currentColor" opacity=".8"/>
+            </svg>
+          </div>
+        </header>
+
+        <!-- Mục lục thu gọn cho mobile/tablet (≤1100px): nhảy nhanh tới từng phần mà không phải cuộn xuống cuối -->
+        <details class="ls-toc-mobile" id="ls-toc-mobile">
+          <summary>Mục lục bài học</summary>
+          <ol class="ls-toc__list" id="ls-toc-mobile-list"></ol>
+        </details>
+
+        <div class="ls-layout">
+          <!-- Cột chính: các khối nội dung render động từ lesson.blocks -->
+          <div class="ls-main">
+            <div id="ls-blocks"></div>
+
+            <footer class="ls-foot" aria-label="Điều hướng bài học">
+              <a id="ls-prev" class="ls-foot__btn" hidden><span class="ls-foot__name"></span></a>
+              <button class="ls-done" id="ls-done" type="button" aria-pressed="false"></button>
+              <a id="ls-next" class="ls-foot__btn ls-foot__btn--next" hidden><span class="ls-foot__name"></span></a>
+            </footer>
+          </div>
+
+          <!-- Cột phải: sticky -->
+          <aside class="ls-side" aria-label="Hỗ trợ học bài">
+            <nav class="ls-card ls-toc" aria-labelledby="ls-toc-title">
+              <h2 class="ls-side__title" id="ls-toc-title">Mục lục bài học</h2>
+              <ol class="ls-toc__list" id="ls-toc"></ol>
+            </nav>
+
+            <section class="ls-card ls-quiz" id="ls-quiz-card" aria-labelledby="ls-quiz-title">
+              <div class="ls-side__head">
+                <h2 class="ls-side__title" id="ls-quiz-title">Kiểm tra nhanh</h2>
+                <span class="ls-quiz__badge" id="ls-quiz-badge"></span>
+              </div>
+              <div id="ls-quiz"></div>
+            </section>
+
+            <section class="ls-card ls-notes" aria-labelledby="ls-notes-title">
+              <div class="ls-side__head">
+                <h2 class="ls-side__title" id="ls-notes-title">Ghi chú của bạn</h2>
+                <span class="ls-notes__status" id="ls-notes-status" role="status">Tự động lưu</span>
+              </div>
+              <textarea class="form-control ls-notes__input" id="ls-notes-input" rows="3" placeholder="Ghi lại ý chính của bài học hôm nay…" aria-label="Ghi chú của bạn" aria-describedby="ls-notes-hint"></textarea>
+              <p class="ls-notes__hint" id="ls-notes-hint">Chỉ lưu trên trình duyệt này</p>
+              <div class="ls-notes__foot">
+                <span class="ls-notes__count" id="ls-notes-count">0 ký tự</span>
+                <span class="ls-notes__tools">
+                  <button class="ls-linkbtn" id="ls-notes-copy" type="button" hidden>Sao chép</button>
+                  <button class="ls-linkbtn" id="ls-notes-download" type="button" hidden>Tải .txt</button>
+                  <button class="ls-linkbtn" id="ls-notes-clear" type="button" hidden>Xóa</button>
+                </span>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/modules/sv2/lesson-blocks.js"></script>
+  <script src="../../js/modules/sv2/lesson-diagrams.js"></script>
+  <script src="../../js/modules/sv2/lesson.js"></script>
+  <script src="../../js/snow-bar.js" defer></script>
+</body>
+</html>

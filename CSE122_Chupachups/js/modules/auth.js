@@ -91,6 +91,22 @@
     clearOnInput(email);
     clearOnInput(password);
 
+    // Tài khoản gợi ý theo vai trò: bấm để điền sẵn email + mật khẩu
+    Array.prototype.forEach.call(document.querySelectorAll("[data-login-fill]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var em = btn.getAttribute("data-login-fill") || "";
+        var pw = btn.getAttribute("data-login-pass") || "";
+        email.input.value = em;
+        password.input.value = pw;
+        clearError(email);
+        clearError(password);
+        if (alertBox) alertBox.hidden = true;
+        var note = document.getElementById("login-fill-note");
+        if (note) { note.hidden = false; note.textContent = "Đã điền tài khoản " + em + ". Bấm Đăng nhập để vào."; }
+        if (submit) submit.focus();
+      });
+    });
+
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       alertBox.hidden = true;

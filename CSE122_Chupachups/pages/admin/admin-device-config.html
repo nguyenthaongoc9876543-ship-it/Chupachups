@@ -107,7 +107,8 @@
           <button class="btn btn--outline btn--sm" id="dev-reset-filters" type="button">Đặt lại</button>
         </form>
       </div>
-      <div class="table-wrapper" id="dev-table-wrap" aria-busy="true">
+      <p class="table-scroll-hint">← Kéo ngang bảng để xem đủ cột →</p>
+        <div class="table-wrapper" id="dev-table-wrap" aria-busy="true">
         <table class="table dev-table">
           <caption class="sr-only">Danh sách thiết bị mẫu</caption>
           <thead>
@@ -147,10 +148,11 @@
                 <th scope="col" class="table__cell--number">Chương</th>
                 <th scope="col" class="table__cell--number">Bài học</th>
                 <th scope="col">Trạng thái</th>
+                <th scope="col" class="table__cell--actions">Thao tác</th>
               </tr>
             </thead>
             <tbody id="curriculum-tbody">
-              <tr><td colspan="5"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải chương trình học…</td></tr>
+              <tr><td colspan="6"><span class="spinner spinner--sm" aria-hidden="true"></span> Đang tải chương trình học…</td></tr>
             </tbody>
           </table>
         </div>
@@ -211,8 +213,8 @@
               <p class="form-error" id="dev-ports-error" hidden></p>
             </div>
             <div class="form-group">
-              <label class="form-label" for="dev-status">Trạng thái</label>
-              <select class="form-control" id="dev-status" name="status">
+              <label class="form-label" for="dev-status-field">Trạng thái</label>
+              <select class="form-control" id="dev-status-field" name="status">
                 <option value="active">Hoạt động</option>
                 <option value="disabled">Đã tắt</option>
               </select>
@@ -237,9 +239,50 @@
     </div>
   </div>
 
+  <div class="modal" id="modal-delete-device" role="dialog" aria-modal="true" aria-labelledby="modal-delete-title" aria-hidden="true">
+    <div class="modal__overlay"></div>
+    <div class="modal__dialog">
+      <div class="modal__header">
+        <div>
+          <h2 class="modal__title" id="modal-delete-title">Xoá thiết bị</h2>
+          <p class="modal__description" id="modal-delete-desc"></p>
+        </div>
+        <button class="icon-btn" type="button" data-modal-close aria-label="Đóng">×</button>
+      </div>
+      <div class="modal__body">
+        <div class="alert alert--danger mb-4" id="modal-delete-warn" role="alert" hidden></div>
+        <p class="muted mb-0" id="modal-delete-note"></p>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--outline" type="button" data-modal-close>Huỷ</button>
+        <button class="btn btn--danger" type="button" id="btn-confirm-delete">Xoá thiết bị</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-lessons" role="dialog" aria-modal="true" aria-labelledby="modal-lessons-title" aria-hidden="true">
+    <div class="modal__overlay"></div>
+    <div class="modal__dialog modal__dialog--wide">
+      <div class="modal__header">
+        <div>
+          <h2 class="modal__title" id="modal-lessons-title">Bài học</h2>
+          <p class="modal__description" id="modal-lessons-desc"></p>
+        </div>
+        <button class="icon-btn" type="button" data-modal-close aria-label="Đóng">×</button>
+      </div>
+      <div class="modal__body">
+        <div id="lessons-list"></div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--outline" type="button" data-modal-close>Đóng</button>
+      </div>
+    </div>
+  </div>
+
   <script src="../../js/api.js"></script>
   <script src="../../js/main.js" defer></script>
   <script src="../../js/ui.js" defer></script>
   <script src="../../js/modules/device-config.js" defer></script>
+  <script src="../../js/snow-bar.js" defer></script>
 </body>
 </html>

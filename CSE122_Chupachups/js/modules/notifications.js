@@ -43,7 +43,7 @@
     if (hours < 24) return hours + " giờ trước";
     var days = Math.floor(hours / 24);
     if (days < 30) return days + " ngày trước";
-    return fmtDate(iso).split(" ")[0];
+    return "hơn 1 tháng trước";
   }
   function toast(type, title, message) {
     if (window.NetWizUI && window.NetWizUI.showToast) window.NetWizUI.showToast(type, title, message);

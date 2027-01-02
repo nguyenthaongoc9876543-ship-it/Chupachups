@@ -4,7 +4,7 @@ const options = (list, first) => `<option value="">${first}</option>` + list.map
 let list = [], topologies = [], editing = null;
 
 load(head, () => Promise.all([api.get('assignments'), api.get('topologies')]), ([a, t]) => {
-  list = a; topologies = t;
+  list = a.filter((x) => x.mine); topologies = t;
   $('#content').innerHTML = head + `
     <div class="split"><section>
       <div class="toolbar">
@@ -25,7 +25,7 @@ load(head, () => Promise.all([api.get('assignments'), api.get('topologies')]), (
     draw();
   }));
   draw();
-  openForm();
+  $('#panel').hidden = true; $('#panel').parentElement.classList.add('full'); // chỉ mở khi bấm Tạo bài tập hoặc Sửa
 }, 'Danh sách bài tập chưa tải được');
 
 function draw() {
@@ -58,10 +58,11 @@ function openForm(a) {
   const v = a || { maxScore: 10 };
   const panel = $('#panel');
   panel.hidden = false;
+  panel.hidden = false;
   panel.parentElement.classList.remove('full');
   const field = (label, html) => `<label>${label}${html}</label>`;
   panel.innerHTML = `<div class="row between"><h2>${a ? 'Sửa bài tập' : 'Tạo bài tập'}</h2><button id="close" aria-label="Đóng biểu mẫu">✕</button></div>
-    <p class="muted">Thêm bài tập thực hành vào CSE122.</p>
+    <p class="muted">Thêm bài tập thực hành cho học phần của bạn.</p>
     <form id="form" novalidate>
       ${field('Tiêu đề', '<input name="title" placeholder="Nhập tiêu đề bài tập">')}
       ${field('Loại', `<select name="type">${options(TYPES, 'Chọn loại bài')}</select>`)}
@@ -98,7 +99,7 @@ async function save(e) {
     if (editing) Object.assign(editing, await api.update('assignments/' + editing.id, body));
     else list.push(await api.create('assignments', { ...body, active: true }));
     toast('Đã lưu bài tập');
-    openForm();
+    $('#panel').hidden = true; $('#panel').parentElement.classList.add('full');
     draw();
   } catch { toast('Không lưu được, hãy thử lại.'); }
 }
