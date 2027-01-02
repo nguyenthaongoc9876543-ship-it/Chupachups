@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="NetWiz - Nền tảng học Mạng máy tính — NetWiz, nền tảng học Mạng máy tính CSE122: mô phỏng gói tin, xây tô pô, tính subnet, thẻ giao thức.">
+  <meta property="og:title" content="NetWiz - Nền tảng học Mạng máy tính | CSE122">
+  <meta property="og:description" content="NetWiz - Nền tảng học Mạng máy tính — NetWiz, nền tảng học Mạng máy tính CSE122: mô phỏng gói tin, xây tô pô, tính subnet, thẻ giao thức.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NetWiz">
+  <title>NetWiz - Nền tảng học Mạng máy tính | CSE122</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/index.css" />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-badge">NW</div>
+        <span>NetWiz</span>
+      </a>
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a href="index.html" class="active">Trang chủ</a>
+        <a href="visitor-packet-preview.html">Mô phỏng mẫu</a>
+        <a href="visitor-topic-feedback.html">Góp ý chủ đề</a>
+      </nav>
+      <div class="nav-actions" style="display:flex;gap:8px;align-items:center">
+        <a href="../common/register.html" class="btn">Đăng ký</a>
+        <a href="../common/login.html" class="btn btn-primary">Đăng nhập</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="error-banner" id="errorBanner" role="alert" hidden>
+    <div class="container error-banner-inner">
+      <div class="error-banner-left">
+        <span class="error-icon" aria-hidden="true">⚠</span>
+        <div>
+          <strong>Không tải được một số nội dung trang chủ</strong>
+          <span>Kiểm tra kết nối mạng rồi thử lại. Bạn vẫn có thể xem nội dung hiện có.</span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-danger-outline" id="retryBtn">Thử lại</button>
+    </div>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="hero-pill">Nền tảng học Mạng máy tính</span>
+          <h1>Học mạng máy tính bằng cách nhìn từng <em>gói tin</em> di chuyển</h1>
+          <p class="hero-desc">
+            NetWiz giúp bạn dựng sơ đồ mạng, theo dõi gói tin qua các tầng giao thức
+            và luyện tập tính toán địa chỉ IP ngay trên trình duyệt.
+          </p>
+          <div class="hero-actions">
+            <a href="../common/login.html" class="btn btn-primary">▶ Bắt đầu mô phỏng</a>
+            <a href="visitor-packet-preview.html" class="btn btn-outline-light">Xem mô phỏng mẫu</a>
+          </div>
+          <div class="hero-stats" id="heroStats"></div>
+        </div>
+
+        <div class="hero-preview">
+<div class="preview-top"><span class="preview-title">Mô phỏng gói tin</span><span class="status-pill">Đang chạy</span></div>
+<svg viewBox="0 0 600 344" width="100%" role="img" aria-label="PC-A gửi ICMP qua SW1, R1 đến Server"><defs><clipPath id="hx"><path d="M85 40h430l70 150-60 130H80L15 190z"/></clipPath></defs><path fill="#2d68d8" d="M15 190l65 130h445l60-130v12l-60 130H80L15 202z"/><path fill="#17377a" stroke="#8fb4ff" stroke-width="1.5" d="M85 40h430l70 150-60 130H80L15 190z"/><g clip-path="url(#hx)" stroke="#5f8ae066" fill="none"><path d="M40 40l150 260M190 40l-150 260"/><path d="M80 40l150 260M230 40l-150 260"/><path d="M120 40l150 260M270 40l-150 260"/><path d="M160 40l150 260M310 40l-150 260"/><path d="M200 40l150 260M350 40l-150 260"/><path d="M240 40l150 260M390 40l-150 260"/><path d="M280 40l150 260M430 40l-150 260"/><path d="M320 40l150 260M470 40l-150 260"/><path d="M360 40l150 260M510 40l-150 260"/><path d="M400 40l150 260M550 40l-150 260"/><path d="M440 40l150 260M590 40l-150 260"/></g><g fill="none" stroke-width="5" stroke-linecap="round"><path stroke="#ffb648" d="M125 100L245 160L385 160"/><path stroke="#7f9ad6" d="M125 230L245 165"/><path stroke="#7f9ad6" stroke-dasharray="2 10" d="M400 155L510 110"/></g><g transform="translate(75 42) scale(0.85)"><ellipse cx="45" cy="88" rx="48" ry="16" fill="#0004"/><path fill="#8fbcff" d="M0 74l40-20 48 24-40 22z"/><path fill="#2453b8" d="M0 74l48 26v8L0 82z"/><path fill="#1b47a8" d="M48 100l40-22v8l-40 22z"/><path fill="#2d68d8" d="M36 55l10 5v18l-10-5z"/><path fill="#8fbcff" d="M12 4l7-4 55 30-7 4z"/><path fill="#1b47a8" d="M67 34l7-4v45l-7 4z"/><path fill="#3b78e8" d="M12 4l55 30v45L12 49z"/><path fill="#0b1d45" d="M18 14l43 24v31L18 45z"/><path stroke="#6ee7c8" stroke-width="3" d="M24 27l30 16M24 35l22 12M24 43l14 8"/></g><g transform="translate(75 176) scale(0.85)"><ellipse cx="45" cy="88" rx="48" ry="16" fill="#0004"/><path fill="#8fbcff" d="M0 74l40-20 48 24-40 22z"/><path fill="#2453b8" d="M0 74l48 26v8L0 82z"/><path fill="#1b47a8" d="M48 100l40-22v8l-40 22z"/><path fill="#2d68d8" d="M36 55l10 5v18l-10-5z"/><path fill="#8fbcff" d="M12 4l7-4 55 30-7 4z"/><path fill="#1b47a8" d="M67 34l7-4v45l-7 4z"/><path fill="#3b78e8" d="M12 4l55 30v45L12 49z"/><path fill="#0b1d45" d="M18 14l43 24v31L18 45z"/><path stroke="#6ee7c8" stroke-width="3" d="M24 27l30 16M24 35l22 12M24 43l14 8"/></g><g transform="translate(188 112) scale(0.9)"><ellipse cx="65" cy="82" rx="72" ry="20" fill="#0004"/><path fill="#8fbcff" d="M0 30L50 4l82 44-50 27z"/><path fill="#3b78e8" d="M0 30l82 45v27L0 57z"/><path fill="#1b47a8" d="M82 75l50-27v27l-50 27z"/><path fill="#0b1d45" d="M7 40.0l8 4v10l-8-4z"/><path fill="#ffb648" d="M19 46.5l8 4v10l-8-4z"/><path fill="#0b1d45" d="M31 53.0l8 4v10l-8-4z"/><path fill="#0b1d45" d="M43 59.5l8 4v10l-8-4z"/><path fill="#0b1d45" d="M55 66.0l8 4v10l-8-4z"/><path fill="#0b1d45" d="M67 72.5l8 4v10l-8-4z"/><path fill="none" stroke="#0b1d45" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M38 30l48 25M76 56l10-1-3-9M94 47L46 22M56 21l-10 1 3 9"/></g><g transform="translate(338 120) scale(0.85)"><ellipse cx="60" cy="68" rx="66" ry="20" fill="#0004"/><path fill="#2d68d8" d="M0 30v26c0 37 120 37 120 0V30z"/><path fill="#1b47a8" d="M60 58v26c36 0 60-12 60-28V30c0 16-24 28-60 28z"/><ellipse cx="60" cy="30" rx="60" ry="28" fill="#8fbcff"/><path fill="none" stroke="#0b1d45" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M22 17l24 9M36 18l10 8-13 2M98 43l-24-9M84 42l-10-8 13-2M52 36L32 47M32 39v8h13M68 24l20-11M88 21v-8H75"/></g><g transform="translate(478 45) scale(0.95)"><ellipse cx="40" cy="122" rx="48" ry="14" fill="#0004"/><path fill="#8fbcff" d="M0 20L40 0l40 22-40 20z"/><path fill="#3b78e8" d="M0 20l40 22v90L0 110z"/><path fill="#1b47a8" d="M40 42l40-20v90l-40 20z"/><path stroke="#0b1d45" stroke-width="6" d="M7 42l24 13"/><circle cx="35" cy="59" r="2.5" fill="#6ee7c8"/><path stroke="#0b1d45" stroke-width="6" d="M7 60l24 13"/><circle cx="35" cy="77" r="2.5" fill="#6ee7c8"/><path stroke="#0b1d45" stroke-width="6" d="M7 78l24 13"/><circle cx="35" cy="95" r="2.5" fill="#6ee7c8"/><path stroke="#0b1d45" stroke-width="6" d="M7 96l24 13"/><circle cx="35" cy="113" r="2.5" fill="#6ee7c8"/></g><circle cx="318" cy="156" r="24" fill="#ffb64855"/><path fill="#ffe1a8" d="M318 140l17 9-17 9-17-9z"/><path fill="#f0a93b" d="M301 149l17 9v18l-17-9z"/><path fill="#c9860f" d="M335 149l-17 9v18l17-9z"/><g font-size="12" font-weight="700" fill="#0b1d45" text-anchor="middle"><rect x="165" y="6" width="300" height="28" rx="8" fill="#fff"/><rect x="165" y="6" width="74" height="28" rx="8" fill="#dce9ff"/><rect x="387" y="6" width="78" height="28" rx="8" fill="#ffd991"/><text x="202" y="25">Ethernet</text><text x="313" y="25">IP 192.168.10.10 → 10.0.0.10</text><text x="426" y="25">ICMP Echo</text></g><g text-anchor="middle" font-size="13"><text x="115" y="152" fill="#fff" font-weight="700">PC-A</text><text x="115" y="168" fill="#b7c8ee">192.168.10.10</text></g><g text-anchor="middle" font-size="13"><text x="115" y="286" fill="#fff" font-weight="700">PC-B</text><text x="115" y="302" fill="#b7c8ee">192.168.10.11</text></g><g text-anchor="middle" font-size="13"><text x="250" y="234" fill="#fff" font-weight="700">SW1</text><text x="250" y="250" fill="#b7c8ee">L2 Switch</text></g><g text-anchor="middle" font-size="13"><text x="389" y="214" fill="#fff" font-weight="700">R1</text><text x="389" y="230" fill="#b7c8ee">10.0.0.1</text></g><g text-anchor="middle" font-size="13"><text x="516" y="188" fill="#fff" font-weight="700">Server</text><text x="516" y="204" fill="#b7c8ee">10.0.0.10</text></g></svg>
+<ol class="hop-bar"><li class="done">1. PC-A gửi</li><li class="done">2. Đến SW1</li><li class="now">3. SW1 → R1</li><li class="">4. R1 định tuyến</li><li class="">5. Đến Server</li></ol>
+<div class="hop-info"><div><b>Nhật ký</b><p><time>12:04:30</time> PC-A gửi ICMP Echo</p><p><time>12:04:30</time> SW1 đọc MAC đích</p><p class="hl"><time>12:04:31</time> SW1 chuyển frame ra Fa0/2</p></div><div><b>Bảng định tuyến R1</b><p class="rt "><span>192.168.10.0/24</span><span>Gi0/0</span></p><p class="rt hl"><span>10.0.0.0/24</span><span>Gi0/1</span></p><p class="rt "><span>Loại tuyến</span><span>kết nối trực tiếp</span></p></div></div>
+</div>
+</div>
+</section>
+
+<div id="mainSections">
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Mọi công cụ bạn cần để học mạng máy tính</h2>
+            <p>Ba công cụ tương tác bám sát nội dung học phần, dùng được ngay không cần cài đặt.</p>
+          </div>
+          <div class="t3-grid">
+<article class="t3"><div class="t3-art"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMTE1Ij48cGF0aCBzdHJva2U9IiM3ZjlhZDYiIHN0cm9rZS13aWR0aD0iNCIgZD0iTTcwIDgwTDMwMCA2NSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1IDIpIHNjYWxlKDEpIj48ZWxsaXBzZSBjeD0iNDUiIGN5PSI4OCIgcng9IjQ4IiByeT0iMTYiIGZpbGw9IiMwMDA0Ii8+PHBhdGggZmlsbD0iIzhmYmNmZiIgZD0iTTAgNzRsNDAtMjAgNDggMjQtNDAgMjJ6Ii8+PHBhdGggZmlsbD0iIzI0NTNiOCIgZD0iTTAgNzRsNDggMjZ2OEwwIDgyeiIvPjxwYXRoIGZpbGw9IiMxYjQ3YTgiIGQ9Ik00OCAxMDBsNDAtMjJ2OGwtNDAgMjJ6Ii8+PHBhdGggZmlsbD0iIzJkNjhkOCIgZD0iTTM2IDU1bDEwIDV2MThsLTEwLTV6Ii8+PHBhdGggZmlsbD0iIzhmYmNmZiIgZD0iTTEyIDRsNy00IDU1IDMwLTcgNHoiLz48cGF0aCBmaWxsPSIjMWI0N2E4IiBkPSJNNjcgMzRsNy00djQ1bC03IDR6Ii8+PHBhdGggZmlsbD0iIzNiNzhlOCIgZD0iTTEyIDRsNTUgMzB2NDVMMTIgNDl6Ii8+PHBhdGggZmlsbD0iIzBiMWQ0NSIgZD0iTTE4IDE0bDQzIDI0djMxTDE4IDQ1eiIvPjxwYXRoIHN0cm9rZT0iIzZlZTdjOCIgc3Ryb2tlLXdpZHRoPSIzIiBkPSJNMjQgMjdsMzAgMTZNMjQgMzVsMjIgMTJNMjQgNDNsMTQgOCIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjUgNikgc2NhbGUoMSkiPjxlbGxpcHNlIGN4PSI2NSIgY3k9IjgyIiByeD0iNzIiIHJ5PSIyMCIgZmlsbD0iIzAwMDQiLz48cGF0aCBmaWxsPSIjOGZiY2ZmIiBkPSJNMCAzMEw1MCA0bDgyIDQ0LTUwIDI3eiIvPjxwYXRoIGZpbGw9IiMzYjc4ZTgiIGQ9Ik0wIDMwbDgyIDQ1djI3TDAgNTd6Ii8+PHBhdGggZmlsbD0iIzFiNDdhOCIgZD0iTTgyIDc1bDUwLTI3djI3bC01MCAyN3oiLz48cGF0aCBmaWxsPSIjMGIxZDQ1IiBkPSJNNyA0MC4wbDggNHYxMGwtOC00eiIvPjxwYXRoIGZpbGw9IiNmZmI2NDgiIGQ9Ik0xOSA0Ni41bDggNHYxMGwtOC00eiIvPjxwYXRoIGZpbGw9IiMwYjFkNDUiIGQ9Ik0zMSA1My4wbDggNHYxMGwtOC00eiIvPjxwYXRoIGZpbGw9IiMwYjFkNDUiIGQ9Ik00MyA1OS41bDggNHYxMGwtOC00eiIvPjxwYXRoIGZpbGw9IiMwYjFkNDUiIGQ9Ik01NSA2Ni4wbDggNHYxMGwtOC00eiIvPjxwYXRoIGZpbGw9IiMwYjFkNDUiIGQ9Ik02NyA3Mi41bDggNHYxMGwtOC00eiIvPjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBiMWQ0NSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik0zOCAzMGw0OCAyNU03NiA1NmwxMC0xLTMtOU05NCA0N0w0NiAyMk01NiAyMWwtMTAgMSAzIDkiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjcwIDIyKSBzY2FsZSgxKSI+PGVsbGlwc2UgY3g9IjYwIiBjeT0iNjgiIHJ4PSI2NiIgcnk9IjIwIiBmaWxsPSIjMDAwNCIvPjxwYXRoIGZpbGw9IiMyZDY4ZDgiIGQ9Ik0wIDMwdjI2YzAgMzcgMTIwIDM3IDEyMCAwVjMweiIvPjxwYXRoIGZpbGw9IiMxYjQ3YTgiIGQ9Ik02MCA1OHYyNmMzNiAwIDYwLTEyIDYwLTI4VjMwYzAgMTYtMjQgMjgtNjAgMjh6Ii8+PGVsbGlwc2UgY3g9IjYwIiBjeT0iMzAiIHJ4PSI2MCIgcnk9IjI4IiBmaWxsPSIjOGZiY2ZmIi8+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGIxZDQ1IiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZD0iTTIyIDE3bDI0IDlNMzYgMThsMTAgOC0xMyAyTTk4IDQzbC0yNC05TTg0IDQybC0xMC04IDEzLTJNNTIgMzZMMzIgNDdNMzIgMzl2OGgxM002OCAyNGwyMC0xMU04OCAyMXYtOEg3NSIvPjwvZz48L3N2Zz4=" alt=""></div><div class="t3-body"><h3>Xây topo mạng</h3><p>Kéo thả PC, Switch, Router, Server; cấu hình IP, subnet mask và gateway cho từng thiết bị.</p><a href="../student/topology-editor.html">Tìm hiểu thêm →</a></div></article>
+<article class="t3"><div class="t3-art"><span class="pk-box">Ethernet</span><span class="pk-box">IP</span><span class="pk-box">ICMP</span></div><div class="t3-body"><h3>Mô phỏng gói tin</h3><p>Quan sát gói tin đi qua từng tầng, xem header và bảng định tuyến theo thời gian thực.</p><a href="../student/packet-sim.html">Tìm hiểu thêm →</a></div></article>
+<article class="t3"><div class="t3-art"><div><div class="sub">192.168.10.0<em>/26</em></div><div class="bits" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div><div class="t3-body"><h3>Bài tập tính toán</h3><p>Luyện chia mạng con, tính broadcast và dải host hợp lệ với chấm điểm tức thì.</p><a href="../student/network-calculation.html">Tìm hiểu thêm →</a></div></article>
+</div>
+<div hidden><div class="tools-grid" id="toolsGrid"></div>
+          <div class="tools-grid" id="toolsSkeleton" hidden></div></div>
+        </div>
+      </section>
+
+      <section class="section journey"><div class="container"><h2>Bên trong một gói tin, qua từng chặng</h2><p>IP nguồn và đích giữ nguyên suốt đường đi, còn header Ethernet được thay khi qua router.</p><ol><li class=""><svg viewBox="0 0 190 108" width="100%" style="max-width:190px" aria-hidden="true"><path fill="#3b78e8" d="M4 72l46 23v9L4 81z"/><path fill="#2453b8" d="M50 95l46-23v9l-46 23z"/><path fill="#8fbcff" d="M50 49l46 23-46 23L4 72z"/><path fill="#b9c9ea" d="M4 50l46 23v9L4 59z"/><path fill="#9db0d8" d="M50 73l46-23v9l-46 23z"/><path fill="#e8f0ff" d="M50 27l46 23-46 23L4 50z"/><path fill="#f0ad3e" d="M4 28l46 23v9L4 37z"/><path fill="#c9860f" d="M50 51l46-23v9l-46 23z"/><path fill="#ffd991" d="M50 5l46 23-46 23L4 28z"/><path stroke="#ffd991" d="M96 30h8"/><text x="107" y="34" font-size="12" font-weight="700" fill="#ffd991">ICMP</text><path stroke="#e8f0ff" d="M96 54h8"/><text x="107" y="58" font-size="12" font-weight="700" fill="#e8f0ff">IP</text><path stroke="#9cc3ff" d="M96 80h8"/><text x="107" y="84" font-size="12" font-weight="700" fill="#9cc3ff">Ethernet</text></svg><span>1</span><h3>PC-A đóng gói</h3><p>Bọc ICMP trong IP, rồi trong frame Ethernet gửi tới gateway.</p></li><li class=""><svg viewBox="0 0 190 108" width="100%" style="max-width:190px" aria-hidden="true"><path fill="#3b78e8" d="M4 72l46 23v9L4 81z"/><path fill="#2453b8" d="M50 95l46-23v9l-46 23z"/><path fill="#8fbcff" d="M50 49l46 23-46 23L4 72z"/><path fill="#b9c9ea" d="M4 50l46 23v9L4 59z"/><path fill="#9db0d8" d="M50 73l46-23v9l-46 23z"/><path fill="#e8f0ff" d="M50 27l46 23-46 23L4 50z"/><path fill="#f0ad3e" d="M4 28l46 23v9L4 37z"/><path fill="#c9860f" d="M50 51l46-23v9l-46 23z"/><path fill="#ffd991" d="M50 5l46 23-46 23L4 28z"/><path stroke="#ffd991" d="M96 30h8"/><text x="107" y="34" font-size="12" font-weight="700" fill="#ffd991">ICMP</text><path stroke="#e8f0ff" d="M96 54h8"/><text x="107" y="58" font-size="12" font-weight="700" fill="#e8f0ff">IP</text><path stroke="#9cc3ff" d="M96 80h8"/><text x="107" y="84" font-size="12" font-weight="700" fill="#9cc3ff">Ethernet</text></svg><span>2</span><h3>SW1 nhận frame</h3><p>Switch đọc địa chỉ MAC đích, không mở phần IP.</p></li><li class="now"><svg viewBox="0 0 190 108" width="100%" style="max-width:190px" aria-hidden="true"><path fill="#3b78e8" d="M4 72l46 23v9L4 81z"/><path fill="#2453b8" d="M50 95l46-23v9l-46 23z"/><path fill="#8fbcff" d="M50 49l46 23-46 23L4 72z"/><path fill="#b9c9ea" d="M4 50l46 23v9L4 59z"/><path fill="#9db0d8" d="M50 73l46-23v9l-46 23z"/><path fill="#e8f0ff" d="M50 27l46 23-46 23L4 50z"/><path fill="#f0ad3e" d="M4 28l46 23v9L4 37z"/><path fill="#c9860f" d="M50 51l46-23v9l-46 23z"/><path fill="#ffd991" d="M50 5l46 23-46 23L4 28z"/><path stroke="#ffd991" d="M96 30h8"/><text x="107" y="34" font-size="12" font-weight="700" fill="#ffd991">ICMP</text><path stroke="#e8f0ff" d="M96 54h8"/><text x="107" y="58" font-size="12" font-weight="700" fill="#e8f0ff">IP</text><path stroke="#9cc3ff" d="M96 80h8"/><text x="107" y="84" font-size="12" font-weight="700" fill="#9cc3ff">Ethernet</text></svg><span>3</span><h3>Chuyển ra Fa0/2</h3><p>Frame đi tiếp về phía R1 mà không bị thay đổi.</p></li><li class=""><svg viewBox="0 0 190 108" width="100%" style="max-width:190px" aria-hidden="true"><path fill="#2fbf92" d="M4 72l46 23v9L4 81z"/><path fill="#1b9a74" d="M50 95l46-23v9l-46 23z"/><path fill="#86efcb" d="M50 49l46 23-46 23L4 72z"/><path fill="#b9c9ea" d="M4 50l46 23v9L4 59z"/><path fill="#9db0d8" d="M50 73l46-23v9l-46 23z"/><path fill="#e8f0ff" d="M50 27l46 23-46 23L4 50z"/><path fill="#f0ad3e" d="M4 28l46 23v9L4 37z"/><path fill="#c9860f" d="M50 51l46-23v9l-46 23z"/><path fill="#ffd991" d="M50 5l46 23-46 23L4 28z"/><path stroke="#ffd991" d="M96 30h8"/><text x="107" y="34" font-size="12" font-weight="700" fill="#ffd991">ICMP</text><path stroke="#e8f0ff" d="M96 54h8"/><text x="107" y="58" font-size="12" font-weight="700" fill="#e8f0ff">IP</text><path stroke="#86efcb" d="M96 80h8"/><text x="107" y="84" font-size="12" font-weight="700" fill="#86efcb">Ethernet mới</text></svg><span>4</span><h3>R1 định tuyến</h3><p>Giảm TTL và thay header Ethernet cho chặng kế tiếp.</p></li><li class=""><svg viewBox="0 0 190 108" width="100%" style="max-width:190px" aria-hidden="true"><path fill="#2fbf92" d="M4 72l46 23v9L4 81z"/><path fill="#1b9a74" d="M50 95l46-23v9l-46 23z"/><path fill="#86efcb" d="M50 49l46 23-46 23L4 72z"/><path fill="#b9c9ea" d="M4 50l46 23v9L4 59z"/><path fill="#9db0d8" d="M50 73l46-23v9l-46 23z"/><path fill="#e8f0ff" d="M50 27l46 23-46 23L4 50z"/><path fill="#f0ad3e" d="M4 28l46 23v9L4 37z"/><path fill="#c9860f" d="M50 51l46-23v9l-46 23z"/><path fill="#ffd991" d="M50 5l46 23-46 23L4 28z"/><path stroke="#ffd991" d="M96 30h8"/><text x="107" y="34" font-size="12" font-weight="700" fill="#ffd991">ICMP</text><path stroke="#e8f0ff" d="M96 54h8"/><text x="107" y="58" font-size="12" font-weight="700" fill="#e8f0ff">IP</text><path stroke="#86efcb" d="M96 80h8"/><text x="107" y="84" font-size="12" font-weight="700" fill="#86efcb">Ethernet mới</text></svg><span>5</span><h3>Server nhận</h3><p>Mở từng lớp và gửi Echo Reply trở lại PC-A.</p></li></ol></div></section>
+<section class="section"><div class="container"><div class="card quiz"><div><h2>Thử một bài chia subnet</h2><p>Mạng 192.168.10.0/24 được chia thành các mạng con /26. Với mạng con đầu tiên, địa chỉ broadcast là gì?</p><p id="quizBtns"><button type="button" class="btn">192.168.10.62</button><button type="button" class="btn">192.168.10.63</button><button type="button" class="btn">192.168.10.64</button></p><p id="quizResult" aria-live="polite"></p></div><div class="nets"><div><b>.0 – .63</b>Mạng con 1</div><div><b>.64 – .127</b>Mạng con 2</div><div><b>.128 – .191</b>Mạng con 3</div><div><b>.192 – .255</b>Mạng con 4</div></div></div></div></section>
+
+<section class="section section-topics" id="topics">
+        <div class="container">
+          <div class="section-head"><h2>Chủ đề phổ biến</h2></div>
+          <div class="topics-grid" id="topicsGrid"></div>
+          <div class="topics-grid" id="topicsSkeleton" hidden></div>
+          <div class="empty-box" id="topicsEmpty" hidden>
+            <strong>Chưa có chủ đề phổ biến</strong>
+            <p>Các chủ đề phổ biến sẽ xuất hiện tại đây.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-cta">
+        <div class="container">
+          <div class="cta-card">
+            <h2>Sẵn sàng gửi gói tin đầu tiên?</h2>
+            <p>Mở một sơ đồ mẫu và theo dõi từng bước ngay trên trình duyệt.</p>
+            <a href="../common/login.html" class="btn btn-primary">▶ Bắt đầu mô phỏng</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div id="errorSpacer" hidden style="min-height: 280px; background: #f8fafc;"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="brand brand-light">
+        <div class="brand-badge">NW</div>
+        <span>NetWiz</span>
+      </div>
+      <nav class="foot-links" aria-label="Liên kết cuối trang"><a href="index.html">Trang chủ</a><a href="visitor-packet-preview.html">Mô phỏng mẫu</a><a href="visitor-topic-feedback.html">Góp ý chủ đề</a></nav>
+    </div>
+  </footer>
+
+<script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/modules/index.js"></script>
+  <script src="../../js/modules/visitor-nav.js"></script>
+  <script src="../../js/snow-bar.js" defer></script>
+<script>if (location.protocol === "file:") document.body.insertAdjacentHTML("afterbegin", "<p role=\"alert\" style=\"background:#fff1d9;color:#7a4b00;padding:12px;text-align:center;font-weight:700\">Trang đang mở trực tiếp từ file nên không đọc được db.json. Hãy chạy chay-web.bat hoặc Live Server.</p>");</script>
+<style>
+  .hop-info time{color:#5eead4;font-weight:700;margin-right:6px}
+  .hop-info .rt{display:flex;justify-content:space-between;gap:8px}
+  .tool-card .tool-icon{width:auto;height:114px;margin:-24px -24px 20px;display:flex;align-items:center;justify-content:center;gap:3px;background:#eaf1fd;border-radius:12px 12px 0 0;color:#0b1b45}
+  .tool-icon img{height:96px}
+  .pk-box{padding:14px 24px;border:2px solid #fff;border-radius:7px;font-weight:700;font-size:13px;background:#dce8ff}
+  .pk-box+.pk-box{background:#bfd4ff}.pk-box+.pk-box+.pk-box{background:#ffd98f}
+  .sub{text-align:center;font-weight:800;font-size:17px}.sub em{font-style:normal;color:#1d5fe0}
+  .bits{display:flex;gap:2px;margin-top:10px}.bits i{width:5px;height:16px;background:#2f6fed}
+  .bits i:nth-child(8n):not(:last-child){margin-right:6px}.bits i:nth-child(n+27){background:#fff;border:1px solid #9db8ee}
+  body .tool-card::before{display:none !important}
+  @media(min-width:1100px){.journey li span{position:relative}.journey li:not(:last-child) span::after{content:"";position:absolute;left:38px;top:13px;width:125px;border-top:2px dashed #4f6fc4}}
+  .section-topics #topicsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .section-topics .lesson:nth-child(n+5){display:none}
+  .section-topics .lesson p{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  @media(max-width:700px){.section-topics #topicsGrid{grid-template-columns:1fr}.tool-icon img{height:80px}}
+  .foot-links{display:flex;gap:28px;flex-wrap:wrap}.foot-links a{color:#c7d6f5;font-size:13px}
+  .t3-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:24px}
+  .t3{background:#fff;color:#0b1b45;border:1px solid #e3ebfa;border-radius:14px;overflow:hidden;box-shadow:0 5px 0 #d5e0f7,0 14px 28px rgba(15,42,99,.08);display:flex;flex-direction:column}
+  .t3-art{height:114px;display:flex;align-items:center;justify-content:center;gap:3px;background:#eaf1fd}
+  .t3-art img{height:96px;max-width:92%}
+  .t3-body{padding:20px}.t3 h3{margin:0 0 8px;font-size:16px}.t3 p{margin:0 0 16px;font-size:13px;line-height:1.7;color:#5b6b8c}.t3 a{font-size:13px;font-weight:700;color:#1d5fe0;text-decoration:none}
+</style>
+
+</body>
+</html>
