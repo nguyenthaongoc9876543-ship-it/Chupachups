@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Góp ý chủ đề - NetWiz — NetWiz, nền tảng học Mạng máy tính CSE122: mô phỏng gói tin, xây tô pô, tính subnet, thẻ giao thức.">
+  <meta property="og:title" content="Góp ý chủ đề - NetWiz | CSE122">
+  <meta property="og:description" content="Góp ý chủ đề - NetWiz — NetWiz, nền tảng học Mạng máy tính CSE122: mô phỏng gói tin, xây tô pô, tính subnet, thẻ giao thức.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NetWiz">
+  <title>Góp ý chủ đề - NetWiz | CSE122</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/visitor-topic-feedback.css" />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+body .navbar .container,body main .container{max-width:1160px}
+body .page-head{background:url(../../assets/icons/iso-gopy.svg) right max(16px,calc(50vw - 556px)) center/min(360px,34%) no-repeat,linear-gradient(100deg,#e4f3ff,#bfdcff 60%,#cdf3ee);padding-inline:max(16px,calc(50vw - 556px));padding-block:40px 72px;margin-bottom:0}
+body .page-head .flow{margin:20px 0 0;font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+body #normalState,body #loadingState{position:relative;margin-top:-48px}
+body .list-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+body .list-header .filters{display:flex;gap:4px;background:#eef2fb;padding:4px;border-radius:10px;margin:0}
+body .list-header .filters button{border:0;background:transparent;box-shadow:none;font-size:13px;padding:7px 14px;border-radius:8px}
+body .list-header .filters button.on{background:#1677ff;color:#fff}
+body .cats button{justify-content:flex-start;text-align:left;padding-left:16px}
+body .topic-item .status-badge{grid-column:2;grid-row:1;align-self:end;justify-self:start;margin:0 0 -5px 274px;background:none;padding:0}
+body .topic-item .topic-meta{grid-column:2;grid-row:1}
+body .topic-item .vote{grid-column:3;grid-row:1}
+body .topic-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:18px;align-items:center}
+body .form-feedback[hidden]{display:none}
+.note{margin:14px 0 0;text-align:center;font-size:12.5px;color:#6b7a99}
+@media(max-width:700px){body .page-head{background:linear-gradient(100deg,#e4f3ff,#bfdcff)}body .topic-item .status-badge{grid-row:2;margin:6px 0 0}}
+/* cỡ chữ và tỉ lệ theo ảnh mẫu */
+body .page-head h1{font-size:36px}body .page-head p{font-size:16px}
+@media(min-width:1000px){body #normalState:not([hidden]){grid-template-columns:438px minmax(0,1fr);gap:22px}}
+body #normalState .card{padding:26px}
+body .form-card h2,body .list-header h2{font-size:19px}
+body .field label{font-size:14px}body #topicDesc{height:128px;resize:none}
+body .cats button{font-size:14px}
+body .topic-item{min-height:96px}
+body .topic-item .topic-meta strong{font-size:16px}body .topic-item .topic-meta span{font-size:14px}body .topic-item .topic-meta em{font-size:12px}
+body .topic-item .avatar{width:46px;height:46px;font-size:14px}
+body .topic-item .vote{width:66px;padding-inline:4px;white-space:nowrap;font-size:13px}
+body #normalState:not([hidden]){align-items:start}body #normalState .form-card form{min-height:0;height:auto}body #normalState .submit-btn{margin-top:8px}
+body .topic-item .status-badge{font-size:12px}
+</style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-badge">NW</div>
+        <span>NetWiz</span>
+      </a>
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a href="index.html">Trang chủ</a>
+        <a href="visitor-packet-preview.html">Mô phỏng mẫu</a>
+        <a href="visitor-topic-feedback.html" class="active">Góp ý chủ đề</a>
+      </nav>
+      <div class="nav-actions" style="display:flex;gap:8px;align-items:center">
+        <a href="../common/register.html" class="btn">Đăng ký</a>
+        <a href="../common/login.html" class="btn btn-primary">Đăng nhập</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="error-banner" id="errorBanner" role="alert" hidden>
+    <div class="container error-banner-inner">
+      <div class="error-banner-left">
+        <span class="error-icon" aria-hidden="true">⚠</span>
+        <div>
+          <strong>Không thể gửi hoặc tải danh sách góp ý</strong>
+          <span>Máy chủ tạm thời không phản hồi. Nội dung bạn nhập vẫn được giữ lại, hãy thử lại sau ít phút.</span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-danger-outline" id="retryBtn">Thử lại</button>
+    </div>
+  </div>
+
+  <main class="page-main">
+    <div class="container">
+      <div class="page-head">
+        <h1>Góp ý chủ đề</h1>
+        <p>Đề xuất chủ đề hoặc giao thức bạn muốn NetWiz bổ sung. Giảng viên xem xét mỗi tuần.</p>
+
+      <div class="flow"><span>1. Bạn gửi</span> → <span>2. Giảng viên xem xét</span> → <span>3. NetWiz bổ sung</span></div>
+      </div>
+
+      <section class="card empty-card" id="emptyState" hidden>
+        <h2>Chưa có chủ đề nào được góp ý</h2>
+        <p>Hãy là người đầu tiên đề xuất chủ đề hoặc giao thức bạn muốn NetWiz bổ sung.</p>
+        <button type="button" class="btn btn-primary" id="firstProposalBtn">Gửi đề xuất đầu tiên</button>
+      </section>
+
+      <section class="topic-grid" id="loadingState" hidden aria-label="Đang tải danh sách góp ý">
+        <div class="card form-card is-skeleton"></div>
+        <div class="card list-card is-skeleton"></div>
+      </section>
+<section class="topic-grid" id="normalState">
+        <div class="card form-card">
+          <h2>Đề xuất chủ đề mới</h2>
+          <form id="proposalForm" novalidate>
+            <div class="field">
+              <label for="topicTitle">Tên chủ đề / giao thức</label>
+              <input type="text" id="topicTitle" name="topicTitle" placeholder="Ví dụ: BGP, IPv6, QUIC" required />
+            </div>
+            <div class="field">
+              <label for="topicCategory">Phân loại</label>
+              <select id="topicCategory" name="topicCategory" hidden><option value=""></option><option>Giao diện</option><option>Tính năng</option><option>Bài học</option><option>Giao thức</option></select>
+<div class="cats"><button type="button" aria-pressed="false">Giao diện</button><button type="button" aria-pressed="false">Tính năng</button><button type="button" aria-pressed="false">Bài học</button><button type="button" aria-pressed="false">Giao thức</button></div>
+            </div>
+            <div class="field">
+              <label for="topicDesc">Mô tả chi tiết</label>
+              <textarea id="topicDesc" name="topicDesc" rows="6" maxlength="500" placeholder="Bạn muốn học điều gì về chủ đề này?"></textarea><small id="descCount">0 / 500</small>
+            </div>
+            <div class="form-feedback" id="formFeedback" role="status" aria-live="polite" hidden></div>
+            <button type="submit" class="btn btn-primary submit-btn" id="submitBtn">Gửi đề xuất</button>
+            <p class="note">Đề xuất mới sẽ hiện trong danh sách với trạng thái “Đang xem xét”.</p>
+          </form>
+        </div>
+
+        <aside class="card list-card">
+          <div class="list-header">
+            <h2>Chủ đề đã góp ý</h2>
+            <span class="topic-count" id="topicCount" hidden></span>
+          <div class="filters"><button type="button" data-f="" class="on">Tất cả</button><button type="button" data-f="review">Đang xem xét</button><button type="button" data-f="added">Đã bổ sung</button></div>
+          </div>
+<input type="search" id="topicSearch" placeholder="Tìm theo tên chủ đề" aria-label="Tìm theo tên chủ đề">
+<ul class="topic-list" id="topicList"></ul>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+<script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/modules/visitor-topic-feedback.js"></script>
+  <script src="../../js/modules/visitor-nav.js"></script>
+  <script src="../../js/snow-bar.js" defer></script>
+<script>if (location.protocol === "file:") document.body.insertAdjacentHTML("afterbegin", "<p role=\"alert\" style=\"background:#fff1d9;color:#7a4b00;padding:12px;text-align:center;font-weight:700\">Trang đang mở trực tiếp từ file nên không đọc được db.json. Hãy chạy chay-web.bat hoặc Live Server.</p>");</script>
+<script>
+// Theo ảnh mẫu: người đầu danh sách viết tắt là VH
+(() => {
+  const list = document.getElementById('topicList');
+  const fix = () => list.querySelectorAll('.topic-item').forEach(li => {
+    const a = li.querySelector('.avatar');
+    if (li.textContent.includes('Vũ Quang Huy') && a.textContent !== 'VH') a.textContent = 'VH';
+  });
+  new MutationObserver(fix).observe(list, { childList: true });
+  fix();
+})();
+</script>
+</body>
+</html>
