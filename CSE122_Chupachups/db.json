@@ -9510,10 +9510,420 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "Tầng liên kết truyền khung giữa các nút kề nhau.\n• Ethernet dùng địa chỉ MAC 48 bit.\n• CSMA/CD: nghe trước khi phát, phát hiện đụng độ thì dừng và phát lại.\n• MTU Ethernet thường là 1500 byte."
+          "id": "ethernet-frame",
+          "type": "interactive",
+          "kind": "eth-frame",
+          "eyebrow": "PHẦN 1 · 5.1.1",
+          "toc": "1. Khung Ethernet",
+          "title": "Chức năng tầng liên kết & Khung Ethernet (Frame)",
+          "intro": "Tầng liên kết đóng gói dữ liệu tầng trên thành **khung Ethernet II** để chuyển qua từng chặng giữa các nút kề nhau. Bấm vào từng ô trong dải để xem kích thước (byte) và vai trò của từng trường.",
+          "footnote": "Khung Ethernet II dài **64 – 1518 byte** (không tính Preamble 8 byte): 14 byte header + 46–1500 byte payload + 4 byte FCS.",
+          "fields": [
+            {
+              "id": "preamble",
+              "name": "Preamble",
+              "sub": "+ SFD · 8 B",
+              "flex": 9,
+              "size": "8 byte",
+              "tone": "purple",
+              "desc": "7 byte 10101010 lặp lại + 1 byte SFD (10101011) giúp máy nhận **đồng bộ nhịp** trước khi đọc khung. Preamble không tính vào kích thước frame.",
+              "example": "Chuỗi bit đồng bộ 10101010 … rồi SFD 10101011"
+            },
+            {
+              "id": "dest-mac",
+              "name": "Dest MAC",
+              "sub": "6 B",
+              "flex": 7,
+              "size": "6 byte (48 bit)",
+              "tone": "blue",
+              "desc": "Địa chỉ MAC của máy nhận khung. Nếu là khung quảng bá thì dùng FF:FF:FF:FF:FF:FF.",
+              "example": "BB:00:00:00:00:0B"
+            },
+            {
+              "id": "src-mac",
+              "name": "Src MAC",
+              "sub": "6 B",
+              "flex": 7,
+              "size": "6 byte (48 bit)",
+              "tone": "blue",
+              "desc": "Địa chỉ MAC của máy gửi khung — switch dùng trường này để học bảng MAC theo cổng.",
+              "example": "AA:00:00:00:00:0A"
+            },
+            {
+              "id": "type",
+              "name": "Type",
+              "sub": "2 B",
+              "flex": 4,
+              "size": "2 byte",
+              "tone": "amber",
+              "desc": "Cho máy nhận biết dữ liệu bên trong là giao thức tầng trên nào.",
+              "example": "0x0800 = IPv4 · 0x0806 = ARP · 0x86DD = IPv6"
+            },
+            {
+              "id": "payload",
+              "name": "Payload / MTU",
+              "sub": "46–1500 B",
+              "flex": 30,
+              "size": "46 – 1500 byte",
+              "tone": "green",
+              "desc": "Dữ liệu của tầng trên (thường là gói IP). Tối thiểu **46 byte** (nếu ngắn hơn phải đệm pad cho đủ), tối đa **1500 byte** — chính là MTU Ethernet.",
+              "example": "Gói IP 40 byte được đệm thêm 6 byte cho đủ 46 byte."
+            },
+            {
+              "id": "fcs",
+              "name": "FCS / CRC",
+              "sub": "4 B",
+              "flex": 5,
+              "size": "4 byte",
+              "tone": "amber",
+              "desc": "**Frame Check Sequence**: mã CRC-32 tính trên toàn bộ khung (trừ Preamble). Máy nhận tính lại CRC; nếu lệch thì bỏ khung lỗi.",
+              "example": "CRC-32 theo đa thức IEEE 802.3"
+            }
+          ]
+        },
+        {
+          "id": "mac-vs-ip",
+          "type": "table",
+          "eyebrow": "PHẦN 2 · 5.1.2",
+          "toc": "2. MAC 48 bit vs IP 32 bit",
+          "title": "Địa chỉ MAC (48 bit) vs Địa chỉ IP (32 bit)",
+          "intro": "Hai loại địa chỉ làm hai việc khác nhau: **MAC** nhận diện nút trong một mạng LAN, còn **IP** nhận diện máy giữa các mạng với nhau.",
+          "columns": [
+            "Tiêu chí",
+            "Địa chỉ MAC",
+            "Địa chỉ IP"
+          ],
+          "rows": [
+            [
+              "Độ dài",
+              "48 bit (6 byte)",
+              "32 bit (4 byte) — IPv4; IPv6: 128 bit"
+            ],
+            [
+              "Dạng biểu diễn",
+              "Hex từng cặp: 00:1A:2B:00:00:01",
+              "Thập phân chấm: 192.168.1.10"
+            ],
+            [
+              "Phạm vi hoạt động",
+              {
+                "text": "Trong 1 mạng LAN (cùng miền quảng bá)",
+                "tone": "blue"
+              },
+              {
+                "text": "Giữa các mạng — end-to-end",
+                "tone": "amber"
+              }
+            ],
+            [
+              "Tính chất cố định/thay đổi",
+              "Gắn cố định với card mạng do nhà sản xuất gán",
+              "Thay đổi theo mạng — gán bởi quản trị viên hoặc DHCP"
+            ],
+            [
+              "Thiết bị sử dụng",
+              "Switch (tầng 2), card mạng của PC",
+              "Router (tầng 3), mọi thiết bị có IP"
+            ],
+            [
+              "Cách phân giải",
+              "Không cần — MAC đã có sẵn khi đóng khung",
+              "ARP: từ IP tìm ra MAC trong cùng LAN"
+            ]
+          ],
+          "caption": "Qua mỗi chặng (hop) địa chỉ MAC nguồn/đích được thay mới; còn địa chỉ IP nguồn/đích giữ nguyên suốt đường đi (trừ khi qua NAT)."
+        },
+        {
+          "id": "csma-cd",
+          "type": "interactive",
+          "kind": "csma-cd",
+          "eyebrow": "PHẦN 3 · 5.1.3",
+          "toc": "3. CSMA/CD",
+          "title": "Cơ chế CSMA/CD (Ethernet chia sẻ / half-duplex)",
+          "intro": "Trong Ethernet chia sẻ (qua hub hoặc bus), nhiều trạm dùng chung một đường truyền nên cần **CSMA/CD** để phát hiện đụng độ. Bấm **Bước tiếp →** để theo dõi 6 bước khi PC A và PC B cùng muốn gửi.",
+          "steps": [
+            {
+              "state": "listen",
+              "title": "Nghe đường truyền (carrier sense)",
+              "line": " — PC A và PC B cùng lắng nghe kênh.",
+              "desc": "Trước khi gửi, trạm phải kiểm tra đường truyền có đang bận không. Kênh rỗi → bắt đầu truyền; kênh bận → chờ cho tới khi rỗi."
+            },
+            {
+              "state": "send",
+              "title": "Truyền khung (transmit)",
+              "line": " — PC A phát khung lên đường truyền dùng chung.",
+              "desc": "Trong Ethernet half-duplex nhiều trạm dùng chung một đường truyền. Tín hiệu của PC A lan tới mọi trạm khác."
+            },
+            {
+              "state": "collide",
+              "title": "Phát hiện đụng độ (collision detect)",
+              "line": " — PC B cũng phát nên hai tín hiệu chồng lên nhau.",
+              "desc": "PC A và PC B phát gần như cùng lúc → tín hiệu xung đột trên dây. Trạm phát hiện đụng độ bằng cách so tín hiệu trên dây với tín hiệu mình đang phát."
+            },
+            {
+              "state": "jam",
+              "title": "Gửi tín hiệu Jam (jam signal)",
+              "line": " — 32 bit báo cho mọi trạm biết đã đụng độ.",
+              "desc": "Cả hai trạm gửi chuỗi **Jam 32 bit** để chắc chắn mọi trạm khác đều nhận ra đụng độ, rồi ngừng phát."
+            },
+            {
+              "state": "backoff",
+              "title": "Binary Exponential Backoff",
+              "line": " — chọn ngẫu nhiên k trong [0, 2^{n} − 1] khe thời gian.",
+              "desc": "Sau lần đụng thứ n (n = 1, 2, …), mỗi trạm rút ngẫu nhiên một khoảng chờ k khe (1 khe = 51,2 µs). Chờ ngẫu nhiên giúp hai trạm không truyền lại cùng lúc."
+            },
+            {
+              "state": "retry",
+              "title": "Truyền lại (retry)",
+              "line": " — kênh rỗi, PC A gửi lại thành công.",
+              "desc": "Hết thời gian chờ, trạm nghe lại kênh; kênh rỗi thì truyền lại thành công. Nếu đụng độ liên tiếp quá nhiều lần thì trạm bỏ khung."
+            }
+          ],
+          "note": {
+            "title": "Lưu ý thực tế — switch full-duplex",
+            "text": "Switch ngày nay chạy **full-duplex**: mỗi cổng có hai chiều truyền riêng nên không chia sẻ đường truyền → **hầu như không còn đụng độ** và không cần CSMA/CD. CSMA/CD vẫn là cơ chế của Ethernet chia sẻ (hub, bus) và là kiến thức nền tảng.",
+            "columns": [
+              {
+                "title": "CSMA/CD — có dây",
+                "steps": [
+                  "Nghe trước khi phát",
+                  "Phát hiện đụng độ khi đang truyền",
+                  "Dừng + Jam + Backoff"
+                ]
+              },
+              {
+                "title": "Switch full-duplex",
+                "steps": [
+                  "Mỗi cổng hai chiều riêng",
+                  "Không đụng độ",
+                  "Không cần CSMA/CD"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "phat-hien-loi",
+          "type": "tabs",
+          "eyebrow": "PHẦN 4 · 5.1.4",
+          "toc": "4. Phát hiện lỗi",
+          "title": "Phát hiện lỗi (Parity, Checksum, CRC)",
+          "tabs": [
+            {
+              "id": "parity-checksum",
+              "label": "Parity & Checksum",
+              "paragraph": "**Parity** và **Checksum** là hai cách phát hiện lỗi đơn giản, thường gặp ở tầng liên kết và tầng giao vận. Chúng chỉ **phát hiện** lỗi chứ không sửa được.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Parity (1 bit)",
+                  "desc": "Thêm 1 bit sao cho số bit 1 là chẵn (hoặc lẻ). Phát hiện được lỗi **1 bit**, nhưng bỏ sót nếu lỗi 2 bit."
+                },
+                {
+                  "no": "2",
+                  "title": "Checksum bù 1",
+                  "desc": "Cộng các từ 16-bit rồi lấy bù 1 (không gọn — Internet checksum dùng ở IP/TCP/UDP). Nhanh, nhẹ nhưng dễ va chạm."
+                },
+                {
+                  "no": "3",
+                  "title": "Ưu điểm chung",
+                  "desc": "Tính toán đơn giản, ít byte dư thừa → phù hợp cho công cụ phần mềm hoặc bộ nhớ."
+                },
+                {
+                  "no": "4",
+                  "title": "Giới hạn chung",
+                  "desc": "Cả hai đều không đủ mạnh cho đường truyền tốc độ cao: lỗi nhiều bit hay lỗi theo cụm dễ lọt qua."
+                }
+              ],
+              "note": {
+                "title": "Ví dụ Parity",
+                "text": "Byte 10110010 có 4 bit 1 (chẵn). Parity chẵn thêm bit 0 → 101100100. Nếu đường truyền làm lật 1 bit, số bit 1 thành lẻ → máy nhận phát hiện ngay. Nhưng nếu lật 2 bit thì vẫn chẵn → bỏ sót.",
+                "columns": [
+                  {
+                    "title": "Parity phát hiện được",
+                    "steps": [
+                      "Lỗi 1 bit",
+                      "Giá trị: 1 bit thêm"
+                    ]
+                  },
+                  {
+                    "title": "Parity bỏ sót",
+                    "steps": [
+                      "Lỗi 2 bit",
+                      "Lỗi theo cụm chẵn"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "crc",
+              "label": "CRC-32 / FCS",
+              "paragraph": "**CRC (Cyclic Redundancy Check)** tính phần dư của phép chia đa thức nhị phân — mạnh hơn hẳn Parity/Checksum. Ethernet dùng **CRC-32** đặt ở trường **FCS (4 byte)** cuối khung.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "CRC-32 — 32 bit",
+                  "desc": "Xử lý cả khung như một số nhị phân lớn, chia cho đa thức CRC-32 (IEEE 802.3) để ra 32 bit kiểm tra."
+                },
+                {
+                  "no": "2",
+                  "title": "FCS ở cuối khung",
+                  "desc": "Giá trị CRC được ghi vào trường FCS 4 byte ngay sau payload trước khi phát."
+                },
+                {
+                  "no": "3",
+                  "title": "Máy nhận kiểm tra",
+                  "desc": "Nhận khung → tính lại CRC trên header + payload + FCS; nếu không khớp (khác 0) thì khung bị bỏ."
+                },
+                {
+                  "no": "4",
+                  "title": "Phát hiện mạnh",
+                  "desc": "CRC-32 phát hiện hầu hết lỗi 1 bit, 2 bit, lỗi cụm ≤ 32 bit — rất phù hợp đường truyền thực tế."
+                }
+              ],
+              "note": {
+                "title": "Ethernet chọn CRC-32 / FCS",
+                "text": "Trường **FCS 4 byte** của khung Ethernet chính là CRC-32. Khi máy nhận tính lại và ra khác giá trị mong đợi, khung lỗi bị **bỏ** (không có sửa lỗi ở Ethernet — tầng trên sẽ chịu trách nhiệm tìm lại).",
+                "columns": [
+                  {
+                    "title": "Tính CRC",
+                    "steps": [
+                      "Chia khung cho đa thức CRC-32",
+                      "Lấy phần dư 32 bit = FCS",
+                      "Ghi FCS vào cuối khung"
+                    ]
+                  },
+                  {
+                    "title": "Kiểm tra CRC",
+                    "steps": [
+                      "Máy nhận tính lại CRC",
+                      "Khác FCS → bỏ khung",
+                      "Khớp → nhận khung"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · TỔNG KẾT & LUYỆN TẬP",
+          "toc": "5. Tổng kết & luyện tập",
+          "title": "Tổng kết & Luyện tập",
+          "chips": [
+            "Ethernet II",
+            "Địa chỉ MAC",
+            "MTU 1500B",
+            "Preamble",
+            "FCS / CRC-32",
+            "CSMA/CD",
+            "Jam signal",
+            "Backoff"
+          ],
+          "items": [
+            {
+              "term": "Ethernet II",
+              "def": "Khung Ethernet phổ biến nhất: Preamble 8B · Dest MAC 6B · Src MAC 6B · Type 2B · Payload 46–1500B · FCS 4B."
+            },
+            {
+              "term": "Địa chỉ MAC",
+              "def": "Địa chỉ 48 bit (6 byte) gắn với card mạng, viết dạng hex từng cặp như 00:1A:2B:00:00:01."
+            },
+            {
+              "term": "MTU 1500B",
+              "def": "Kích thước payload tối đa của khung Ethernet là 1500 byte; tối thiểu 46 byte (đệm pad nếu ngắn hơn)."
+            },
+            {
+              "term": "Preamble",
+              "def": "8 byte mở đầu (7 byte 10101010 + SFD) giúp máy nhận đồng bộ nhịp — không tính vào kích thước frame."
+            },
+            {
+              "term": "FCS / CRC-32",
+              "def": "4 byte cuối khung chứa CRC-32 để máy nhận kiểm tra lỗi; lệch → bỏ khung."
+            },
+            {
+              "term": "CSMA/CD",
+              "def": "Carrier Sense Multiple Access with Collision Detection — nghe kênh trước khi phát, phát hiện đụng độ rồi truyền lại."
+            },
+            {
+              "term": "Jam signal",
+              "def": "Chuỗi 32 bit các trạm gửi ngay khi phát hiện đụng độ để báo cho toàn mạng biết."
+            },
+            {
+              "term": "Backoff",
+              "def": "Binary Exponential Backoff: sau lần đụng thứ n, chờ ngẫu nhiên k khe (k ∈ [0, 2^{n} − 1], khe 51,2 µs) rồi truyền lại."
+            }
+          ],
+          "practice": [
+            {
+              "title": "Mở trình dựng tô pô — topology-editor.html",
+              "href": "topology-editor.html",
+              "hint": "Mở công cụ dựng sơ đồ mạng LAN của NetWiz"
+            }
+          ]
+        }
+      ],
+      "heroSub": "Tầng liên kết đưa khung (frame) giữa hai nút kề nhau: Ethernet II với địa chỉ MAC 48 bit, cơ chế CSMA/CD trên Ethernet chia sẻ và CRC-32 kiểm tra lỗi ở trường FCS. Chương này bạn sẽ đi từ khung Ethernet tới ARP, switch, VLAN và Wi-Fi.",
+      "typeLabel": "Lý thuyết cơ bản",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 5",
+      "quiz": [
+        {
+          "q": "Địa chỉ MAC có độ dài bao nhiêu bit?",
+          "options": [
+            "48 bit (6 byte)",
+            "32 bit (4 byte)",
+            "64 bit (8 byte)",
+            "128 bit (16 byte)"
+          ],
+          "answer": 0,
+          "explain": "MAC dài 48 bit = 6 byte, viết thành 6 cặp hex như 00:1A:2B:00:00:01. Địa chỉ IPv4 chỉ 32 bit."
+        },
+        {
+          "q": "Trường nào trong khung Ethernet dùng để phát hiện lỗi?",
+          "options": [
+            "Type (2 byte)",
+            "FCS — CRC-32 (4 byte)",
+            "Preamble (8 byte)",
+            "Payload / MTU (46–1500 byte)"
+          ],
+          "answer": 1,
+          "explain": "FCS (Frame Check Sequence) 4 byte chứa mã CRC-32; máy nhận tính lại, lệch thì bỏ khung."
+        },
+        {
+          "q": "Thứ tự đúng các bước CSMA/CD khi có đụng độ là:",
+          "options": [
+            "Truyền khung → Nghe kênh → Gửi Jam → Backoff",
+            "Nghe kênh → Truyền khung → Backoff → Gửi Jam",
+            "Nghe kênh → Truyền khung → Phát hiện đụng độ → Gửi Jam → Backoff → Truyền lại",
+            "Gửi Jam → Nghe kênh → Truyền khung → Dừng hẳn"
+          ],
+          "answer": 2,
+          "explain": "CSMA/CD: nghe kênh → truyền khung → phát hiện đụng độ → gửi Jam 32 bit → chờ Binary Exponential Backoff → truyền lại."
+        },
+        {
+          "q": "Kích thước tối đa của Payload trong khung Ethernet II (MTU) là bao nhiêu?",
+          "options": [
+            "46 byte",
+            "512 byte",
+            "1024 byte",
+            "1500 byte"
+          ],
+          "answer": 3,
+          "explain": "MTU Ethernet là 1500 byte; nhỏ nhất 46 byte (thêm byte đệm nếu ngắn hơn)."
+        },
+        {
+          "q": "Vì sao switch full-duplex ngày nay không cần dùng CSMA/CD?",
+          "options": [
+            "Mỗi cổng có hai đường truyền riêng theo hai chiều nên không có đụng độ",
+            "Switch truyền chậm hơn hub nên không bao giờ đụng độ",
+            "Switch dùng địa chỉ IP để tránh đụng độ đường truyền",
+            "Switch không nhận khung từ nhiều máy cùng lúc"
+          ],
+          "answer": 0,
+          "explain": "Full-duplex cấp riêng kênh phát và kênh thu cho mỗi cổng → không chia sẻ đường truyền → không đụng độ → không cần CSMA/CD."
         }
       ]
     },
@@ -9532,10 +9942,402 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "ARP phân giải địa chỉ IP sang địa chỉ MAC trong mạng LAN.\n• Switch chuyển tiếp khung theo bảng MAC, không broadcast.\n• VLAN chia mạng LAN thành nhiều mạng ảo (802.1Q)."
+          "id": "arp-sim",
+          "type": "interactive",
+          "kind": "arp-sim",
+          "eyebrow": "PHẦN 1 · 5.2.1",
+          "toc": "1. ARP: IP → MAC",
+          "title": "ARP: Từ địa chỉ IP sang MAC trong LAN",
+          "intro": "PC A biết địa chỉ IP của PC B (192.168.1.20) nhưng để đóng khung Ethernet cần **địa chỉ MAC** của B. Bấm **Bước tiếp →** để xem ARP hỏi–đáp trong LAN.",
+          "targetIp": "192.168.1.20",
+          "hosts": [
+            {
+              "id": "a",
+              "name": "PC A",
+              "ip": "192.168.1.10",
+              "mac": "AA:00:00:00:00:0A"
+            },
+            {
+              "id": "b",
+              "name": "PC B",
+              "ip": "192.168.1.20",
+              "mac": "BB:00:00:00:00:0B"
+            },
+            {
+              "id": "c",
+              "name": "PC C",
+              "ip": "192.168.1.30",
+              "mac": "CC:00:00:00:00:0C"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "",
+              "label": "Bước 1 · Cần địa chỉ MAC",
+              "msg": "PC A muốn gửi tới 192.168.1.20 — cùng mạng 192.168.1.0/24",
+              "from": "a",
+              "to": "",
+              "title": "PC A cần gửi tới PC B",
+              "desc": "PC A biết IP đích 192.168.1.20 (cùng mạng) nhưng muốn đóng khung Ethernet thì cần **MAC của PC B**. Tra ARP cache: chưa có → phải hỏi bằng ARP."
+            },
+            {
+              "kind": "broadcast",
+              "label": "Bước 2 · ARP Request (Broadcast FF:FF:FF:FF:FF:FF)",
+              "msg": "Ai có IP 192.168.1.20? Hãy cho PC A biết MAC của bạn!",
+              "from": "a",
+              "to": "all",
+              "title": "ARP Request — hỏi cả LAN",
+              "desc": "PC A gửi khung quảng bá tới MAC **FF:FF:FF:FF:FF:FF**: mọi máy trong LAN đều nhận và đọc câu hỏi."
+            },
+            {
+              "kind": "broadcast",
+              "label": "Bước 3 · Chỉ PC B khớp IP",
+              "msg": "PC C: IP không đúng → bỏ qua. PC B: đúng 192.168.1.20 → sẽ trả lời.",
+              "from": "",
+              "to": "b",
+              "title": "Các máy khác bỏ qua",
+              "desc": "Mọi máy nhận được Request nhưng chỉ máy có IP đích mới thấy đúng là mình. PC C thấy 192.168.1.30 ≠ 192.168.1.20 → huỷ khung."
+            },
+            {
+              "kind": "unicast",
+              "label": "Bước 4 · ARP Reply (Unicast)",
+              "msg": "192.168.1.20 là MAC BB:00:00:00:00:0B",
+              "from": "b",
+              "to": "a",
+              "title": "ARP Reply — trả lời riêng",
+              "desc": "PC B gửi ARP Reply **unicast** hướng tới MAC của PC A (không broadcast), kèm địa chỉ MAC của mình."
+            },
+            {
+              "kind": "cache",
+              "label": "Bước 5 · Lưu ARP Cache (có TTL)",
+              "msg": "PC A lưu 192.168.1.20 → BB:00:00:00:00:0B",
+              "from": "a",
+              "to": "",
+              "cacheIp": "192.168.1.20",
+              "cacheMac": "BB:00:00:00:00:0B",
+              "title": "Lưu vào ARP Cache",
+              "desc": "PC A ghi cặp IP → MAC vào **ARP cache** (mỗi mục có TTL vài phút). Từ giờ gửi khung tới PC B không cần ARP nữa."
+            }
+          ],
+          "note": {
+            "title": "Nếu PC B ở mạng khác?",
+            "text": "ARP chỉ hỏi trong cùng mạng LAN. Nếu đích ở mạng khác, PC A **ARP cho Default Gateway** để lấy MAC cổng router — rồi gửi khung cho router; router mới chuyển gói sang mạng đích.",
+            "columns": [
+              {
+                "title": "Cùng mạng",
+                "steps": [
+                  "ARP hỏi IP đích → MAC của PC B",
+                  "Gửi khung thẳng tới MAC PC B"
+                ]
+              },
+              {
+                "title": "Khác mạng",
+                "steps": [
+                  "ARP hỏi IP Default Gateway",
+                  "Gửi khung tới MAC của router",
+                  "Router chuyển sang mạng đích"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "switch-hoc",
+          "type": "interactive",
+          "kind": "switch-learn",
+          "eyebrow": "PHẦN 2 · 5.2.2",
+          "toc": "2. Switch tự học bảng MAC",
+          "title": "Switch tự học bảng MAC (vs Hub)",
+          "intro": "Switch học địa chỉ MAC nguồn mỗi khi nhận khung. Chưa biết MAC đích thì **flood** ra mọi cổng (trừ cổng nhận); biết rồi thì **forward** đúng một cổng. Bấm lần lượt 3 bước gửi khung và so sánh với tab **Hub**.",
+          "hosts": [
+            {
+              "id": "pc1",
+              "name": "PC1",
+              "mac": "00:1A:2B:00:00:01",
+              "port": 1
+            },
+            {
+              "id": "pc2",
+              "name": "PC2",
+              "mac": "00:1A:2B:00:00:02",
+              "port": 2
+            },
+            {
+              "id": "pc3",
+              "name": "PC3",
+              "mac": "00:1A:2B:00:00:03",
+              "port": 3
+            }
+          ]
+        },
+        {
+          "id": "vlan",
+          "type": "interactive",
+          "kind": "vlan-diagram",
+          "eyebrow": "PHẦN 3 · 5.2.3",
+          "toc": "3. VLAN (802.1Q)",
+          "title": "VLAN (802.1Q): chia 1 switch vật lý thành nhiều LAN ảo",
+          "intro": "VLAN biến một switch vật lý thành nhiều mạng LAN logic tách biệt: chuyển tab xem **VLAN 10 (Kế toán)**, **VLAN 20 (Kỹ thuật)** và cách **Access Port / Trunk Port** gắn thẻ 802.1Q.",
+          "vlans": [
+            {
+              "id": 10,
+              "tone": "blue",
+              "label": "VLAN 10 · Kế toán",
+              "desc": "Hai PC Kế toán cắm Port 1–2, chỉ nhận khung thuộc VLAN 10.",
+              "hosts": [
+                {
+                  "name": "PC-KT1",
+                  "ip": "192.168.10.11"
+                },
+                {
+                  "name": "PC-KT2",
+                  "ip": "192.168.10.12"
+                }
+              ],
+              "ports": [
+                1,
+                2
+              ]
+            },
+            {
+              "id": 20,
+              "tone": "amber",
+              "label": "VLAN 20 · Kỹ thuật",
+              "desc": "Hai PC Kỹ thuật cắm Port 3–4, thuộc VLAN 20 — tách biệt hoàn toàn với VLAN 10.",
+              "hosts": [
+                {
+                  "name": "PC-KT3",
+                  "ip": "192.168.20.11"
+                },
+                {
+                  "name": "PC-KT4",
+                  "ip": "192.168.20.12"
+                }
+              ],
+              "ports": [
+                3,
+                4
+              ]
+            }
+          ],
+          "tag": [
+            {
+              "field": "TPID",
+              "bits": "16 bit",
+              "note": "0x8100 — báo là thẻ 802.1Q"
+            },
+            {
+              "field": "PCP",
+              "bits": "3 bit",
+              "note": "Ưu tiên 0–7"
+            },
+            {
+              "field": "DEI",
+              "bits": "1 bit",
+              "note": "Cờ đánh dấu drop"
+            },
+            {
+              "field": "VID",
+              "bits": "12 bit",
+              "note": "VLAN ID 1–4094"
+            }
+          ],
+          "note": {
+            "title": "Access Port vs Trunk Port — thẻ 802.1Q 4 byte",
+            "text": "**Access port** thuộc đúng một VLAN và không gắn thẻ. **Trunk port** chở nhiều VLAN giữa hai switch — mỗi khung được gắn thẻ **802.1Q 4 byte** chứa **VLAN ID 12 bit** (1–4094) để switch nhận biết khung thuộc VLAN nào. Muốn các VLAN nói chuyện với nhau cần router (định tuyến liên VLAN).",
+            "columns": [
+              {
+                "title": "Access Port",
+                "steps": [
+                  "Thuộc 1 VLAN duy nhất",
+                  "Khung ra vào không gắn thẻ",
+                  "Cắm PC, server, AP…"
+                ]
+              },
+              {
+                "title": "Trunk Port",
+                "steps": [
+                  "Chở nhiều VLAN",
+                  "Mỗi khung gắn tag 802.1Q 4 byte",
+                  "Dùng nối 2 switch"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "hub-switch-router",
+          "type": "table",
+          "eyebrow": "PHẦN 4 · 5.2.4",
+          "toc": "4. Hub vs Switch vs Router",
+          "title": "So sánh Hub vs Switch vs Router",
+          "intro": "Ba thiết bị nối mạng phổ biến, xếp theo tầng hoạt động và cách chúng xử lý miền đụng độ, miền broadcast.",
+          "columns": [
+            "Tiêu chí",
+            "Hub",
+            "Switch",
+            "Router"
+          ],
+          "rows": [
+            [
+              "Tầng hoạt động",
+              {
+                "text": "Tầng 1 — Vật lý",
+                "tone": "amber"
+              },
+              {
+                "text": "Tầng 2 — Liên kết",
+                "tone": "blue"
+              },
+              {
+                "text": "Tầng 3 — Mạng",
+                "tone": "green"
+              }
+            ],
+            [
+              "Bảng tra cứu",
+              "Không có",
+              "Bảng địa chỉ MAC",
+              "Bảng định tuyến (IP)"
+            ],
+            [
+              "Miền đụng độ",
+              "Tất cả cổng chung 1 miền",
+              "Mỗi cổng là 1 miền riêng",
+              "Mỗi cổng là 1 miền riêng"
+            ],
+            [
+              "Miền broadcast",
+              "1 miền chung cho cả thiết bị",
+              "1 miền chung (trừ khi chia VLAN)",
+              "Chia tách các miền broadcast"
+            ],
+            [
+              "Hiệu năng",
+              "Kém — phát lại ra mọi cổng",
+              "Tốt — chuyển đúng cổng đích",
+              "Chuyển giữa các mạng, cần định tuyến"
+            ]
+          ],
+          "caption": "Nhớ nhanh: Hub = tầng 1 (lặp tín hiệu) · Switch = tầng 2 (bảng MAC) · Router = tầng 3 (bảng định tuyến IP)."
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · TỔNG KẾT & LUYỆN TẬP",
+          "toc": "5. Tổng kết & luyện tập",
+          "title": "Tổng kết & Luyện tập",
+          "chips": [
+            "ARP Request",
+            "ARP Reply",
+            "ARP Cache",
+            "Bảng MAC",
+            "Flood",
+            "Forward",
+            "VLAN",
+            "802.1Q"
+          ],
+          "items": [
+            {
+              "term": "ARP Request",
+              "def": "Khung broadcast FF:FF:FF:FF:FF:FF hỏi: 'Ai có địa chỉ IP này?' — mọi máy trong LAN đều nhận."
+            },
+            {
+              "term": "ARP Reply",
+              "def": "Khung unicast gửi riêng lại cho máy hỏi, chứa địa chỉ MAC của máy sở hữu IP đó."
+            },
+            {
+              "term": "ARP Cache",
+              "def": "Bảng IP → MAC lưu tạm trong máy, mỗi mục có TTL; tránh phải ARP lại mỗi lần gửi khung."
+            },
+            {
+              "term": "Bảng MAC",
+              "def": "Switch học MAC nguồn ↔ cổng nhận mỗi khi có khung đi qua, dùng để chuyển khung đúng cổng."
+            },
+            {
+              "term": "Flood",
+              "def": "Khi chưa biết MAC đích, switch gửi khung ra mọi cổng trừ cổng nhận."
+            },
+            {
+              "term": "Forward",
+              "def": "Khi đã biết MAC đích trong bảng, switch chỉ gửi khung ra đúng một cổng."
+            },
+            {
+              "term": "VLAN",
+              "def": "Virtual LAN — chia 1 switch vật lý thành nhiều mạng LAN logic tách biệt (khác miền broadcast)."
+            },
+            {
+              "term": "802.1Q",
+              "def": "Chuẩn gắn thẻ VLAN 4 byte (VID 12 bit, 1–4094) trên trunk port để nhiều VLAN đi chung một liên kết."
+            }
+          ],
+          "practice": [
+            {
+              "title": "Mở trình dựng tô pô — topology-editor.html",
+              "href": "topology-editor.html",
+              "hint": "Mở công cụ dựng sơ đồ mạng LAN của NetWiz"
+            }
+          ]
+        }
+      ],
+      "heroSub": "Trong mạng LAN: ARP đổi địa chỉ IP thành địa chỉ MAC; switch tự học bảng MAC để chuyển khung đúng cổng thay vì flood; VLAN (802.1Q) chia một switch vật lý thành nhiều LAN ảo theo phòng ban.",
+      "typeLabel": "Lý thuyết cơ bản",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 5",
+      "quiz": [
+        {
+          "q": "ARP dùng để làm gì?",
+          "options": [
+            "Chuyển tên miền thành địa chỉ IP",
+            "Tìm địa chỉ MAC từ địa chỉ IP trong cùng mạng LAN",
+            "Tìm địa chỉ IP từ địa chỉ MAC trên Internet",
+            "Phân giải cổng dịch vụ của ứng dụng"
+          ],
+          "answer": 1,
+          "explain": "ARP phân giải IP → MAC trong cùng mạng LAN. Tên miền → IP là việc của DNS; cổng dịch vụ do số hiệu cổng quy định."
+        },
+        {
+          "q": "Khi PC A cần gửi tới PC B cùng mạng nhưng chưa biết MAC của B, ARP Request được gửi thế nào?",
+          "options": [
+            "Unicast trực tiếp tới MAC của PC B",
+            "Broadcast chỉ trong VLAN của router",
+            "Broadcast tới FF:FF:FF:FF:FF:FF để mọi máy trong LAN nhận",
+            "Gửi tới địa chỉ cổng 53 của DNS"
+          ],
+          "answer": 2,
+          "explain": "ARP Request là khung broadcast tới FF:FF:FF:FF:FF:FF; mọi máy nhận, chỉ máy có IP đích trả lời unicast."
+        },
+        {
+          "q": "Switch xử lý khung có MAC đích chưa có trong bảng MAC như thế nào?",
+          "options": [
+            "Bỏ khung vì không biết chuyển đi đâu",
+            "Gửi riêng ra cổng 1 mặc định",
+            "Chuyển khung lên router để hỏi đường",
+            "Flood ra tất cả cổng trừ cổng nhận, đồng thời học MAC nguồn"
+          ],
+          "answer": 3,
+          "explain": "Chưa biết MAC đích → flood ra mọi cổng trừ cổng nhận; đồng thời switch học MAC nguồn ↔ cổng nhận vào bảng."
+        },
+        {
+          "q": "Thẻ VLAN 802.1Q có kích thước bao nhiêu byte và VLAN ID dài bao nhiêu bit?",
+          "options": [
+            "4 byte, VLAN ID 12 bit",
+            "8 byte, VLAN ID 16 bit",
+            "2 byte, VLAN ID 8 bit",
+            "4 byte, VLAN ID 24 bit"
+          ],
+          "answer": 0,
+          "explain": "Thẻ 802.1Q dài 4 byte (TPID 16 bit + PCP 3 bit + DEI 1 bit + VID 12 bit), VLAN ID 12 bit cho giá trị 1–4094."
+        },
+        {
+          "q": "So với hub, switch có miền đụng độ và miền broadcast như thế nào?",
+          "options": [
+            "Một miền đụng độ chung, nhiều miền broadcast",
+            "Mỗi cổng một miền đụng độ riêng; vẫn một miền broadcast (khi chưa có VLAN)",
+            "Mỗi cổng một miền broadcast riêng",
+            "Không có miền đụng độ và không có miền broadcast"
+          ],
+          "answer": 1,
+          "explain": "Switch tách miền đụng độ theo từng cổng nhưng mặc định vẫn là một miền broadcast — trừ khi chia VLAN."
         }
       ]
     },
@@ -9554,10 +10356,394 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "Wi-Fi theo chuẩn IEEE 802.11, dùng sóng radio.\n• Dùng CSMA/CA tránh đụng độ.\n• 802.11b/g/n/ac/ax; bảo mật WPA2/WPA3."
+          "id": "chuan-wifi",
+          "type": "table",
+          "eyebrow": "PHẦN 1 · 5.3.1",
+          "toc": "1. Chuẩn Wi-Fi 802.11",
+          "title": "Kiến trúc Wi-Fi (IEEE 802.11) & Chuẩn phổ biến",
+          "intro": "Wi-Fi là mạng không dây theo họ chuẩn **IEEE 802.11**: thiết bị nối vào **Access Point (AP)** để hoà vào mạng LAN có dây. Các thế hệ chuẩn khác nhau ở băng tần, tốc độ và khả năng chống nhiễu.",
+          "columns": [
+            "Chuẩn",
+            "Tên thương mại",
+            "Băng tần",
+            "Tốc độ lý thuyết",
+            "Đặc điểm phủ sóng / nhiễu"
+          ],
+          "rows": [
+            [
+              "802.11b",
+              "Wi-Fi đời đầu",
+              "2,4 GHz",
+              "11 Mbps",
+              "Sóng 2,4 GHz đi xa, xuyên tường tốt nhưng nhiễu nhiều (lò vi sóng, Bluetooth, hàng xóm)"
+            ],
+            [
+              "802.11g",
+              "—",
+              "2,4 GHz",
+              "54 Mbps",
+              "Tương thích 802.11b, vẫn dùng băng 2,4 GHz nên vẫn dễ nhiễu"
+            ],
+            [
+              "802.11n",
+              "Wi-Fi 4",
+              "2,4 GHz · 5 GHz",
+              "600 Mbps",
+              "Hai băng tần, dùng MIMO nhiều ăng-ten để tăng tốc và độ ổn định"
+            ],
+            [
+              "802.11ac",
+              "Wi-Fi 5",
+              "5 GHz",
+              "≥ 1 Gbps",
+              "Băng 5 GHz nhiều kênh, ít nhiễu nhưng tầm ngắn, dễ bị tường/vật cản làm yếu"
+            ],
+            [
+              "802.11ax",
+              "Wi-Fi 6 (6E: thêm 6 GHz)",
+              "2,4 GHz · 5 GHz · 6 GHz",
+              "≈ 9,6 Gbps",
+              "OFDMA, MU-MIMO: nhiều thiết bị cùng lúc vẫn ổn định"
+            ]
+          ],
+          "caption": "Tốc độ lý thuyết là con số tối đa trong điều kiện lý tưởng; thực tế thường thấp hơn nhiều do nhiễu, khoảng cách và vật cản."
+        },
+        {
+          "id": "wifi-csma",
+          "type": "interactive",
+          "kind": "wifi-csma",
+          "eyebrow": "PHẦN 2 · 5.3.2",
+          "toc": "2. Vì sao Wi-Fi dùng CSMA/CA?",
+          "title": "Vì sao Wi-Fi dùng CSMA/CA thay vì CSMA/CD?",
+          "intro": "Trên dây đồng, trạm vừa phát vừa nghe được nên dùng CSMA/CD. Trên sóng vô tuyến điều đó không làm được — Wi-Fi phải **tránh** đụng độ từ trước bằng CSMA/CA. Chuyển tab để so sánh và xem bài toán nút ẩn.",
+          "modes": [
+            {
+              "id": "cd",
+              "label": "CSMA/CD (có dây)",
+              "desc": "**CSMA/CD** làm việc trên dây đồng: trạm vừa phát vừa nghe được tín hiệu trên dây nên phát hiện đụng độ ngay trong lúc đang truyền.",
+              "points": [
+                "Nghe kênh trước khi phát (carrier sense)",
+                "Trong lúc phát vẫn nghe (listen-while-talk)",
+                "Phát hiện đụng độ → gửi Jam → Backoff",
+                "Chỉ phù hợp môi trường có dây (half-duplex)"
+              ]
+            },
+            {
+              "id": "ca",
+              "label": "CSMA/CA (vô tuyến)",
+              "desc": "**CSMA/CA** (Collision Avoidance) dùng cho Wi-Fi vì đầu thu và đầu phát không thể cùng lúc trên một ăng-ten — tín hiệu phát quá mạnh sẽ át tín hiệu thu nên không phát hiện được đụng độ. Vì vậy Wi-Fi phải **tránh** đụng độ từ đầu.",
+              "points": [
+                "Nghe kênh trước khi phát (carrier sense)",
+                "Kênh bận → chờ ngẫu nhiên (backoff) rồi thử lại",
+                "Kênh rỗi → chờ thêm khoảng IFS rồi phát",
+                "Khung đến nơi phải có ACK xác nhận; không ACK coi như mất"
+              ]
+            },
+            {
+              "id": "rts",
+              "label": "Hidden Terminal & RTS/CTS",
+              "desc": "**Hidden Terminal (nút ẩn)**: hai trạm A và C ở hai phía, đều nhận được tín hiệu của AP B nhưng **không nghe được nhau**. Nếu cùng gửi thì đụng độ ngay tại B. Cách giải quyết: bắt tay **RTS/CTS** để đặt trước kênh.",
+              "steps": [
+                {
+                  "dir": "A → B",
+                  "title": "RTS (Request to Send)",
+                  "line": " — A xin phép gửi và báo thời gian sắp chiếm kênh."
+                },
+                {
+                  "dir": "B → mọi trạm",
+                  "title": "CTS (Clear to Send)",
+                  "line": " — B đồng ý; mọi trạm nghe được B (kể cả C) biết kênh đã được đặt trước."
+                },
+                {
+                  "dir": "A → B",
+                  "title": "Data",
+                  "line": " — A truyền dữ liệu an toàn, C nhận CTS nên im lặng không chen ngang."
+                },
+                {
+                  "dir": "B → A",
+                  "title": "ACK",
+                  "line": " — B xác nhận đã nhận đúng; A biết khung tới nơi thành công."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bao-mat-wifi",
+          "type": "table",
+          "eyebrow": "PHẦN 3 · 5.3.3",
+          "toc": "3. Bảo mật Wi-Fi",
+          "title": "Bảo mật mạng Wi-Fi",
+          "intro": "Chuẩn bảo mật quyết định sóng Wi-Fi có bị nghe lén hay không. Hãy chọn **WPA2-AES** hoặc tốt hơn là **WPA3**.",
+          "columns": [
+            "Chuẩn",
+            "Cơ chế",
+            "Mức độ an toàn",
+            "Khuyến nghị thực tế"
+          ],
+          "rows": [
+            [
+              "WEP",
+              "RC4, khóa 40/104 bit",
+              {
+                "text": "Đã lỗi thời — phá được trong vài phút",
+                "tone": "amber"
+              },
+              "Tuyệt đối không dùng — gần như 'không khóa'"
+            ],
+            [
+              "WPA",
+              "TKIP (giải pháp tạm thời cho WEP)",
+              {
+                "text": "Yếu — chỉ nên coi là bước quá độ",
+                "tone": "amber"
+              },
+              "Thay bằng WPA2/WPA3 nếu thiết bị hỗ trợ"
+            ],
+            [
+              "WPA2 (AES)",
+              "AES-CCMP",
+              {
+                "text": "An toàn — chuẩn phổ biến hiện nay",
+                "tone": "blue"
+              },
+              "Dùng mặc định; tránh chế độ WPA2-TKIP"
+            ],
+            [
+              "WPA3 (SAE)",
+              "SAE (Dragonfly) — chống tấn công từ điển offline",
+              {
+                "text": "An toàn nhất — khuyến nghị cho thiết bị mới",
+                "tone": "green"
+              },
+              "Ưu tiên WPA3 (hoặc chế độ WPA2/WPA3); đặt mật khẩu dài"
+            ]
+          ],
+          "caption": "Ngoài chuẩn mã hóa: đổi mật khẩu quản trị router (admin), tắt WPS nếu không dùng, cập nhật firmware."
+        },
+        {
+          "id": "toi-uu-song",
+          "type": "tabs",
+          "eyebrow": "PHẦN 4 · 5.3.4",
+          "toc": "4. Tối ưu sóng & kênh truyền",
+          "title": "Tối ưu sóng & kênh truyền",
+          "tabs": [
+            {
+              "id": "kenh-24",
+              "label": "Kênh 2,4 GHz — 1 / 6 / 11",
+              "paragraph": "Băng 2,4 GHz chỉ có **3 kênh không chồng lấn** là **1, 6, 11**. Các kênh nằm sát nhau (như 1 với 2, 2 với 3) bị chồng phổ → nhiễu lẫn nhau. Vì vậy router nên đặt kênh 1, 6 hoặc 11.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Kênh 1",
+                  "desc": "Dải tần thấp nhất của 2,4 GHz; chọn cạnh kênh 6 để tránh chồng lấn."
+                },
+                {
+                  "no": "2",
+                  "title": "Kênh 6",
+                  "desc": "Kênh giữa phổ biến nhất; ít bị chồng với kênh 1 và 11."
+                },
+                {
+                  "no": "3",
+                  "title": "Kênh 11",
+                  "desc": "Dải tần cao nhất; dùng cạnh kênh 6 khi nhà có nhiều Wi-Fi hàng xóm."
+                },
+                {
+                  "no": "4",
+                  "title": "Vì sao không chọn kênh khác?",
+                  "desc": "Kênh 2–5 chồng lên cả 1 và 6; kênh 7–10 chồng lên cả 6 và 11 → nhiễu nhiều hơn."
+                }
+              ],
+              "note": {
+                "title": "Quy tắc chọn kênh nhanh",
+                "text": "Chỉ chọn **1, 6 hoặc 11** cho băng 2,4 GHz. Nhiều AP trong cùng toà nhà thì 3 AP gần nhau nên dùng 3 kênh khác nhau 1–6–11 để tránh chồng phổ.",
+                "columns": [
+                  {
+                    "title": "Kênh chồng phổ",
+                    "steps": [
+                      "1–5: không nên dùng",
+                      "6–10: không nên dùng",
+                      "11–14: tùy quốc gia"
+                    ]
+                  },
+                  {
+                    "title": "Cách xếp 3 AP",
+                    "steps": [
+                      "AP gần nhau dùng 1, 6, 11",
+                      "Không đặt 2 AP cùng kênh sát nhau"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "kenh-5",
+              "label": "Băng 5 GHz & vị trí đặt AP",
+              "paragraph": "Băng **5 GHz** có nhiều kênh rộng (20/40/80/160 MHz) nên ít chồng lấn hơn, nhưng sóng ngắn hơn, xuyên tường kém hơn. Có thể đặt nhiều AP cùng nhà mà vẫn ít nhiễu.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Nhiều kênh, ít nhiễu",
+                  "desc": "5 GHz có hàng chục kênh riêng; kênh rộng 80 MHz cho tốc độ cao khi ít thiết bị."
+                },
+                {
+                  "no": "2",
+                  "title": "Tầm ngắn, kém xuyên tường",
+                  "desc": "Tần số cao nên bị tường, kính, đồ kim loại cản mạnh hơn 2,4 GHz."
+                },
+                {
+                  "no": "3",
+                  "title": "Vị trí Access Point",
+                  "desc": "Đặt AP ở giữa khu vực cần phủ, cao, thoáng, tránh góc tường và đồ kim loại; không giấu trong tủ."
+                },
+                {
+                  "no": "4",
+                  "title": "Kết hợp 2 băng tần",
+                  "desc": "Thiết bị gần AP dùng 5 GHz cho nhanh; thiết bị xa dùng 2,4 GHz cho xa hơn."
+                }
+              ],
+              "note": {
+                "title": "Tối ưu nhanh cho mạng gia đình",
+                "text": "Đặt AP ở nơi thoáng, gần trung tâm nhà; chọn kênh 1/6/11 cho 2,4 GHz; bật băng 5 GHz nếu thiết bị hỗ trợ; tránh để AP cạnh lò vi sóng, tủ kim loại.",
+                "columns": [
+                  {
+                    "title": "2,4 GHz",
+                    "steps": [
+                      "Xa hơn, xuyên tường tốt",
+                      "Chỉ 1/6/11 không chồng",
+                      "Nhiều thiết bị + nhiễu"
+                    ]
+                  },
+                  {
+                    "title": "5 GHz",
+                    "steps": [
+                      "Nhanh hơn, nhiều kênh",
+                      "Tầm ngắn, kém xuyên tường",
+                      "Phù hợp khu vực gần AP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · TỔNG KẾT & LUYỆN TẬP",
+          "toc": "5. Tổng kết & luyện tập",
+          "title": "Tổng kết & Luyện tập",
+          "chips": [
+            "IEEE 802.11",
+            "Wi-Fi 6",
+            "CSMA/CA",
+            "Hidden Terminal",
+            "RTS/CTS",
+            "WPA2/WPA3",
+            "Kênh 1/6/11",
+            "Access Point"
+          ],
+          "items": [
+            {
+              "term": "IEEE 802.11",
+              "def": "Họ chuẩn mạng không dây (Wi-Fi): 802.11b/g/n/ac/ax; thiết bị nối vào Access Point."
+            },
+            {
+              "term": "Wi-Fi 6",
+              "def": "Tên thương mại của 802.11ax — hỗ trợ 2,4/5/6 GHz, OFDMA, MU-MIMO cho nhiều thiết bị."
+            },
+            {
+              "term": "CSMA/CA",
+              "def": "Carrier Sense Multiple Access with Collision Avoidance — Wi-Fi nghe kênh, tránh đụng độ rồi mới phát."
+            },
+            {
+              "term": "Hidden Terminal",
+              "def": "Nút ẩn: hai trạm không nghe được nhau nhưng cùng nối vào một AP → dễ đụng độ tại AP."
+            },
+            {
+              "term": "RTS/CTS",
+              "def": "Bắt tay xin phép: A gửi RTS → AP trả CTS → A gửi Data → AP trả ACK; CTS khiến mọi trạm khác im lặng."
+            },
+            {
+              "term": "WPA2/WPA3",
+              "def": "Chuẩn bảo mật Wi-Fi an toàn: WPA2-AES là mặc định, WPA3-SAE an toàn nhất; WEP đã lỗi thời."
+            },
+            {
+              "term": "Kênh 1/6/11",
+              "def": "Ba kênh không chồng lấn ở băng 2,4 GHz; nên chọn một trong ba kênh này."
+            },
+            {
+              "term": "Access Point",
+              "def": "Điểm truy cập không dây — cầu nối thiết bị Wi-Fi vào mạng LAN có dây."
+            }
+          ],
+          "practice": [
+            {
+              "title": "Mở trình dựng tô pô — topology-editor.html",
+              "href": "topology-editor.html",
+              "hint": "Mở công cụ dựng sơ đồ mạng LAN của NetWiz"
+            }
+          ]
+        }
+      ],
+      "heroSub": "Wi-Fi (IEEE 802.11) truyền dữ liệu bằng sóng radio: vì sao phải dùng CSMA/CA thay CSMA/CD, cách bắt tay RTS/CTS giải bài toán nút ẩn, các chuẩn 802.11b/g/n/ac/ax, bảo mật WEP → WPA3 và kênh truyền 1/6/11.",
+      "typeLabel": "Lý thuyết cơ bản",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 5",
+      "quiz": [
+        {
+          "q": "Wi-Fi dùng cơ chế truy cập đường truyền nào?",
+          "options": [
+            "CSMA/CD — phát hiện đụng độ khi truyền",
+            "TDM — chia khe thời gian cố định",
+            "CSMA/CA — tránh đụng độ trước khi truyền",
+            "Token Ring — chuyển thẻ bài theo vòng"
+          ],
+          "answer": 2,
+          "explain": "Wi-Fi (802.11) dùng CSMA/CA: nghe kênh trước khi phát và tránh đụng độ từ trước vì không thể vừa phát vừa nghe."
+        },
+        {
+          "q": "Vì sao Wi-Fi không thể dùng CSMA/CD?",
+          "options": [
+            "Vì Wi-Fi không có địa chỉ MAC",
+            "Vì Wi-Fi dùng TCP thay vì Ethernet",
+            "Vì Wi-Fi chỉ truyền được một chiều",
+            "Vì trạm không vừa phát vừa nghe được và còn có bài toán nút ẩn"
+          ],
+          "answer": 3,
+          "explain": "Một ăng-ten không thể cùng lúc phát và nghe (tín hiệu phát át tín hiệu thu), nên không phát hiện được đụng độ khi đang truyền; thêm nữa có nút ẩn — vì vậy dùng CSMA/CA."
+        },
+        {
+          "q": "Trong CSMA/CA, thứ tự bắt tay RTS/CTS trước khi truyền dữ liệu là:",
+          "options": [
+            "A gửi RTS → B trả CTS → A gửi Data → B trả ACK",
+            "A gửi Data → B trả RTS → A gửi ACK → B trả CTS",
+            "A gửi ACK → B trả CTS → A gửi RTS",
+            "A gửi CTS → B trả RTS → A gửi Data"
+          ],
+          "answer": 0,
+          "explain": "A xin phép bằng RTS → B đồng ý bằng CTS → A gửi Data → B xác nhận bằng ACK. Các trạm khác nghe CTS thì im lặng."
+        },
+        {
+          "q": "Chuẩn Wi-Fi nào dùng băng tần 5 GHz và được gọi là Wi-Fi 5?",
+          "options": [
+            "802.11n",
+            "802.11ac",
+            "802.11ax",
+            "802.11b"
+          ],
+          "answer": 1,
+          "explain": "802.11ac là Wi-Fi 5, hoạt động ở băng 5 GHz. 802.11n là Wi-Fi 4 (2,4/5 GHz), 802.11ax là Wi-Fi 6."
+        },
+        {
+          "q": "Ba kênh không chồng lấn phổ biến ở băng tần 2,4 GHz là:",
+          "options": [
+            "1, 2, 3",
+            "2, 4, 6",
+            "1, 6, 11",
+            "1, 5, 9"
+          ],
+          "answer": 2,
+          "explain": "Băng 2,4 GHz có ba kênh không chồng lấn là 1, 6 và 11; các kênh khác chen nhau nên dễ nhiễu."
         }
       ]
     },
@@ -9576,10 +10762,569 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "Dựng tô pô mạng LAN bằng các thiết bị PC, switch, router, server.\n• Nối dây, đặt IP/mask cho từng thiết bị.\n• Kiểm tra kết nối."
+          "id": "quy-trinh-lan",
+          "type": "tabs",
+          "eyebrow": "PHẦN 1 · 5.4.1",
+          "toc": "1. Quy trình 5 bước dựng LAN",
+          "title": "Mục tiêu & Quy trình 5 bước dựng LAN",
+          "tabs": [
+            {
+              "id": "quy-trinh",
+              "label": "Quy trình 5 bước",
+              "paragraph": "Một bài thực hành dựng mạng LAN được làm theo **5 bước** cố định: chọn thiết bị → nối dây → đặt IP/Mask/Gateway → kiểm tra bằng ping → rà lỗi thường gặp.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Bước 1 — Chọn thiết bị",
+                  "desc": "PC, switch, router, server (hoặc hub/AP). Chọn đúng thiết bị cho từng vai trò: switch nối trong LAN, router nối các mạng."
+                },
+                {
+                  "no": "2",
+                  "title": "Bước 2 — Nối dây",
+                  "desc": "PC nối vào cổng switch; switch nối cổng LAN của router; nối switch–switch thì dùng cổng trunk."
+                },
+                {
+                  "no": "3",
+                  "title": "Bước 3 — Đặt IP / Mask / Gateway",
+                  "desc": "Mỗi PC: IP cùng subnet + subnet mask + Default Gateway là địa chỉ cổng router của LAN mình."
+                },
+                {
+                  "no": "4",
+                  "title": "Bước 4 — Kiểm tra bằng ping",
+                  "desc": "Ping trong cùng LAN (cùng subnet) rồi ping sang LAN khác (qua router). Không ping được → quay lại kiểm tra."
+                }
+              ],
+              "note": {
+                "title": "Bước 5 — Rà lỗi thường gặp",
+                "text": "Nếu ping không thông, kiểm tra lần lượt theo đúng thứ tự: dây đã cắm chưa → IP có cùng subnet không → có trùng IP không → Default Gateway có đúng cổng router không → router đã nối hai mạng chưa.",
+                "columns": [
+                  {
+                    "title": "Cùng LAN",
+                    "steps": [
+                      "Cùng subnet + mask",
+                      "Không trùng IP",
+                      "Ping IP máy khác"
+                    ]
+                  },
+                  {
+                    "title": "Khác LAN",
+                    "steps": [
+                      "Đúng Default Gateway",
+                      "Router nối hai LAN",
+                      "Ping sang dải mạng kia"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "nguyen-tac-ip",
+              "label": "Nguyên tắc đặt IP",
+              "paragraph": "Gán IP cho một mạng LAN có 4 nguyên tắc vàng: **cùng subnet** khi cùng LAN, **không trùng IP**, **Default Gateway là cổng router** và mỗi mạng một dải riêng.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Cùng LAN → cùng subnet",
+                  "desc": "Các máy trong một LAN phải dùng chung dải mạng và subnet mask, ví dụ 192.168.1.10/24 và 192.168.1.11/24."
+                },
+                {
+                  "no": "2",
+                  "title": "Không trùng IP",
+                  "desc": "Hai thiết bị cùng IP sẽ gây xung đột — một trong hai máy không giao tiếp được."
+                },
+                {
+                  "no": "3",
+                  "title": "Default Gateway",
+                  "desc": "Máy muốn ra mạng khác phải có gateway là địa chỉ cổng router cùng LAN, ví dụ 192.168.1.1."
+                },
+                {
+                  "no": "4",
+                  "title": "Mỗi mạng một dải",
+                  "desc": "LAN 1 dùng 192.168.1.0/24, LAN 2 dùng 192.168.2.0/24 — router cần mỗi LAN một cổng."
+                }
+              ],
+              "note": {
+                "title": "Ví dụ nhanh — lab t2",
+                "text": "PC1 192.168.1.10/24, gateway 192.168.1.1; PC2 192.168.2.10/24, gateway 192.168.2.1. Router R1 có cổng LAN 1 là 192.168.1.1/24 và cổng LAN 2 là 192.168.2.1/24.",
+                "columns": [
+                  {
+                    "title": "LAN 1",
+                    "steps": [
+                      "R1: 192.168.1.1/24",
+                      "PC1: 192.168.1.10/24",
+                      "Gateway: 192.168.1.1"
+                    ]
+                  },
+                  {
+                    "title": "LAN 2",
+                    "steps": [
+                      "R1: 192.168.2.1/24",
+                      "PC2: 192.168.2.10/24",
+                      "Gateway: 192.168.2.1"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "topo-gallery",
+          "type": "interactive",
+          "kind": "topology-gallery",
+          "eyebrow": "PHẦN 2 · 5.4.2",
+          "toc": "2. Khám phá 3 tô pô mẫu",
+          "title": "Khám phá 3 tô pô mẫu (t1, t2, t3)",
+          "intro": "Ba tô pô mẫu trong `db.json` của NetWiz. Chuyển tab để xem sơ đồ và bảng IP gợi ý cho từng mẫu — t1 mạng LAN đơn giản, t2 hai LAN qua router, t3 mạng dùng hub để so sánh.",
+          "topologies": [
+            {
+              "id": "t1",
+              "label": "t1 · 1 switch – 3 PC",
+              "title": "Mạng LAN hình sao cơ bản",
+              "desc": "1 switch nối 3 PC, dùng làm mẫu cho buổi thực hành đầu tiên.",
+              "nodes": [
+                {
+                  "id": "n1",
+                  "name": "SW1",
+                  "type": "switch",
+                  "x": 300,
+                  "y": 140
+                },
+                {
+                  "id": "n2",
+                  "name": "PC1",
+                  "type": "pc",
+                  "x": 120,
+                  "y": 280
+                },
+                {
+                  "id": "n3",
+                  "name": "PC2",
+                  "type": "pc",
+                  "x": 300,
+                  "y": 300
+                },
+                {
+                  "id": "n4",
+                  "name": "PC3",
+                  "type": "pc",
+                  "x": 480,
+                  "y": 280
+                }
+              ],
+              "links": [
+                {
+                  "from": "n1",
+                  "to": "n2"
+                },
+                {
+                  "from": "n1",
+                  "to": "n3"
+                },
+                {
+                  "from": "n1",
+                  "to": "n4"
+                }
+              ],
+              "columns": [
+                "Thiết bị",
+                "IP",
+                "Subnet Mask",
+                "Ghi chú"
+              ],
+              "rows": [
+                [
+                  "SW1",
+                  "—",
+                  "—",
+                  "Switch lớp 2 — không cần IP để chuyển khung"
+                ],
+                [
+                  "PC1",
+                  "192.168.1.10",
+                  "255.255.255.0",
+                  "Cùng LAN 192.168.1.0/24"
+                ],
+                [
+                  "PC2",
+                  "192.168.1.11",
+                  "255.255.255.0",
+                  "Cùng LAN 192.168.1.0/24"
+                ],
+                [
+                  "PC3",
+                  "192.168.1.12",
+                  "255.255.255.0",
+                  "Cùng LAN 192.168.1.0/24"
+                ]
+              ],
+              "note": "Cả 3 PC cùng dải 192.168.1.0/24 nên ping được nhau qua SW1; chưa cần Default Gateway vì chỉ có một LAN."
+            },
+            {
+              "id": "t2",
+              "label": "t2 · 2 LAN qua router",
+              "title": "Hai mạng nối qua router",
+              "desc": "Hai LAN 192.168.1.0/24 và 192.168.2.0/24 thông qua 1 router.",
+              "nodes": [
+                {
+                  "id": "n1",
+                  "name": "R1",
+                  "type": "router",
+                  "x": 300,
+                  "y": 80
+                },
+                {
+                  "id": "n2",
+                  "name": "SW1",
+                  "type": "switch",
+                  "x": 140,
+                  "y": 200
+                },
+                {
+                  "id": "n3",
+                  "name": "SW2",
+                  "type": "switch",
+                  "x": 460,
+                  "y": 200
+                },
+                {
+                  "id": "n4",
+                  "name": "PC1",
+                  "type": "pc",
+                  "x": 140,
+                  "y": 330
+                },
+                {
+                  "id": "n5",
+                  "name": "PC2",
+                  "type": "pc",
+                  "x": 460,
+                  "y": 330
+                }
+              ],
+              "links": [
+                {
+                  "from": "n1",
+                  "to": "n2"
+                },
+                {
+                  "from": "n1",
+                  "to": "n3"
+                },
+                {
+                  "from": "n2",
+                  "to": "n4"
+                },
+                {
+                  "from": "n3",
+                  "to": "n5"
+                }
+              ],
+              "columns": [
+                "Thiết bị",
+                "IP",
+                "Subnet Mask",
+                "Ghi chú"
+              ],
+              "rows": [
+                [
+                  "R1 · cổng LAN 1",
+                  "192.168.1.1",
+                  "255.255.255.0",
+                  "Gateway của LAN 1"
+                ],
+                [
+                  "R1 · cổng LAN 2",
+                  "192.168.2.1",
+                  "255.255.255.0",
+                  "Gateway của LAN 2"
+                ],
+                [
+                  "PC1",
+                  "192.168.1.10",
+                  "255.255.255.0",
+                  "Gateway 192.168.1.1"
+                ],
+                [
+                  "PC2",
+                  "192.168.2.10",
+                  "255.255.255.0",
+                  "Gateway 192.168.2.1"
+                ]
+              ],
+              "note": "Hai PC khác subnet nên muốn ping nhau phải có Default Gateway đúng cổng router và router định tuyến giữa hai LAN."
+            },
+            {
+              "id": "t3",
+              "label": "t3 · Hub vs Switch",
+              "title": "Mạng dùng hub",
+              "desc": "Ví dụ so sánh hub với switch: mọi gói tin đều được phát lại cho mọi cổng.",
+              "nodes": [
+                {
+                  "id": "n1",
+                  "name": "HUB1",
+                  "type": "hub",
+                  "x": 300,
+                  "y": 160
+                },
+                {
+                  "id": "n2",
+                  "name": "PC1",
+                  "type": "pc",
+                  "x": 150,
+                  "y": 300
+                },
+                {
+                  "id": "n3",
+                  "name": "PC2",
+                  "type": "pc",
+                  "x": 450,
+                  "y": 300
+                }
+              ],
+              "links": [
+                {
+                  "from": "n1",
+                  "to": "n2"
+                },
+                {
+                  "from": "n1",
+                  "to": "n3"
+                }
+              ],
+              "columns": [
+                "Thiết bị",
+                "IP",
+                "Subnet Mask",
+                "Ghi chú"
+              ],
+              "rows": [
+                [
+                  "HUB1",
+                  "—",
+                  "—",
+                  "Tầng 1 — phát lại mọi cổng, 1 miền đụng độ"
+                ],
+                [
+                  "PC1",
+                  "10.0.0.2",
+                  "255.255.255.0",
+                  "Cùng LAN 10.0.0.0/24"
+                ],
+                [
+                  "PC2",
+                  "10.0.0.3",
+                  "255.255.255.0",
+                  "Cùng LAN 10.0.0.0/24"
+                ]
+              ],
+              "note": "Hub phát khung của PC1 ra mọi cổng nên PC2 cũng nhận dù khung không dành cho nó — thay hub bằng switch sẽ chỉ gửi đúng cổng đích."
+            }
+          ]
+        },
+        {
+          "id": "ke-hoach-ip",
+          "type": "table",
+          "eyebrow": "PHẦN 3 · 5.4.3",
+          "toc": "3. Bảng kế hoạch gán IP",
+          "title": "Bảng kế hoạch gán IP mẫu cho lab 2 LAN (t2)",
+          "intro": "Bảng kế hoạch gán IP đầy đủ cho tô pô t2: mỗi thiết bị cần gì, mask bao nhiêu và Default Gateway trỏ về đâu.",
+          "columns": [
+            "Thiết bị",
+            "Cổng/Interface",
+            "IP",
+            "Subnet Mask",
+            "Default Gateway"
+          ],
+          "rows": [
+            [
+              "Router R1",
+              "LAN 1 (nối về SW1)",
+              "192.168.1.1",
+              "255.255.255.0",
+              "—"
+            ],
+            [
+              "Router R1",
+              "LAN 2 (nối về SW2)",
+              "192.168.2.1",
+              "255.255.255.0",
+              "—"
+            ],
+            [
+              "PC1",
+              "Eth0",
+              "192.168.1.10",
+              "255.255.255.0",
+              "192.168.1.1"
+            ],
+            [
+              "PC2",
+              "Eth0",
+              "192.168.2.10",
+              "255.255.255.0",
+              "192.168.2.1"
+            ],
+            [
+              "SW1 / SW2",
+              "—",
+              "—",
+              "—",
+              "Không cần IP để chuyển khung"
+            ]
+          ],
+          "caption": "Mỗi PC phải có IP cùng subnet với cổng router của LAN mình và Default Gateway đúng địa chỉ cổng router đó."
+        },
+        {
+          "id": "checklist-lan",
+          "type": "interactive",
+          "kind": "lan-checklist",
+          "eyebrow": "PHẦN 4 · 5.4.4",
+          "toc": "4. Checklist trước khi nộp",
+          "title": "Checklist tự kiểm tra trước khi nộp",
+          "intro": "Tick từng mục sau khi bạn đã kiểm tra xong — tiến độ được lưu lại theo bài học trên máy bạn (localStorage), nên lần sau mở lại vẫn còn.",
+          "items": [
+            {
+              "id": "m1",
+              "text": "**Đủ kết nối**: mọi PC nối đúng cổng switch/router, không chừa dây hở."
+            },
+            {
+              "id": "m2",
+              "text": "**Không trùng IP**: không có hai thiết bị nào dùng cùng một địa chỉ IP."
+            },
+            {
+              "id": "m3",
+              "text": "**Đúng Gateway**: Default Gateway của mỗi PC trỏ tới cổng router của LAN mình."
+            },
+            {
+              "id": "m4",
+              "text": "**Ping cùng LAN**: hai PC cùng mạng ping được nhau."
+            },
+            {
+              "id": "m5",
+              "text": "**Ping khác LAN**: PC LAN 1 ping được PC LAN 2 qua router."
+            }
+          ],
+          "editorHref": "topology-editor.html",
+          "editorLabel": "Mở trình dựng tô pô"
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · KIỂM TRA NHANH THỰC HÀNH",
+          "toc": "5. Kiểm tra nhanh thực hành",
+          "title": "Tổng kết nhanh & Luyện tập",
+          "chips": [
+            "Quy trình 5 bước",
+            "Đặt IP",
+            "Default Gateway",
+            "Ping",
+            "Tô pô mẫu",
+            "t1 · t2 · t3",
+            "Checklist",
+            "topology-editor"
+          ],
+          "items": [
+            {
+              "term": "Quy trình 5 bước",
+              "def": "Chọn thiết bị → nối dây → đặt IP/Mask/Gateway → kiểm tra bằng ping → rà lỗi thường gặp."
+            },
+            {
+              "term": "Đặt IP",
+              "def": "Mỗi PC cần IP, subnet mask cùng dải mạng với LAN của mình và Default Gateway là địa chỉ cổng router."
+            },
+            {
+              "term": "Default Gateway",
+              "def": "Địa chỉ cổng router cùng LAN — máy cần nó để gửi gói ra mạng khác."
+            },
+            {
+              "term": "Ping",
+              "def": "Công cụ kiểm tra kết nối bằng ICMP Echo; thử cùng LAN trước rồi mới thử khác LAN."
+            },
+            {
+              "term": "Tô pô mẫu",
+              "def": "Ba mẫu trong NetWiz: t1 (1 switch – 3 PC), t2 (2 LAN qua router), t3 (mạng dùng hub)."
+            },
+            {
+              "term": "t1 · t2 · t3",
+              "def": "t1: LAN 192.168.1.0/24 đơn giản · t2: hai LAN 192.168.1.0/24 và 192.168.2.0/24 qua router · t3: hub so sánh với switch."
+            },
+            {
+              "term": "Checklist",
+              "def": "Danh sách tự kiểm tra trước khi nộp: đủ kết nối, không trùng IP, đúng Gateway, ping cùng/khác LAN."
+            },
+            {
+              "term": "topology-editor",
+              "def": "Công cụ dựng sơ đồ mạng LAN của NetWiz (topology-editor.html) — nơi làm bài thực hành."
+            }
+          ],
+          "practice": [
+            {
+              "title": "Mở trình dựng tô pô — topology-editor.html",
+              "href": "topology-editor.html",
+              "hint": "Dựng sơ đồ mạng LAN và nộp bài thực hành"
+            }
+          ]
+        }
+      ],
+      "heroSub": "Thực hành Chương 5: làm quen quy trình 5 bước dựng mạng LAN, khám phá 3 tô pô mẫu t1–t3, lập bảng gán IP cho lab 2 LAN và dùng checklist tự kiểm tra trước khi nộp trên topology-editor.html.",
+      "typeLabel": "Thực hành",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 5",
+      "quiz": [
+        {
+          "q": "Trong tô pô t2 (2 LAN nối qua router), PC1 là 192.168.1.10/24. Default Gateway của PC1 nên là:",
+          "options": [
+            "192.168.2.1 — địa chỉ cổng router phía LAN 2",
+            "192.168.1.10 — chính địa chỉ của PC1",
+            "255.255.255.0 — subnet mask của LAN 1",
+            "192.168.1.1 — địa chỉ cổng router phía LAN 1"
+          ],
+          "answer": 3,
+          "explain": "Gateway phải là địa chỉ cổng router cùng LAN với PC1: cổng LAN 1 của R1 là 192.168.1.1."
+        },
+        {
+          "q": "Hai máy trong cùng LAN không ping được nhau dù đã nối dây. Lỗi nào cần kiểm tra trước tiên?",
+          "options": [
+            "Hai máy có đúng cùng subnet mask và cùng dải mạng không",
+            "Đổi hết địa chỉ IP sang dải mạng khác",
+            "Thay switch bằng hub để phát rộng hơn",
+            "Tắt DHCP trên tất cả các máy"
+          ],
+          "answer": 0,
+          "explain": "Cùng LAN phải cùng subnet và cùng dải mạng mới ping được nhau. Sai mask hoặc khác dải là nguyên nhân hay gặp nhất."
+        },
+        {
+          "q": "Hai máy khác subnet (192.168.1.10 và 192.168.2.10) muốn ping nhau cần:",
+          "options": [
+            "Chỉ cần cùng nối vào một switch",
+            "Đặt đúng Default Gateway cho cả hai và router định tuyến giữa hai LAN",
+            "Đổi cả hai sang địa chỉ IP giống nhau",
+            "Thay switch bằng hub để gộp chung một miền"
+          ],
+          "answer": 1,
+          "explain": "Khác subnet thì gói phải đi qua router: mỗi PC cần Default Gateway đúng cổng router của LAN mình và router phải có đường giữa hai LAN."
+        },
+        {
+          "q": "Trong bảng gán IP cho lab t2, Router R1 có cổng LAN 1 là 192.168.1.1/24. Cổng LAN 2 (phía mạng 192.168.2.0/24) thường được đặt:",
+          "options": [
+            "192.168.1.2/24 — cùng dải mạng LAN 1",
+            "10.0.0.1/24 — dải mạng khác không liên quan",
+            "192.168.2.1/24 — địa chỉ gateway của LAN 2",
+            "255.255.255.0 — địa chỉ broadcast của LAN 2"
+          ],
+          "answer": 2,
+          "explain": "Mỗi cổng router phải nằm trong subnet của LAN nó phục vụ: LAN 2 dùng 192.168.2.0/24 → cổng LAN 2 là 192.168.2.1/24."
+        },
+        {
+          "q": "Checklist trước khi nộp sơ đồ mạng LAN KHÔNG nên có mục nào sau đây?",
+          "options": [
+            "Mọi thiết bị đã nối đúng cổng",
+            "Không có hai máy trùng địa chỉ IP",
+            "Đã thử ping cùng LAN và khác LAN",
+            "Các PC trong cùng LAN phải dùng chung một địa chỉ IP"
+          ],
+          "answer": 3,
+          "explain": "Dùng chung một IP là lỗi trùng IP — mỗi PC phải có IP riêng, duy nhất trong LAN."
         }
       ]
     },
@@ -9598,10 +11343,613 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "Tìm hiểu và cấu hình các thiết bị mẫu: PC, switch, router, hub, server.\n• Mỗi thiết bị có số cổng và vai trò khác nhau."
+          "id": "thiet-bi-mau",
+          "type": "interactive",
+          "kind": "device-gallery",
+          "eyebrow": "PHẦN 1 · 5.5.1",
+          "toc": "1. 6 thiết bị mẫu NetWiz",
+          "title": "6 thiết bị mẫu trên NetWiz (d1–d6)",
+          "intro": "Bộ thiết bị mẫu của phòng lab NetWiz gồm 6 thiết bị d1–d6. Bấm chọn từng thiết bị để xem vai trò, tầng OSI, số cổng, danh sách interface và thông số cấu hình cơ bản.",
+          "devices": [
+            {
+              "id": "d1",
+              "code": "PC-01",
+              "name": "Máy trạm sinh viên (PC)",
+              "typeLabel": "PC — máy trạm",
+              "role": "Đầu cuối của người dùng: chạy ứng dụng và gửi/nhận dữ liệu; cần địa chỉ IP để giao tiếp.",
+              "osi": "Tầng 3 trở lên (đầu cuối); card mạng làm tầng 1–2",
+              "portsLabel": "1 cổng Ethernet (Eth0)",
+              "needsIp": true,
+              "description": "Mẫu máy trạm cho bài thực hành gán địa chỉ IP và kiểm tra kết nối.",
+              "interfaces": [
+                {
+                  "name": "Eth0",
+                  "ip": "192.168.10.10/24",
+                  "vlan": 10,
+                  "status": "on"
+                }
+              ],
+              "configNote": "Gán IP, subnet mask và Default Gateway (địa chỉ cổng router của LAN). Theo mẫu: Eth0 = 192.168.10.10/24, VLAN 10."
+            },
+            {
+              "id": "d2",
+              "code": "SW-01",
+              "name": "Switch phòng lab",
+              "typeLabel": "Switch lớp 2",
+              "role": "Chuyển tiếp khung theo bảng MAC và chia VLAN; không cần IP để chuyển khung (chỉ cần IP quản trị nếu muốn quản lý từ xa).",
+              "osi": "Tầng 2 — Liên kết dữ liệu",
+              "portsLabel": "24 cổng (Gi0/1 …)",
+              "needsIp": false,
+              "description": "Mẫu switch lớp 2 chia VLAN cho bài thực hành chuyển mạch.",
+              "interfaces": [
+                {
+                  "name": "Gi0/1",
+                  "ip": "",
+                  "vlan": 10,
+                  "status": "on"
+                },
+                {
+                  "name": "Gi0/2",
+                  "ip": "",
+                  "vlan": 10,
+                  "status": "on"
+                },
+                {
+                  "name": "Gi0/3",
+                  "ip": "",
+                  "vlan": 20,
+                  "status": "on"
+                },
+                {
+                  "name": "Gi0/4",
+                  "ip": "",
+                  "vlan": 20,
+                  "status": "on"
+                },
+                {
+                  "name": "Gi0/5",
+                  "ip": "",
+                  "vlan": null,
+                  "status": "off"
+                }
+              ],
+              "configNote": "Gán cổng vào VLAN: Gi0/1–2 → VLAN 10 (Kế toán), Gi0/3–4 → VLAN 20 (Kỹ thuật). Cổng access không gắn thẻ; nối switch–switch dùng trunk gắn tag 802.1Q."
+            },
+            {
+              "id": "d3",
+              "code": "RTR-01",
+              "name": "Router chi nhánh",
+              "typeLabel": "Router",
+              "role": "Định tuyến giữa các mạng; mỗi cổng là Default Gateway của một subnet.",
+              "osi": "Tầng 3 — Mạng",
+              "portsLabel": "4 cổng (Gi0/0.10, Gi0/0.20, Gi0/1, Gi0/2)",
+              "needsIp": true,
+              "description": "Mẫu router cho bài thực hành định tuyến liên VLAN.",
+              "interfaces": [
+                {
+                  "name": "Gi0/0.10",
+                  "ip": "192.168.10.1/24",
+                  "vlan": 10,
+                  "status": "on"
+                },
+                {
+                  "name": "Gi0/0.20",
+                  "ip": "192.168.20.1/24",
+                  "vlan": 20,
+                  "status": "on"
+                },
+                {
+                  "name": "Gi0/1",
+                  "ip": "10.0.0.1/30",
+                  "vlan": null,
+                  "status": "on"
+                },
+                {
+                  "name": "Gi0/2",
+                  "ip": "",
+                  "vlan": null,
+                  "status": "off"
+                }
+              ],
+              "configNote": "Gi0/0.10 = 192.168.10.1/24 (gateway VLAN 10), Gi0/0.20 = 192.168.20.1/24 (gateway VLAN 20), Gi0/1 = 10.0.0.1/30 (liên kết lên trên)."
+            },
+            {
+              "id": "d4",
+              "code": "HUB-01",
+              "name": "Hub phòng lab",
+              "typeLabel": "Hub (bộ tập trung)",
+              "role": "Lặp lại tín hiệu ra mọi cổng — không có bảng MAC, mọi cổng dùng chung một miền đụng độ.",
+              "osi": "Tầng 1 — Vật lý",
+              "portsLabel": "8 cổng (Fa0/1 …)",
+              "needsIp": false,
+              "description": "Mẫu hub lớp 1 để so sánh với switch trong bài thực hành.",
+              "interfaces": [
+                {
+                  "name": "Fa0/1",
+                  "ip": "",
+                  "vlan": null,
+                  "status": "on"
+                },
+                {
+                  "name": "Fa0/2",
+                  "ip": "",
+                  "vlan": null,
+                  "status": "on"
+                },
+                {
+                  "name": "Fa0/3",
+                  "ip": "",
+                  "vlan": null,
+                  "status": "on"
+                },
+                {
+                  "name": "Fa0/4",
+                  "ip": "",
+                  "vlan": null,
+                  "status": "off"
+                }
+              ],
+              "configNote": "Không cấu hình gì — cắm dây là chạy. Hub phát lại mọi tín hiệu ra mọi cổng nên chỉ dùng để so sánh với switch."
+            },
+            {
+              "id": "d5",
+              "code": "SRV-01",
+              "name": "Máy chủ nội bộ (Server)",
+              "typeLabel": "Server",
+              "role": "Cung cấp dịch vụ cho LAN: web nội bộ, DNS, DHCP…",
+              "osi": "Tầng 3–7 (máy đầu cuối có IP)",
+              "portsLabel": "2 cổng Ethernet (Eth0, Eth1)",
+              "needsIp": true,
+              "description": "Mẫu máy chủ cung cấp dịch vụ web, DNS và DHCP cho phòng lab.",
+              "interfaces": [
+                {
+                  "name": "Eth0",
+                  "ip": "192.168.10.2/24",
+                  "vlan": 10,
+                  "status": "on"
+                },
+                {
+                  "name": "Eth1",
+                  "ip": "10.0.0.2/30",
+                  "vlan": null,
+                  "status": "on"
+                }
+              ],
+              "configNote": "Eth0 = 192.168.10.2/24 (VLAN 10) làm web/DNS/DHCP cho phòng lab; Eth1 = 10.0.0.2/30 liên kết mạng ngoài. Nên đặt IP tĩnh."
+            },
+            {
+              "id": "d6",
+              "code": "AP-01",
+              "name": "Access Point hành lang",
+              "typeLabel": "Access Point (Wi-Fi)",
+              "role": "Điểm truy cập không dây: nối thiết bị Wi-Fi vào mạng LAN có dây.",
+              "osi": "Tầng 1–2 (cầu nối không dây ↔ Ethernet)",
+              "portsLabel": "1 cổng mạng / Wlan0",
+              "needsIp": false,
+              "description": "Điểm truy cập không dây, chưa dùng trong chương trình học kỳ này.",
+              "interfaces": [
+                {
+                  "name": "Wlan0",
+                  "ip": "192.168.20.2/24",
+                  "vlan": 20,
+                  "status": "off"
+                }
+              ],
+              "configNote": "Trong bộ mẫu: Wlan0 = 192.168.20.2/24, VLAN 20, trạng thái tắt — chưa dùng trong học kỳ này."
+            }
+          ]
+        },
+        {
+          "id": "so-sanh-thiet-bi",
+          "type": "table",
+          "eyebrow": "PHẦN 2 · 5.5.2",
+          "toc": "2. Bảng so sánh thiết bị",
+          "title": "Bảng so sánh nhanh vai trò & cấu hình cốt lõi",
+          "intro": "So sánh 6 thiết bị mẫu theo tầng hoạt động, thứ cần cấu hình và lưu ý khi nối dây.",
+          "columns": [
+            "Thiết bị",
+            "Tầng hoạt động",
+            "Cổng/Địa chỉ cần cấu hình",
+            "Lưu ý khi nối dây"
+          ],
+          "rows": [
+            [
+              "Máy trạm sinh viên (PC)",
+              "Tầng 3 trở lên (đầu cuối)",
+              "Eth0: IP + subnet mask + Default Gateway",
+              "Cắm cổng Ethernet vào switch/hub bằng cáp UTP"
+            ],
+            [
+              "Switch phòng lab",
+              "Tầng 2 — Liên kết",
+              "24 cổng, gán VLAN từng cổng; không cần IP",
+              "PC vào cổng access; switch–switch vào cổng trunk"
+            ],
+            [
+              "Router chi nhánh",
+              "Tầng 3 — Mạng",
+              "Mỗi cổng một IP gateway cho một subnet",
+              "Cổng LAN về switch; mỗi mạng một subnet riêng"
+            ],
+            [
+              "Hub phòng lab",
+              "Tầng 1 — Vật lý",
+              "Không cấu hình gì",
+              "Mọi cổng chung miền đụng độ — chỉ để so sánh"
+            ],
+            [
+              "Máy chủ nội bộ (Server)",
+              "Đầu cuối (tầng 3–7)",
+              "Eth0: IP tĩnh, cùng VLAN với PC",
+              "Đặt IP tĩnh để không thay đổi dịch vụ"
+            ],
+            [
+              "Access Point hành lang",
+              "Tầng 1–2 (Wi-Fi)",
+              "Wlan0: IP/VLAN, SSID + mật khẩu WPA2/WPA3",
+              "Nối AP vào switch bằng dây; đặt giữa phòng"
+            ]
+          ]
+        },
+        {
+          "id": "cau-hinh-tinh-huong",
+          "type": "tabs",
+          "eyebrow": "PHẦN 3 · 5.5.3",
+          "toc": "3. Tình huống cấu hình nhanh",
+          "title": "Thực hành cấu hình nhanh qua tình huống",
+          "tabs": [
+            {
+              "id": "kb-1",
+              "label": "Kịch bản 1 · 1 LAN có Server",
+              "paragraph": "**Kịch bản 1 — Phòng lab 1 LAN có Server nội bộ**: tất cả thiết bị cùng VLAN 10, cùng dải 192.168.10.0/24; router là gateway, server cung cấp dịch vụ.",
+              "table": {
+                "columns": [
+                  "Thiết bị",
+                  "Cổng",
+                  "IP / VLAN",
+                  "Default Gateway"
+                ],
+                "rows": [
+                  [
+                    "Router chi nhánh",
+                    "Gi0/0.10",
+                    "192.168.10.1/24 · VLAN 10",
+                    "—"
+                  ],
+                  [
+                    "Switch phòng lab",
+                    "Gi0/1–2 (access)",
+                    "VLAN 10",
+                    "—"
+                  ],
+                  [
+                    "Máy chủ nội bộ",
+                    "Eth0",
+                    "192.168.10.2/24 · VLAN 10",
+                    "192.168.10.1"
+                  ],
+                  [
+                    "Máy trạm sinh viên",
+                    "Eth0",
+                    "192.168.10.10/24 · VLAN 10",
+                    "192.168.10.1"
+                  ]
+                ]
+              },
+              "note": {
+                "title": "Vì sao các máy ping được nhau?",
+                "text": "Cả switch, server và PC đều trong VLAN 10 và cùng subnet 192.168.10.0/24 nên ping được nhau qua switch. Router Gi0/0.10 là cổng gateway của cả VLAN.",
+                "columns": [
+                  {
+                    "title": "PC → Server",
+                    "steps": [
+                      "Cùng VLAN 10",
+                      "Cùng subnet /24",
+                      "Ping trực tiếp trong LAN"
+                    ]
+                  },
+                  {
+                    "title": "PC → ra ngoài",
+                    "steps": [
+                      "Gửi tới Default Gateway",
+                      "Gateway 192.168.10.1",
+                      "Router định tuyến tiếp"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "kb-2",
+              "label": "Kịch bản 2 · 2 phòng ban khác subnet",
+              "paragraph": "**Kịch bản 2 — Nối 2 phòng ban khác subnet qua Router**: VLAN 10 (192.168.10.0/24) và VLAN 20 (192.168.20.0/24), router có 2 cổng làm 2 gateway và định tuyến giữa hai mạng.",
+              "table": {
+                "columns": [
+                  "Thiết bị",
+                  "Cổng",
+                  "IP / VLAN",
+                  "Default Gateway"
+                ],
+                "rows": [
+                  [
+                    "Router chi nhánh",
+                    "Gi0/0.10",
+                    "192.168.10.1/24 · VLAN 10",
+                    "—"
+                  ],
+                  [
+                    "Router chi nhánh",
+                    "Gi0/0.20",
+                    "192.168.20.1/24 · VLAN 20",
+                    "—"
+                  ],
+                  [
+                    "Switch phòng lab",
+                    "Gi0/1–2 (access)",
+                    "VLAN 10",
+                    "—"
+                  ],
+                  [
+                    "Switch phòng lab",
+                    "Gi0/3–4 (access)",
+                    "VLAN 20",
+                    "—"
+                  ],
+                  [
+                    "PC phòng Kế toán",
+                    "Eth0",
+                    "192.168.10.10/24 · VLAN 10",
+                    "192.168.10.1"
+                  ],
+                  [
+                    "PC phòng Kỹ thuật",
+                    "Eth0",
+                    "192.168.20.10/24 · VLAN 20",
+                    "192.168.20.1"
+                  ]
+                ]
+              },
+              "note": {
+                "title": "Hai VLAN nói chuyện thế nào?",
+                "text": "VLAN 10 và VLAN 20 bị switch cô lập ở tầng 2. Muốn thông nhau phải đi qua **router** (định tuyến liên VLAN): mỗi PC dùng Default Gateway là cổng router của VLAN mình. Nếu switch có liên kết trunk đi router, khung mang tag 802.1Q.",
+                "columns": [
+                  {
+                    "title": "Trong cùng VLAN",
+                    "steps": [
+                      "Switch chuyển trực tiếp",
+                      "Không cần router"
+                    ]
+                  },
+                  {
+                    "title": "Khác VLAN",
+                    "steps": [
+                      "PC gửi tới gateway 192.168.10.1",
+                      "Router chuyển sang LAN 2",
+                      "Tới PC 192.168.20.10"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "checklist-cuoi",
+          "type": "tabs",
+          "eyebrow": "PHẦN 4 · 5.5.4",
+          "toc": "4. Checklist hoàn thành & công cụ",
+          "title": "Checklist hoàn thành & Liên kết công cụ",
+          "tabs": [
+            {
+              "id": "checklist",
+              "label": "Checklist hoàn thành",
+              "paragraph": "Đã làm xong thực hành Chương 5? Bạn tự kiểm theo 4 mục dưới đây trước khi nộp lên trình dựng tô pô.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Đúng thiết bị",
+                  "desc": "PC, switch, router, hub, server, AP nằm đúng vị trí và đúng vai trò trong sơ đồ."
+                },
+                {
+                  "no": "2",
+                  "title": "Đúng địa chỉ",
+                  "desc": "IP cùng subnet, subnet mask đúng, không trùng IP, Default Gateway đúng cổng router."
+                },
+                {
+                  "no": "3",
+                  "title": "Đúng kết nối",
+                  "desc": "PC vào cổng access của switch, switch–router nối đúng cổng LAN, trunk (nếu có) gắn tag 802.1Q."
+                },
+                {
+                  "no": "4",
+                  "title": "Đã kiểm tra",
+                  "desc": "Ping được trong cùng LAN và ping được sang LAN khác qua router."
+                }
+              ],
+              "note": {
+                "title": "Nộp bài thế nào?",
+                "text": "Mở **topology-editor.html**, dựng lại sơ đồ theo mẫu t1/t2/t3 hoặc kịch bản đã chọn, lưu tô pô rồi quay lại đây đối chiếu checklist.",
+                "columns": [
+                  {
+                    "title": "Trước khi nộp",
+                    "steps": [
+                      "Đủ kết nối",
+                      "Không trùng IP",
+                      "Ping thành công"
+                    ]
+                  },
+                  {
+                    "title": "Sau khi nộp",
+                    "steps": [
+                      "Đối chiếu với 2 kịch bản",
+                      "Hỏi lại nếu còn lỗi ping"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "cong-cu",
+              "label": "Liên kết công cụ",
+              "paragraph": "Mở trực tiếp các công cụ của NetWiz để thực hành tô pô và quan sát gói tin qua các tầng:",
+              "links": [
+                {
+                  "title": "Mở trình dựng tô pô — topology-editor.html",
+                  "href": "topology-editor.html",
+                  "hint": "Dựng sơ đồ mạng LAN với PC, switch, router, server"
+                },
+                {
+                  "title": "Mô phỏng luồng gói tin — packet-sim.html",
+                  "href": "packet-sim.html",
+                  "hint": "Quan sát gói tin đóng gói/giải gói qua các tầng"
+                }
+              ],
+              "note": {
+                "title": "Gợi ý thực hành",
+                "text": "Dựng lại t1 trước để làm quen thao tác, sau đó thử t2 với hai LAN khác subnet (nhớ Default Gateway) và thử thay hub bằng switch trong t3 để so sánh.",
+                "columns": [
+                  {
+                    "title": "Thứ tự nên thử",
+                    "steps": [
+                      "t1: 1 switch – 3 PC",
+                      "t2: 2 LAN qua router",
+                      "t3: hub rồi đổi sang switch"
+                    ]
+                  },
+                  {
+                    "title": "Kết hợp",
+                    "steps": [
+                      "packet-sim.html xem gói đi qua tầng",
+                      "topology-editor.html dựng hình"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · KIỂM TRA NHANH CUỐI CHƯƠNG",
+          "toc": "5. Tổng kết cuối chương",
+          "title": "Tổng kết nhanh Chương 5",
+          "chips": [
+            "PC (d1)",
+            "Switch (d2)",
+            "Router (d3)",
+            "Hub (d4)",
+            "Server (d5)",
+            "Access Point (d6)",
+            "VLAN",
+            "Cấu hình IP"
+          ],
+          "items": [
+            {
+              "term": "PC (d1)",
+              "def": "Máy trạm sinh viên — đầu cuối cần IP/mask/gateway; mẫu Eth0 192.168.10.10/24 VLAN 10."
+            },
+            {
+              "term": "Switch (d2)",
+              "def": "Switch lớp 2 24 cổng — học bảng MAC và chia VLAN (Gi0/1–2 VLAN 10, Gi0/3–4 VLAN 20)."
+            },
+            {
+              "term": "Router (d3)",
+              "def": "Router chi nhánh — mỗi cổng một subnet/gateway: Gi0/0.10 192.168.10.1/24, Gi0/0.20 192.168.20.1/24."
+            },
+            {
+              "term": "Hub (d4)",
+              "def": "Hub lớp 1 — lặp tín hiệu ra mọi cổng, không có bảng MAC, dùng để so sánh với switch."
+            },
+            {
+              "term": "Server (d5)",
+              "def": "Máy chủ nội bộ — cung cấp web, DNS, DHCP; mẫu Eth0 192.168.10.2/24 VLAN 10."
+            },
+            {
+              "term": "Access Point (d6)",
+              "def": "Điểm truy cập không dây — cầu nối Wi-Fi vào LAN; mẫu Wlan0 192.168.20.2/24 VLAN 20, đang tắt."
+            },
+            {
+              "term": "VLAN",
+              "def": "Mạng LAN ảo chia switch thành nhiều miền broadcast tách biệt; liên VLAN cần router."
+            },
+            {
+              "term": "Cấu hình IP",
+              "def": "Mỗi thiết bị đầu cuối cần IP + subnet mask + Default Gateway đúng cổng router của LAN mình."
+            }
+          ],
+          "practice": [
+            {
+              "title": "Mở trình dựng tô pô — topology-editor.html",
+              "href": "topology-editor.html",
+              "hint": "Dựng sơ đồ và cấu hình thiết bị thực hành"
+            },
+            {
+              "title": "Mô phỏng luồng gói tin — packet-sim.html",
+              "href": "packet-sim.html",
+              "hint": "Xem gói tin đi qua các tầng"
+            }
+          ]
+        }
+      ],
+      "heroSub": "Thực hành Chương 5: tìm hiểu 6 thiết bị mẫu của NetWiz (d1–d6), so sánh vai trò và thông số cấu hình cốt lõi, rồi thực hành cấu hình nhanh qua 2 kịch bản: phòng lab 1 LAN có Server và nối 2 phòng ban khác subnet qua Router.",
+      "typeLabel": "Thực hành",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 5",
+      "quiz": [
+        {
+          "q": "Thiết bị nào hoạt động ở tầng 1 (vật lý), không có bảng MAC?",
+          "options": [
+            "Hub phòng lab (d4)",
+            "Switch phòng lab (d2)",
+            "Router chi nhánh (d3)",
+            "Máy chủ nội bộ (d5)"
+          ],
+          "answer": 0,
+          "explain": "Hub là thiết bị tầng 1: chỉ lặp tín hiệu ra mọi cổng, không có bảng MAC. Switch là tầng 2, router là tầng 3."
+        },
+        {
+          "q": "Switch phòng lab (d2) làm việc ở tầng nào và dùng gì để chuyển tiếp khung?",
+          "options": [
+            "Tầng 3 — bảng định tuyến theo địa chỉ IP",
+            "Tầng 2 — bảng địa chỉ MAC",
+            "Tầng 1 — lặp tín hiệu ra mọi cổng",
+            "Tầng 4 — bảng cổng dịch vụ"
+          ],
+          "answer": 1,
+          "explain": "Switch hoạt động ở tầng 2 (liên kết dữ liệu), học bảng MAC theo cổng để forward đúng cổng."
+        },
+        {
+          "q": "Muốn nối 2 phòng ban khác subnet (VLAN 10: 192.168.10.0/24 và VLAN 20: 192.168.20.0/24), thiết bị nào cần cấu hình?",
+          "options": [
+            "Hub phòng lab (d4)",
+            "Access Point hành lang (d6)",
+            "Router chi nhánh (d3) với mỗi cổng một subnet và gateway",
+            "Thêm một PC làm proxy trung gian"
+          ],
+          "answer": 2,
+          "explain": "Hai VLAN bị cô lập ở tầng 2 — cần router tầng 3 làm gateway cho mỗi subnet: Gi0/0.10 192.168.10.1/24 và Gi0/0.20 192.168.20.1/24."
+        },
+        {
+          "q": "Thiết bị nào sau đây cần địa chỉ IP để hoạt động giao tiếp?",
+          "options": [
+            "Hub phòng lab (d4)",
+            "Switch phòng lab (d2) để chuyển khung",
+            "Cáp mạng UTP nối dây",
+            "Máy trạm sinh viên (d1) và Router chi nhánh (d3)"
+          ],
+          "answer": 3,
+          "explain": "PC và router là thiết bị dùng IP để gửi/nhận gói. Hub, switch (chuyển khung) và cáp không cần IP để hoạt động."
+        },
+        {
+          "q": "Access Point hành lang (d6) trong bộ thiết bị mẫu NetWiz có đặc điểm gì?",
+          "options": [
+            "Là điểm truy cập không dây (Wlan0), chưa dùng trong học kỳ này",
+            "Là router có 4 cổng LAN",
+            "Là máy chủ cung cấp DHCP cho phòng lab",
+            "Là switch 24 cổng lớp 2 chia VLAN"
+          ],
+          "answer": 0,
+          "explain": "d6 là Access Point không dây với interface Wlan0 192.168.20.2/24, VLAN 20, trạng thái tắt — chưa dùng trong học kỳ này."
         }
       ]
     },

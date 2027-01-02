@@ -400,6 +400,13 @@
         nx.href = "lesson.html?id=" + encodeURIComponent(nxCh.lesson.id);
         nx.querySelector(".ls-foot__name").textContent = label + " →";
         nx.setAttribute("aria-label", label);
+      } else {
+        // Bài cuối khóa học (không còn chương kế tiếp cùng khóa) → về lộ trình học phần
+        var backLabel = "Về lộ trình học phần";
+        nx.hidden = false;
+        nx.href = "student-dashboard.html#h-path";
+        nx.querySelector(".ls-foot__name").textContent = backLabel + " →";
+        nx.setAttribute("aria-label", backLabel);
       }
     }
   }

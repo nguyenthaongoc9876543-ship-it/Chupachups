@@ -693,7 +693,7 @@
 
 /* Danh sách không bullet (.ls-chips, .ls-practice-cards, .ls-encap__row, .ls-hmsg, .ls-layers):
    .ls-block ul/ol { padding-left: 20px } có độ ưu tiên cao hơn class đơn → thêm rule đủ mạnh để bỏ thụt lề */
-.ls-block ul.ls-practice-cards, .ls-block ul.ls-chips, .ls-block ul.ls-encap__row, .ls-block ol.ls-hmsg, .ls-block ol.ls-layers { padding-left: 0; }
+.ls-block ul.ls-practice-cards, .ls-block ul.ls-chips, .ls-block ul.ls-encap__row, .ls-block ol.ls-hmsg, .ls-block ol.ls-layers, .ls-block ul.ls-chk__list { padding-left: 0; }
 
 /* ============ Khối tương tác Chương 3 – Tầng giao vận (l10 · l11 · l12 · l13 · l14) ============ */
 /* header-grid: lưới trường header UDP (8 byte) / TCP (20 byte) */
@@ -851,6 +851,181 @@
   .ls-iplab__bitrow { gap: 2px; font-size: 10px; }
   .ls-iplab__bitrow b { width: 28px; }
   .ls-iplab__octet i { width: 7px; height: 15px; font-size: 10px; }
+}
+
+/* ============ Khối tương tác Chương 5 – Tầng liên kết và mạng LAN (l20–l24) ============ */
+/* 5.1.1 Ethernet II frame strip */
+.ls-eth { display: grid; gap: 8px; }
+.ls-eth__row { display: flex; flex-wrap: wrap; gap: 4px; }
+.ls-eth__cell { display: grid; gap: 2px; justify-items: center; align-content: center; min-width: 84px; min-height: 56px; flex: 1 1 84px; padding: 7px 6px; border: 1.5px solid var(--ls-line); border-radius: 9px; background: var(--ls-code); color: var(--color-text); font: inherit; text-align: center; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+.ls-eth__cell b { font-size: 11.5px; font-weight: 800; line-height: 1.25; }
+.ls-eth__cell span { font-size: 10.5px; font-weight: 700; color: var(--color-text); font-variant-numeric: tabular-nums; }
+.ls-eth__cell:hover { border-color: var(--ls-purple); }
+.ls-eth__cell:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.ls-eth__cell.is-active { box-shadow: 0 0 0 2px var(--ls-purple); }
+.ls-eth__cell.eth-t-blue { background: var(--ls-tone-blue-bg); border-color: var(--ls-tone-blue-ink); }
+.ls-eth__cell.eth-t-blue b { color: var(--ls-tone-blue-ink); }
+.ls-eth__cell.eth-t-purple { background: var(--ls-purple-soft); border-color: var(--ls-purple-line); }
+.ls-eth__cell.eth-t-purple b { color: var(--ls-purple); }
+.ls-eth__cell.eth-t-amber { background: var(--ls-tone-amber-bg); border-color: var(--ls-tone-amber-ink); }
+.ls-eth__cell.eth-t-amber b { color: var(--ls-tone-amber-ink); }
+.ls-eth__cell.eth-t-green { background: var(--ls-tone-green-bg); border-color: var(--ls-tone-green-ink); }
+.ls-eth__cell.eth-t-green b { color: var(--ls-tone-green-ink); }
+.ls-eth__foot { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--color-text-muted); }
+
+/* 5.1.3 CSMA/CD */
+.ls-csma { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--ls-line); border-radius: 12px; background: var(--color-surface); }
+.ls-csma__stations { display: flex; justify-content: space-between; gap: 8px; }
+.ls-csma__st { display: grid; gap: 2px; min-width: 110px; padding: 8px 12px; border: 1.5px solid var(--ls-line); border-radius: 10px; background: var(--ls-code); }
+.ls-csma__st b { font-size: 12.5px; font-weight: 800; }
+.ls-csma__st span { font-size: 11px; color: var(--color-text-muted); }
+.ls-csma__bus { position: relative; height: 26px; border-radius: 99px; background: var(--ls-bar-bg); overflow: hidden; }
+.ls-csma__pkt, .ls-csma__jam { position: absolute; top: 5px; left: 8%; height: 16px; width: 26%; border-radius: 99px; opacity: 0; transition: left 0.25s, width 0.25s, opacity 0.2s; }
+.ls-csma__pkt { background: var(--ls-bar-1); }
+.ls-csma__jam { left: 32%; width: 36%; background: #dc2626; }
+.ls-csma.is-listen .ls-csma__pkt { left: 6%; width: 12%; opacity: 0.45; }
+.ls-csma.is-send .ls-csma__pkt { left: 14%; width: 58%; opacity: 1; }
+.ls-csma.is-collide .ls-csma__pkt { left: 14%; width: 34%; opacity: 1; }
+.ls-csma.is-collide .ls-csma__jam { opacity: 1; }
+.ls-csma.is-jam .ls-csma__jam { width: 40%; opacity: 1; }
+.ls-csma.is-backoff .ls-csma__jam { opacity: 0.25; }
+.ls-csma.is-retry .ls-csma__pkt { left: 30%; width: 58%; opacity: 1; }
+.ls-csma__msg { display: grid; gap: 2px; padding: 8px 10px; border: 1px solid var(--ls-purple-line); border-radius: 9px; background: var(--ls-purple-soft); font-size: 12px; line-height: 1.5; color: var(--color-text); }
+.ls-csma__msg b { font-size: 12.5px; font-weight: 800; color: var(--color-text); }
+
+/* 5.2.1 ARP */
+.ls-arp { display: grid; gap: 8px; }
+.ls-arp__hosts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ls-arp__host { display: grid; gap: 1px; padding: 8px 10px; border: 1.5px solid var(--ls-line); border-radius: 10px; background: var(--ls-code); }
+.ls-arp__host b { font-size: 12.5px; font-weight: 800; }
+.ls-arp__host span { font-family: var(--font-mono); font-size: 11px; font-weight: 700; }
+.ls-arp__host small { font-family: var(--font-mono); font-size: 10px; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.ls-arp__host.is-sender { border-color: var(--ls-purple); background: var(--ls-purple-soft); }
+.ls-arp__host.is-target { border-color: var(--ls-tone-blue-ink); background: var(--ls-tone-blue-bg); }
+.ls-arp__msg { display: grid; gap: 2px; padding: 8px 10px; border: 1.5px dashed var(--ls-line); border-radius: 9px; background: var(--color-surface); font-size: 12px; line-height: 1.5; }
+.ls-arp__msg small { font-size: 11px; font-weight: 700; color: var(--color-text); }
+.ls-arp__msg b { font-family: var(--font-mono); font-size: 12px; font-weight: 800; }
+.ls-arp__msg.is-broadcast { border-color: var(--ls-tone-amber-ink); background: var(--ls-tone-amber-bg); }
+.ls-arp__msg.is-broadcast b { color: var(--ls-tone-amber-ink); }
+.ls-arp__msg.is-unicast { border-color: var(--ls-tone-blue-ink); background: var(--ls-tone-blue-bg); }
+.ls-arp__msg.is-unicast b { color: var(--ls-tone-blue-ink); }
+.ls-arp__msg.is-cache { border-color: var(--ls-tone-green-ink); background: var(--ls-tone-green-bg); }
+.ls-arp__msg.is-cache b { color: var(--ls-tone-green-ink); }
+.ls-arp__cachewrap { overflow-x: auto; }
+.ls-arp__cachewrap > b { display: block; margin-bottom: 4px; font-size: 12px; }
+.ls-arp__cache td, .ls-arp__cache th { font-variant-numeric: tabular-nums; }
+
+/* 5.2.2 Switch learning vs Hub */
+.ls-swl { display: grid; gap: 8px; }
+.ls-swl__btnrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.ls-swl__switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ls-swl__port { display: grid; gap: 1px; padding: 8px 9px; border: 1.5px solid var(--ls-line); border-radius: 10px; background: var(--ls-code); }
+.ls-swl__port b { font-size: 12.5px; font-weight: 800; }
+.ls-swl__port span { font-family: var(--font-mono); font-size: 10.5px; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.ls-swl__port.is-src { border-color: var(--ls-purple); background: var(--ls-purple-soft); }
+.ls-swl__port.is-learned { box-shadow: inset 0 0 0 1px var(--ls-purple); }
+.ls-swl__port.is-recv { border-color: var(--ls-tone-green-ink); background: var(--ls-tone-green-bg); }
+.ls-swl__port.is-recv b { color: var(--ls-tone-green-ink); }
+.ls-swl__port.is-recv span { color: var(--color-text); }
+.ls-swl__msg { padding: 8px 10px; border: 1px dashed var(--ls-line); border-radius: 9px; background: var(--color-surface); font-size: 12px; line-height: 1.5; }
+.ls-swl__msg:empty { display: none; }
+.ls-swl__msg.is-flood { border-color: var(--ls-tone-amber-ink); background: var(--ls-tone-amber-bg); }
+.ls-swl__msg.is-forward { border-color: var(--ls-tone-green-ink); background: var(--ls-tone-green-bg); }
+.ls-swl__tablewrap { overflow-x: auto; }
+.ls-swl__table td { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 11.5px; }
+
+/* 5.2.3 VLAN diagram */
+.ls-vlan { display: grid; gap: 8px; }
+.ls-vlan__switch { display: grid; gap: 6px; padding: 10px; border: 1.5px solid var(--ls-line); border-radius: 12px; background: var(--color-surface); }
+.ls-vlan__lane { display: grid; gap: 6px; padding: 8px; border: 1px solid var(--ls-line); border-radius: 10px; background: var(--ls-code); opacity: 0.55; }
+.ls-vlan__lane.is-on { opacity: 1; box-shadow: inset 0 0 0 1.5px var(--ls-purple); }
+.ls-vlan__hosts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.ls-vlan__host { display: grid; gap: 1px; padding: 6px 9px; border: 1px solid var(--ls-line); border-radius: 8px; background: var(--color-surface); }
+.ls-vlan__host b { font-size: 12px; font-weight: 800; }
+.ls-vlan__host span { font-family: var(--font-mono); font-size: 10.5px; color: var(--color-text-muted); }
+.ls-vlan__host.t-blue { border-color: var(--ls-tone-blue-ink); background: var(--ls-tone-blue-bg); }
+.ls-vlan__host.t-blue b { color: var(--ls-tone-blue-ink); }
+.ls-vlan__host.t-amber { border-color: var(--ls-tone-amber-ink); background: var(--ls-tone-amber-bg); }
+.ls-vlan__host.t-amber b { color: var(--ls-tone-amber-ink); }
+.ls-vlan__host.t-purple { border-color: var(--ls-purple-line); background: var(--ls-purple-soft); }
+.ls-vlan__host.t-purple b { color: var(--ls-purple); }
+.ls-vlan__host.t-green { border-color: var(--ls-tone-green-ink); background: var(--ls-tone-green-bg); }
+.ls-vlan__host.t-green b { color: var(--ls-tone-green-ink); }
+.ls-vlan__host.is-dim { opacity: 0.5; }
+.ls-vlan__ports { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ls-vlan__port { padding: 3px 9px; border: 1px solid var(--ls-line); border-radius: 99px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; }
+.ls-vlan__port.t-blue.is-on { background: var(--ls-tone-blue-bg); color: var(--ls-tone-blue-ink); border-color: var(--ls-tone-blue-ink); }
+.ls-vlan__port.t-amber.is-on { background: var(--ls-tone-amber-bg); color: var(--ls-tone-amber-ink); border-color: var(--ls-tone-amber-ink); }
+.ls-vlan__port.t-purple.is-on { background: var(--ls-purple-soft); color: var(--ls-purple); border-color: var(--ls-purple-line); }
+.ls-vlan__port.t-green.is-on { background: var(--ls-tone-green-bg); color: var(--ls-tone-green-ink); border-color: var(--ls-tone-green-ink); }
+.ls-vlan__port.is-dim { opacity: 0.5; }
+.ls-vlan__id { font-size: 11px; font-weight: 800; color: var(--color-text-muted); }
+.ls-vlan__tag { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; border: 1px solid var(--ls-line); border-radius: 10px; background: var(--color-surface); }
+.ls-vlan__tagf { flex: 1 1 70px; display: grid; gap: 1px; padding: 6px 8px; border: 1px solid var(--ls-purple-line); border-radius: 8px; background: var(--ls-purple-soft); text-align: center; }
+.ls-vlan__tagf b { font-size: 11px; font-weight: 800; }
+.ls-vlan__tagf span { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--color-text); }
+.ls-vlan__tagf small { font-size: 10px; color: var(--color-text); }
+.ls-vlan__links { display: grid; gap: 6px; }
+.ls-vlan__linkrow { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: space-between; padding: 7px 10px; border: 1px solid var(--ls-line); border-radius: 9px; font-size: 12px; }
+.ls-vlan__linkrow b { font-weight: 800; }
+.ls-vlan__linkrow.t-blue { background: var(--ls-tone-blue-bg); }
+.ls-vlan__linkrow.t-blue b { color: var(--ls-tone-blue-ink); }
+.ls-vlan__linkrow.t-amber { background: var(--ls-tone-amber-bg); }
+.ls-vlan__linkrow.t-amber b { color: var(--ls-tone-amber-ink); }
+
+/* 5.3.2 Wi-Fi CSMA/CA */
+.ls-wf__points { display: grid; gap: 6px; }
+.ls-wf__list { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 13px; line-height: 1.55; }
+.ls-wf__list li::marker { color: var(--ls-purple); font-weight: 800; }
+.ls-wf__msg { display: grid; gap: 2px; justify-items: center; padding: 9px 12px; border: 1.5px solid var(--ls-purple); border-radius: 12px; background: var(--ls-purple-soft); text-align: center; font-size: 12px; color: var(--color-text); }
+.ls-wf__msg small { font-size: 11px; font-weight: 700; color: var(--color-text); }
+.ls-wf__msg b { font-family: var(--font-mono); font-size: 13px; font-weight: 800; }
+
+/* 5.4.2 Topology gallery */
+.ls-topo { display: grid; gap: 8px; }
+.ls-topo__graph { padding: 8px 6px; border: 1px solid var(--ls-line); border-radius: 12px; background: var(--color-surface); }
+.ls-topo__graph svg { display: block; width: 100%; height: auto; }
+.ls-topo__link { stroke: var(--ls-svg-edge); stroke-width: 2; }
+.ls-topo__node rect { stroke-width: 1.5; }
+.ls-topo__node text { font-family: var(--font-sans); font-size: 11px; font-weight: 800; }
+.ls-topo__node.tp-t-blue rect { fill: var(--ls-tone-blue-bg); stroke: var(--ls-tone-blue-ink); }
+.ls-topo__node.tp-t-blue text { fill: var(--ls-tone-blue-ink); }
+.ls-topo__node.tp-t-purple rect { fill: var(--ls-purple-soft); stroke: var(--ls-purple-line); }
+.ls-topo__node.tp-t-purple text { fill: var(--ls-purple); }
+.ls-topo__node.tp-t-amber rect { fill: var(--ls-tone-amber-bg); stroke: var(--ls-tone-amber-ink); }
+.ls-topo__node.tp-t-amber text { fill: var(--ls-tone-amber-ink); }
+.ls-topo__node.tp-t-green rect { fill: var(--ls-tone-green-bg); stroke: var(--ls-tone-green-ink); }
+.ls-topo__node.tp-t-green text { fill: var(--ls-tone-green-ink); }
+.ls-topo .ls-tablewrap { overflow-x: auto; }
+.ls-topo__table td, .ls-topo__table th { font-variant-numeric: tabular-nums; }
+
+/* 5.4.4 Checklist LAN */
+.ls-chk { display: grid; gap: 8px; }
+.ls-chk__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ls-chk__item { border: 1px solid var(--ls-line); border-radius: 10px; background: var(--color-surface); }
+.ls-chk__item label { display: flex; gap: 9px; align-items: flex-start; padding: 9px 11px; cursor: pointer; font-size: 13px; line-height: 1.5; }
+.ls-chk__item input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--ls-purple); }
+.ls-chk__item.is-done { border-color: var(--ls-tone-green-ink); background: var(--ls-tone-green-bg); }
+.ls-chk__item.is-done label { color: var(--ls-tone-green-ink); font-weight: 600; }
+.ls-chk__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ls-chk__open { display: inline-flex; width: fit-content; text-decoration: none; }
+
+/* 5.5.1 Device gallery */
+.ls-dg { display: grid; gap: 10px; }
+.ls-dg__head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.ls-dg__head b { font-size: 15px; font-weight: 800; }
+.ls-dg__head span { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--color-text-muted); }
+.ls-dg__cards { margin: 0; }
+.ls-dg__tablewrap { overflow-x: auto; }
+.ls-dg__table td, .ls-dg__table th { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 600px) {
+  .ls-eth__cell { min-width: 70px; flex-basis: 70px; padding: 6px 4px; }
+  .ls-eth__cell b { font-size: 10.5px; }
+  .ls-eth__cell span { font-size: 10px; }
+  .ls-arp__hosts { grid-template-columns: minmax(0, 1fr); }
+  .ls-swl__switch { grid-template-columns: minmax(0, 1fr); }
+  .ls-vlan__hosts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

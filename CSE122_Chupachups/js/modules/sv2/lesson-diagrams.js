@@ -1650,4 +1650,270 @@
   }
   B.interactive["subnet-quiz"] = buildSubnetQuiz;
 
+
+  /* ---------- 5.1.1 Ethernet II frame strip ---------- */
+  function buildEthFrame(stage, block) {
+    var pfx = prefix(block), fields = block.fields || [];
+    var wrap = mk("div", "ls-eth");
+    var row = mk("div", "ls-eth__row");
+    wrap.appendChild(row);
+    stage.appendChild(wrap);
+    var cells = [], tones = ["purple", "blue", "blue", "amber", "green", "amber"];
+    fields.forEach(function (f, i) {
+      var b = mk("button", "ls-eth__cell eth-t-" + (f.tone || tones[i % tones.length]));
+      b.type = "button";
+      b.style.flex = (f.flex || 4) + " 1 0";
+      b.setAttribute("aria-pressed", "false");
+      b.appendChild(mk("b", "", f.name || ""));
+      if (f.sub) b.appendChild(mk("span", "", f.sub));
+      b.onclick = function () { select(i); };
+      row.appendChild(b); cells.push(b);
+    });
+    if (block.footnote) { var fn = mk("p", "ls-eth__foot"); B.appendRich(fn, block.footnote); stage.appendChild(fn); }
+    var show = makePanel(stage);
+    function select(i) { cells.forEach(function (c, j) { c.classList.toggle("is-active", j === i); c.setAttribute("aria-pressed", String(j === i)); }); var f = fields[i] || {}; show({ name: (f.name || "") + (f.size ? " — " + f.size : ""), desc: (f.desc || "") + (f.example ? "\n• **Ví dụ:** " + f.example : "") }); }
+    if (cells.length) select(0);
+  }
+  B.interactive["eth-frame"] = buildEthFrame;
+
+  /* ---------- 5.1.3 CSMA/CD step simulation ---------- */
+  function buildCsmaCd(stage, block) {
+    var pfx = prefix(block), steps = block.steps || [], at = 0;
+    var scene = mk("div", "ls-csma");
+    scene.innerHTML = '<div class="ls-csma__stations"><div class="ls-csma__st is-a"><b>PC A</b><span>muốn gửi</span></div><div class="ls-csma__st is-b"><b>PC B</b><span>cũng muốn gửi</span></div></div><div class="ls-csma__bus"><i class="ls-csma__pkt"></i><i class="ls-csma__jam"></i></div><div class="ls-csma__msg" aria-live="polite"></div>';
+    stage.appendChild(scene);
+    var msg = scene.querySelector(".ls-csma__msg");
+    var nav = flowNav(stage, pfx, function (d) { go(at + d); });
+    var reset = mk("button", "ls-btn-soft", "↺ Chơi lại"); reset.type = "button";
+    reset.onclick = function () { go(0); }; nav.prev.parentNode.appendChild(reset);
+    var show = makePanel(stage);
+    function render() {
+      var s = steps[at] || {};
+      nav.count.textContent = "Bước " + (steps.length ? at + 1 : 0) + "/" + steps.length;
+      nav.prev.disabled = at === 0; nav.next.disabled = at >= steps.length - 1;
+      scene.className = "ls-csma is-" + (s.state || "idle");
+      msg.textContent = "";
+      msg.appendChild(mk("b", "", s.title || "")); if (s.line) msg.appendChild(document.createTextNode(s.line));
+      show({ name: s.title || "", desc: s.desc || "" });
+    }
+    function go(i) { at = Math.max(0, Math.min(steps.length - 1, i)); render(); }
+    if (steps.length) render();
+    if (block.note) stage.appendChild(protoBox(block.note, "Ghi chú"));
+  }
+  B.interactive["csma-cd"] = buildCsmaCd;
+
+  /* ---------- 5.2.1 ARP resolution simulation ---------- */
+  function buildArpSim(stage, block) {
+    var pfx = prefix(block), hosts = block.hosts || [], steps = block.steps || [], at = 0;
+    var scene = mk("div", "ls-arp");
+    var hsBox = mk("div", "ls-arp__hosts"); scene.appendChild(hsBox);
+    var msgBox = mk("div", "ls-arp__msg"); msgBox.setAttribute("aria-live", "polite"); scene.appendChild(msgBox);
+    var cacheWrap = mk("div", "ls-arp__cachewrap");
+    cacheWrap.innerHTML = '<b>ARP Cache của PC A</b><table class="ls-table ls-arp__cache"><thead><tr><th scope="col">IP</th><th scope="col">MAC</th><th scope="col">TTL</th></tr></thead><tbody></tbody></table>';
+    scene.appendChild(cacheWrap);
+    stage.appendChild(scene);
+    var show = makePanel(stage);
+    var nav = flowNav(stage, pfx, function (d) { go(at + d); });
+    var reset = mk("button", "ls-btn-soft", "↺ Chơi lại"); reset.type = "button"; reset.onclick = function () { go(0); }; nav.prev.parentNode.appendChild(reset);
+    function render() {
+      var s = steps[at] || {};
+      nav.count.textContent = "Bước " + (steps.length ? at + 1 : 0) + "/" + steps.length;
+      nav.prev.disabled = at === 0; nav.next.disabled = at >= steps.length - 1;
+      hsBox.textContent = "";
+      hosts.forEach(function (h) {
+        var d = mk("div", "ls-arp__host" + (s.from === h.id ? " is-sender" : "") + ((s.to === h.id || s.to === "all") && s.from !== h.id ? " is-target" : ""));
+        d.appendChild(mk("b", "", h.name || h.id)); d.appendChild(mk("span", "", h.ip || "")); d.appendChild(mk("small", "", h.mac || ""));
+        hsBox.appendChild(d);
+      });
+      msgBox.textContent = ""; msgBox.className = "ls-arp__msg" + (s.kind ? " is-" + s.kind : "");
+      msgBox.appendChild(mk("small", "", s.label || "")); msgBox.appendChild(mk("b", "", s.msg || s.title || ""));
+      var tb = cacheWrap.querySelector("tbody"); tb.textContent = "";
+      if (s.kind === "cache") { var tr = document.createElement("tr"); tr.innerHTML = '<td>' + esc(s.cacheIp || "") + '</td><td>' + esc(s.cacheMac || "") + '</td><td>~ vài phút</td>'; tb.appendChild(tr); }
+      else { var tr2 = document.createElement("tr"); tr2.innerHTML = '<td colspan="3">Chưa có mục nào cho ' + esc(block.targetIp || "") + '.</td>'; tb.appendChild(tr2); }
+      show({ name: s.title || "", desc: s.desc || "" });
+    }
+    function go(i) { at = Math.max(0, Math.min(steps.length - 1, i)); render(); }
+    if (steps.length) render();
+    if (block.note) stage.appendChild(protoBox(block.note, "Ghi chú"));
+  }
+  B.interactive["arp-sim"] = buildArpSim;
+
+  /* ---------- 5.2.2 Switch MAC learning vs Hub ---------- */
+  function buildSwitchLearn(stage, block) {
+    var pfx = prefix(block), hosts = block.hosts || [], macTable = {}, mode = 0, last = null;
+    var tabs = mk("div", "ls-tabs"); tabs.setAttribute("role", "tablist"); stage.appendChild(tabs);
+    var desc = mk("div", "ls-sw__desc"); stage.appendChild(desc);
+    var scene = mk("div", "ls-swl"); scene.innerHTML = '<div class="ls-swl__btnrow"></div><div class="ls-swl__switch"></div><div class="ls-swl__msg" aria-live="polite"></div><div class="ls-swl__tablewrap"><table class="ls-table ls-swl__table"><thead><tr><th scope="col">MAC đã học</th><th scope="col">Cổng</th></tr></thead><tbody></tbody></table></div>';
+    stage.appendChild(scene);
+    var btnRow = scene.querySelector(".ls-swl__btnrow"), swBox = scene.querySelector(".ls-swl__switch"), msg = scene.querySelector(".ls-swl__msg");
+    var modes = [{ id: "switch", label: "Switch — tự học bảng MAC" }, { id: "hub", label: "Hub — broadcast mọi cổng" }];
+    var tabBtns = modes.map(function (m, i) { var b = mk("button", "ls-tabs__btn", m.label); b.type = "button"; b.setAttribute("role", "tab"); b.onclick = function () { mode = i; last = null; render(); }; tabs.appendChild(b); return b; });
+    function clearAll() { macTable = {}; last = null; render(); }
+    function send(fromId, toId) { var from = hosts.filter(function (h) { return h.id === fromId; })[0], to = hosts.filter(function (h) { return h.id === toId; })[0]; if (!from || !to) return; macTable[from.mac] = from.port; var known = macTable[to.mac]; last = { from: from, to: to, known: !!known, learned: from.mac, learnedPort: from.port }; render(); }
+    function render() {
+      tabBtns.forEach(function (b, i) { b.setAttribute("aria-selected", String(i === mode)); b.tabIndex = i === mode ? 0 : -1; });
+      desc.textContent = ""; desc.appendChild(B.para(mode === 0 ? "Switch học địa chỉ MAC nguồn mỗi khi nhận khung. Chưa biết MAC đích thì **flood** ra mọi cổng (trừ cổng nhận); biết rồi thì **forward** đúng một cổng." : "Hub chỉ lặp lại tín hiệu ra **mọi cổng còn lại** — không có bảng MAC, mọi máy nhận chung một miền đụng độ."));
+      btnRow.textContent = ""; msg.textContent = ""; msg.className = "ls-swl__msg";
+      if (mode === 0) {
+        [["pc1", "pc3", "Bước 1 — PC1 gửi khung tới PC3"], ["pc3", "pc1", "Bước 2 — PC3 trả lời PC1"], ["pc1", "pc3", "Bước 3 — PC1 gửi lại PC3"]].forEach(function (a) { var b = mk("button", "ls-btn-soft", a[2]); b.type = "button"; b.onclick = function () { send(a[0], a[1]); }; btnRow.appendChild(b); });
+        var target = {}, flooded = false;
+        if (last) { if (last.known) target[last.to.port] = true; else { flooded = true; hosts.forEach(function (h) { if (h.port !== last.from.port) target[h.port] = true; }); } }
+        swBox.textContent = "";
+        hosts.forEach(function (h) { var d = mk("div", "ls-swl__port" + (target[h.port] ? " is-recv" : "") + (last && last.from.port === h.port ? " is-src" : "") + (last && last.learnedPort === h.port ? " is-learned" : "")); d.setAttribute("data-port", String(h.port)); d.appendChild(mk("b", "", h.name)); d.appendChild(mk("span", "", "Port " + h.port + " · " + h.mac)); swBox.appendChild(d); });
+        if (last) { msg.textContent = last.known ? "Forward: MAC " + last.to.mac + " đã có trong bảng (Port " + last.to.port + ") → switch chỉ gửi khung ra Port " + last.to.port + "." : "Flood: MAC đích " + last.to.mac + " chưa có trong bảng → switch gửi khung ra mọi cổng trừ Port " + last.from.port + ". Đồng thời học MAC nguồn " + last.learned + " ↔ Port " + last.learnedPort + "."; msg.className = "ls-swl__msg " + (flooded ? "is-flood" : "is-forward"); }
+      } else {
+        var b = mk("button", "ls-btn-soft", "PC1 gửi khung tới PC3 (qua Hub)"); b.type = "button"; b.onclick = function () { last = { from: hosts[0], to: hosts[2], hub: true }; render(); }; btnRow.appendChild(b);
+        swBox.textContent = "";
+        hosts.forEach(function (h) { var d = mk("div", "ls-swl__port" + (h.port !== 1 && last ? " is-recv" : "") + (h.port === 1 && last ? " is-src" : "")); d.setAttribute("data-port", String(h.port)); d.appendChild(mk("b", "", h.name)); d.appendChild(mk("span", "", "Port " + h.port + " · " + h.mac)); swBox.appendChild(d); });
+        if (last) { msg.textContent = "Hub phát lại khung ra mọi cổng còn lại → PC2 cũng nhận dù khung không dành cho nó. Mọi máy dùng chung miền đụng độ."; msg.className = "ls-swl__msg is-flood"; }
+      }
+      var tb = scene.querySelector(".ls-swl__table tbody"); tb.textContent = "";
+      if (mode === 0 && Object.keys(macTable).length) Object.keys(macTable).forEach(function (mac) { var tr = document.createElement("tr"); tr.innerHTML = "<td>" + esc(mac) + "</td><td>Port " + macTable[mac] + "</td>"; tb.appendChild(tr); });
+      else { var tr2 = document.createElement("tr"); tr2.innerHTML = '<td colspan="2">' + (mode === 0 ? "Bảng MAC trống — bấm một bước gửi khung để switch học." : "Hub không có bảng MAC — luôn phát lại ra mọi cổng.") + "</td>"; tb.appendChild(tr2); }
+    }
+    var reset = mk("button", "ls-btn-soft", "↺ Đặt lại"); reset.type = "button"; reset.onclick = clearAll; stage.appendChild(reset);
+    render();
+  }
+  B.interactive["switch-learn"] = buildSwitchLearn;
+
+  /* ---------- 5.2.3 VLAN diagram (VLAN 10 / VLAN 20 / Access vs Trunk) ---------- */
+  function buildVlanDiagram(stage, block) {
+    var vlans = block.vlans || [], at = 0, tabs = mk("div", "ls-tabs"); tabs.setAttribute("role", "tablist"); stage.appendChild(tabs);
+    var tabsDef = vlans.map(function (v) { return { id: "v" + v.id, label: v.label }; }).concat([{ id: "trunk", label: "Access vs Trunk (802.1Q)" }]);
+    var body = mk("div", "ls-vlan"); stage.appendChild(body);
+    var tabBtns = tabsDef.map(function (t, i) { var b = mk("button", "ls-tabs__btn", t.label); b.type = "button"; b.setAttribute("role", "tab"); b.onclick = function () { at = i; render(); }; tabs.appendChild(b); return b; });
+    function hostBox(h, cls) { var d = mk("div", "ls-vlan__host " + (cls || "")); d.appendChild(mk("b", "", h.name)); if (h.ip) d.appendChild(mk("span", "", h.ip)); return d; }
+    function render() {
+      tabBtns.forEach(function (b, i) { b.setAttribute("aria-selected", String(i === at)); b.tabIndex = i === at ? 0 : -1; });
+      body.textContent = "";
+      if (at < vlans.length) {
+        var v = vlans[at];
+        body.appendChild(B.para("**" + v.label + "** — " + v.desc));
+        var sw = mk("div", "ls-vlan__switch");
+        vlans.forEach(function (o) { var lane = mk("div", "ls-vlan__lane" + (o.id === v.id ? " is-on" : "")); var hs = mk("div", "ls-vlan__hosts"); (o.hosts || []).forEach(function (h) { hs.appendChild(hostBox(h, o.id === v.id ? "t-" + (o.tone || "blue") : "is-dim")); }); var ports = mk("div", "ls-vlan__ports"); (o.ports || []).forEach(function (p, pi) { ports.appendChild(mk("span", "ls-vlan__port t-" + (o.tone || "blue") + (o.id === v.id ? " is-on" : " is-dim"), "Port " + (pi + 1))); }); var info = mk("span", "ls-vlan__id", "VLAN " + o.id); lane.appendChild(hs); lane.appendChild(ports); lane.appendChild(info); sw.appendChild(lane); });
+        body.appendChild(sw);
+        body.appendChild(B.para("Các cổng thuộc **VLAN " + v.id + "** chỉ chuyển khung trong VLAN đó — PC VLAN khác tại cùng switch **không thấy** nhau (khác miền broadcast) dù cắm chung một thiết bị."));
+      } else {
+        body.appendChild(B.para("**Access Port** nhận/đẩy khung **không gắn thẻ** cho một VLAN duy nhất. **Trunk Port** mang nhiều VLAN đi giữa 2 switch: mỗi khung cắm thêm **thẻ 802.1Q 4 byte** để biết khung thuộc VLAN nào."));
+        var t = block.tag || [];
+        var tagEl = mk("div", "ls-vlan__tag"); t.forEach(function (f) { var c = mk("div", "ls-vlan__tagf"); c.appendChild(mk("b", "", f.field)); c.appendChild(mk("span", "", f.bits)); c.appendChild(mk("small", "", f.note || "")); tagEl.appendChild(c); }); body.appendChild(tagEl);
+        var tr = mk("div", "ls-vlan__links"); vlans.forEach(function (o) { var a = mk("div", "ls-vlan__linkrow t-" + (o.tone || "blue")); a.appendChild(mk("b", "", o.label)); a.appendChild(mk("span", "", "Access Port → Trunk gắn tag VLAN ID " + o.id)); tr.appendChild(a); }); body.appendChild(tr);
+        if (block.note) body.appendChild(para2(block.note));
+      }
+    }
+    function para2(note) { return protoBox(note, "Ghi chú"); }
+    render();
+  }
+  B.interactive["vlan-diagram"] = buildVlanDiagram;
+
+  /* ---------- 5.3.2 Wi-Fi: CSMA/CD vs CSMA/CA + hidden terminal & RTS/CTS ---------- */
+  function buildWifiCsma(stage, block) {
+    var pfx = prefix(block), modes = block.modes || [], modeAt = 0, at = 0;
+    var tabs = mk("div", "ls-tabs"); tabs.setAttribute("role", "tablist"); stage.appendChild(tabs);
+    var descEl = mk("div", "ls-sw__desc"); stage.appendChild(descEl);
+    var pts = mk("div", "ls-wf__points"); stage.appendChild(pts);
+    var msgBox = mk("div", "ls-wf__msg"); msgBox.setAttribute("aria-live", "polite"); stage.appendChild(msgBox);
+    var nav = flowNav(stage, pfx, function (d) { go(at + d); });
+    var reset = mk("button", "ls-btn-soft", "↺ Chơi lại"); reset.type = "button"; reset.onclick = function () { go(0); }; nav.prev.parentNode.appendChild(reset);
+    var tabBtns = modes.map(function (m, i) { var b = mk("button", "ls-tabs__btn", m.label || ("Chế độ " + (i + 1))); b.type = "button"; b.setAttribute("role", "tab"); b.onclick = function () { modeAt = i; at = 0; render(); }; tabs.appendChild(b); return b; });
+    function render() {
+      var m = modes[modeAt] || {}; tabBtns.forEach(function (b, j) { b.setAttribute("aria-selected", String(j === modeAt)); b.tabIndex = j === modeAt ? 0 : -1; });
+      descEl.textContent = ""; if (m.desc) descEl.appendChild(B.para(m.desc));
+      pts.textContent = "";
+      if (m.points && m.points.length) { var ul = mk("ul", "ls-wf__list"); m.points.forEach(function (p) { var li = mk("li"); B.appendRich(li, p); ul.appendChild(li); }); pts.appendChild(ul); }
+      var hasSteps = !!(m.steps && m.steps.length);
+      msgBox.hidden = !hasSteps; nav.count.parentNode.hidden = !hasSteps;
+      if (hasSteps) { var s = m.steps[at] || {}; nav.count.textContent = "Bước " + (at + 1) + "/" + m.steps.length; nav.prev.disabled = at === 0; nav.next.disabled = at >= m.steps.length - 1; msgBox.className = "ls-wf__msg " + (s.cls || ""); msgBox.textContent = ""; msgBox.appendChild(mk("small", "", s.dir || "")); msgBox.appendChild(mk("b", "", s.title || "")); if (s.line) msgBox.appendChild(document.createTextNode(s.line)); }
+    }
+    function go(i) { var st = (modes[modeAt] || {}).steps || []; at = Math.max(0, Math.min(st.length - 1, i)); render(); }
+    render();
+  }
+  B.interactive["wifi-csma"] = buildWifiCsma;
+
+  /* ---------- 5.4.2 Topology gallery (t1, t2, t3) ---------- */
+  function buildTopologyGallery(stage, block) {
+    var tops = block.topologies || [], at = 0;
+    var tabs = mk("div", "ls-tabs"); tabs.setAttribute("role", "tablist"); stage.appendChild(tabs);
+    var body = mk("div", "ls-topo"); stage.appendChild(body);
+    var tabBtns = tops.map(function (t, i) { var b = mk("button", "ls-tabs__btn", t.label || t.id); b.type = "button"; b.setAttribute("role", "tab"); b.onclick = function () { at = i; render(); }; tabs.appendChild(b); return b; });
+    function render() {
+      var t = tops[at] || {}; tabBtns.forEach(function (b, i) { b.setAttribute("aria-selected", String(i === at)); b.tabIndex = i === at ? 0 : -1; });
+      body.textContent = "";
+      var desc = mk("div", "ls-sw__desc"); desc.appendChild(B.para("**" + (t.title || "") + "** — " + (t.desc || ""))); body.appendChild(desc);
+      var nodes = t.nodes || [], links = t.links || [];
+      if (nodes.length) {
+        var minX = Math.min.apply(null, nodes.map(function (n) { return n.x; })), maxX = Math.max.apply(null, nodes.map(function (n) { return n.x; }));
+        var minY = Math.min.apply(null, nodes.map(function (n) { return n.y; })), maxY = Math.max.apply(null, nodes.map(function (n) { return n.y; }));
+        var W = 420, H = 220, padX = 42, padTop = 30, padBot = 40;
+        function sx(x) { return maxX === minX ? W / 2 : padX + (x - minX) / (maxX - minX) * (W - padX * 2); }
+        function sy(y) { return maxY === minY ? (H - 40) / 2 : padTop + (y - minY) / (maxY - minY) * (H - padTop - padBot); }
+        var pos = {}; nodes.forEach(function (n) { pos[n.id] = { x: sx(n.x), y: sy(n.y) }; });
+        var tones = { pc: "blue", switch: "purple", router: "amber", hub: "green", server: "purple" };
+        var s = '<div class="ls-topo__graph"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Sơ đồ tô pô ' + esc(t.label || t.id) + '">';
+        links.forEach(function (k) { var a = pos[k.from], b = pos[k.to]; if (a && b) s += '<line class="ls-topo__link" x1="' + a.x.toFixed(1) + '" y1="' + a.y.toFixed(1) + '" x2="' + b.x.toFixed(1) + '" y2="' + b.y.toFixed(1) + '"/>'; });
+        nodes.forEach(function (n) { var p = pos[n.id], w = 66, h = 28; s += '<g class="ls-topo__node tp-t-' + (tones[n.type] || "blue") + '"><rect x="' + (p.x - w / 2).toFixed(1) + '" y="' + (p.y - h / 2).toFixed(1) + '" width="' + w + '" height="' + h + '" rx="8"/><text x="' + p.x.toFixed(1) + '" y="' + (p.y + 4).toFixed(1) + '" text-anchor="middle">' + esc(n.name || n.id) + '</text></g>'; });
+        s += "</svg></div>"; body.insertAdjacentHTML("beforeend", s);
+      }
+      if (t.rows && t.rows.length) {
+        var tw = mk("div", "ls-tablewrap"); tw.tabIndex = 0; var html = '<table class="ls-table ls-topo__table"><thead><tr>' + (t.columns || []).map(function (c) { return '<th scope="col">' + esc(c) + "</th>"; }).join("") + "</tr></thead><tbody>";
+        t.rows.forEach(function (r) { html += "<tr>" + r.map(function (c, ci) { return ci === 0 ? '<th scope="row">' + esc(c) + "</th>" : "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; });
+        html += "</tbody></table>"; tw.innerHTML = html; body.appendChild(tw);
+      }
+      if (t.note) { var nt = mk("p", "ls-prob__note"); B.appendRich(nt, t.note); body.appendChild(nt); }
+    }
+    render();
+  }
+  B.interactive["topology-gallery"] = buildTopologyGallery;
+
+  /* ---------- 5.4.4 Interactive LAN checklist (localStorage theo lessonId) ---------- */
+  function buildLanChecklist(stage, block) {
+    var pfx = prefix(block), items = block.items || [], lessonId = (window.__lsLesson && window.__lsLesson.id) || "lesson";
+    var key = "netwiz_lesson_checklist_" + lessonId + "_" + (block.id || "checklist");
+    function read() { try { var a = JSON.parse(localStorage.getItem(key)); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+    function write(a) { try { localStorage.setItem(key, JSON.stringify(a)); } catch (e) { /* bỏ qua */ } }
+    var box = mk("div", "ls-chk");
+    var ul = mk("ul", "ls-chk__list"); box.appendChild(ul);
+    var bar = mk("div", "ls-chk__bar"); var prog = mk("span", "ls-flow__count"); prog.id = pfx + "progress"; prog.setAttribute("aria-live", "polite"); bar.appendChild(prog); box.appendChild(bar);
+    if (block.editorHref) { var a = mk("a", "ls-btn-soft ls-chk__open"); a.href = block.editorHref; a.textContent = (block.editorLabel || "Mở trình dựng tô pô") + " →"; box.appendChild(a); }
+    stage.appendChild(box);
+    var saved = read();
+    function sync() { var n = 0; Array.prototype.forEach.call(ul.querySelectorAll("input[type=checkbox]"), function (cb) { if (cb.checked) n++; }); prog.textContent = "Đã kiểm tra " + n + "/" + items.length + " mục"; }
+    items.forEach(function (it, i) {
+      var id = it.id || ("m" + (i + 1));
+      var li = mk("li", "ls-chk__item"); var lab = mk("label"); lab.setAttribute("for", pfx + "chk-" + id);
+      var cb = document.createElement("input"); cb.type = "checkbox"; cb.id = pfx + "chk-" + id; cb.checked = saved.indexOf(id) !== -1;
+      cb.onchange = function () { var cur = read(), idx = cur.indexOf(id); if (idx === -1) cur.push(id); else cur.splice(idx, 1); write(cur); sync(); li.classList.toggle("is-done", cb.checked); };
+      li.classList.toggle("is-done", cb.checked);
+      var txt = mk("span"); B.appendRich(txt, it.text || "");
+      lab.appendChild(cb); lab.appendChild(txt); li.appendChild(lab); ul.appendChild(li);
+    });
+    sync();
+  }
+  B.interactive["lan-checklist"] = buildLanChecklist;
+
+  /* ---------- 5.5.1 Device gallery (d1–d6) ---------- */
+  function buildDeviceGallery(stage, block) {
+    var devs = block.devices || [], at = 0;
+    var tabs = mk("div", "ls-tabs ls-tabs--wrap"); tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", block.title || "Chọn thiết bị"); stage.appendChild(tabs);
+    var body = mk("div", "ls-dg"); stage.appendChild(body);
+    var tabBtns = devs.map(function (d, i) { var b = mk("button", "ls-tabs__btn", d.name || d.id); b.type = "button"; b.setAttribute("role", "tab"); b.onclick = function () { at = i; render(); }; tabs.appendChild(b); return b; });
+    function render() {
+      var d = devs[at] || {}; tabBtns.forEach(function (b, i) { b.setAttribute("aria-selected", String(i === at)); b.tabIndex = i === at ? 0 : -1; });
+      body.textContent = "";
+      var head = mk("div", "ls-dg__head"); head.appendChild(mk("b", "", d.name || "")); head.appendChild(mk("span", "", (d.code || "") + " · " + (d.typeLabel || ""))); body.appendChild(head);
+      body.appendChild(B.para(d.description || ""));
+      var grid = mk("div", "ls-minicards ls-dg__cards");
+      [{ t: "Vai trò", v: d.role || "" }, { t: "Tầng OSI", v: d.osi || "" }, { t: "Số cổng", v: d.portsLabel || "" }, { t: "Địa chỉ IP", v: d.needsIp ? "Cần cấu hình IP" : "Không cần IP để chuyển tiếp" }].forEach(function (x, i) { var c = mk("div", "ls-minicard"); var h = mk("h3"); h.appendChild(mk("span", "ls-minicard__no", (i + 1) + ".")); h.appendChild(document.createTextNode(" " + x.t)); c.appendChild(h); c.appendChild(B.para(x.v)); grid.appendChild(c); });
+      body.appendChild(grid);
+      if (d.interfaces && d.interfaces.length) {
+        var tw = mk("div", "ls-tablewrap ls-dg__tablewrap"); tw.tabIndex = 0; var html = '<table class="ls-table ls-dg__table"><thead><tr><th scope="col">Cổng / Interface</th><th scope="col">IP</th><th scope="col">VLAN</th><th scope="col">Trạng thái</th></tr></thead><tbody>';
+        d.interfaces.forEach(function (f) { html += "<tr><th scope=\"row\">" + esc(f.name) + "</th><td>" + esc(f.ip || "—") + "</td><td>" + (f.vlan == null ? "—" : "VLAN " + f.vlan) + "</td><td>" + (f.status === "on" ? "Bật" : "Tắt") + "</td></tr>"; });
+        html += "</tbody></table>"; tw.innerHTML = html; body.appendChild(tw);
+      }
+      if (d.configNote) body.appendChild(protoBox({ title: "Cấu hình cơ bản", text: d.configNote }, "Cấu hình cơ bản"));
+    }
+    render();
+  }
+  B.interactive["device-gallery"] = buildDeviceGallery;
+
 })();
