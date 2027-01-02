@@ -412,3 +412,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .canvas-toolbar { position: sticky; left: 8px; top: 8px; width: max-content; }
   .zoom-controls { position: sticky; left: 8px; bottom: 8px; width: max-content; }
 }
+@media (max-width: 768px) {
+  .sidebar { z-index: calc(var(--z-overlay) + 1); }
+}
