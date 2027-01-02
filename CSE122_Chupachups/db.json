@@ -7140,10 +7140,501 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "Tầng mạng chịu trách nhiệm địa chỉ hóa và định tuyến gói tin.\n• Địa chỉ IPv4 32 bit, IPv6 128 bit.\n• Mặt nạ mạng con (subnet mask) xác định phần mạng và phần host.\n• CIDR: ký hiệu /n."
+          "id": "forwarding-routing",
+          "type": "tabs",
+          "eyebrow": "PHẦN 1 · 4.1.1",
+          "toc": "1. Forwarding vs Routing",
+          "title": "Forwarding vs Routing & Data/Control Plane",
+          "tabs": [
+            {
+              "id": "forwarding-routing",
+              "label": "Chuyển tiếp vs Định tuyến",
+              "paragraph": "**Forwarding** là việc router chuyển một gói tin từ cổng vào sang cổng ra **ngay lúc gói đi qua** — chỉ cần tra bảng forwarding cục bộ. **Routing** là việc tính toán đường đi cho **cả mạng** từ lâu trước đó để xây nên bảng forwarding đó.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Forwarding — chuyển tiếp cục bộ",
+                  "desc": "Nhận gói ở cổng vào, tra bảng forwarding (địa chỉ đích → cổng ra), đẩy gói sang cổng ra. Thời gian cực nhanh, làm trong data plane."
+                },
+                {
+                  "no": "2",
+                  "title": "Routing — định tuyến toàn mạng",
+                  "desc": "Các router trao đổi thông tin để tính đường đi tốt nhất cho từng mạng đích — làm trong control plane (RIP, OSPF, BGP)."
+                },
+                {
+                  "no": "3",
+                  "title": "Data plane (mặt phẳng dữ liệu)",
+                  "desc": "Đường đi thực tế của từng gói tin: kiểm tra header, tra bảng, chuyển tiếp — làm theo nano-giây tại mỗi cổng."
+                },
+                {
+                  "no": "4",
+                  "title": "Control plane (mặt phẳng điều khiển)",
+                  "desc": "Mạng logic chạy các giao thức định tuyến để cập nhật bảng forwarding — làm chậm hơn, tính bằng giây/phút."
+                }
+              ],
+              "note": {
+                "title": "Ví dụ trực quan",
+                "text": "Bảng chỉ đường đặt ở ngã tư (forwarding) khác với việc đi khảo sát cả thành phố để lên lịch trình (routing). Router dùng bảng có sẵn để chuyển từng gói ngay lập tức, còn routing cập nhật bảng khi mạng thay đổi.",
+                "columns": [
+                  {
+                    "title": "Forwarding (data plane)",
+                    "steps": [
+                      "Đơn vị: từng gói tin",
+                      "Tra bảng forwarding cục bộ",
+                      "Kết quả: cổng ra cho gói hiện tại"
+                    ]
+                  },
+                  {
+                    "title": "Routing (control plane)",
+                    "steps": [
+                      "Đơn vị: toàn bộ mạng",
+                      "Chạy RIP / OSPF / BGP",
+                      "Kết quả: bảng forwarding mới"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "vi-du",
+              "label": "Bên trong một router",
+              "paragraph": "Một router có nhiều cổng. Với mỗi gói tới, nó chỉ làm **một việc**: tìm mạng đích trong bảng forwarding, xác định cổng ra rồi chuyển gói. Nếu gói không tới được, router gửi lại ICMP Destination Unreachable.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Địa chỉ đích đến",
+                  "desc": "Chỉ địa chỉ IP đích mới quyết định cổng ra; địa chỉ IP nguồn không được dùng để chọn đường."
+                },
+                {
+                  "no": "2",
+                  "title": "Longest-prefix match",
+                  "desc": "Nếu nhiều dòng bảng khớp, router ưu tiên dòng khớp dài nhất (prefix cụ thể nhất)."
+                },
+                {
+                  "no": "3",
+                  "title": "Decrement TTL",
+                  "desc": "Mỗi router giảm TTL đi 1 trước khi chuyển tiếp; TTL = 0 thì gói bị hủy và ICMP Time Exceeded được gửi lại."
+                },
+                {
+                  "no": "4",
+                  "title": "Giao cho tầng liên kết",
+                  "desc": "Sau khi chọn cổng ra, router đóng gói IP packet vào frame mới (địa chỉ MAC của hop kế tiếp)."
+                }
+              ],
+              "note": {
+                "title": "Không nhầm hai bảng",
+                "text": "Bảng forwarding có thể chỉ là một dòng đơn giản: prefix đích → cổng ra. Còn bảng định tuyến (routing table) là kết quả của routing — chứa nhiều thông tin hơn như metric, next hop.",
+                "columns": [
+                  {
+                    "title": "Bảng forwarding",
+                    "steps": [
+                      "Mạng đích → cổng ra",
+                      "Không chứa metric",
+                      "Chỉ đọc khi gói đi qua"
+                    ]
+                  },
+                  {
+                    "title": "Routing table",
+                    "steps": [
+                      "Mạng đích → next hop + metric",
+                      "Do giao thức định tuyến tạo",
+                      "Được cập nhật khi topology đổi"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "ip-analyzer",
+          "type": "interactive",
+          "kind": "ip-cidr-lab",
+          "eyebrow": "PHẦN 2 · 4.1.2",
+          "toc": "2. Phân tích IPv4 / CIDR",
+          "title": "Trình phân tích địa chỉ IPv4 / CIDR",
+          "intro": "Nhập một địa chỉ IPv4 và prefix `/n` (hoặc bấm ví dụ nhanh). Công cụ tách 32 bit thành **phần mạng (n bit)** màu xanh và **phần host (32 − n bit)** màu tím, đồng thời quy đổi Subnet Mask thập phân & nhị phân, cho biết lớp mạng cũ và có thuộc RFC 1918 hay không.",
+          "defaults": {
+            "ip": "192.168.1.10",
+            "prefix": 24
+          },
+          "presets": [
+            {
+              "label": "192.168.1.10/24",
+              "ip": "192.168.1.10",
+              "prefix": 24
+            },
+            {
+              "label": "10.0.5.77/26",
+              "ip": "10.0.5.77",
+              "prefix": 26
+            },
+            {
+              "label": "172.16.34.200/20",
+              "ip": "172.16.34.200",
+              "prefix": 20
+            },
+            {
+              "label": "8.8.8.8/24",
+              "ip": "8.8.8.8",
+              "prefix": 24
+            }
+          ]
+        },
+        {
+          "id": "private-ipv6",
+          "type": "tabs",
+          "eyebrow": "PHẦN 3 · 4.1.3",
+          "toc": "3. IP Private & IPv4 vs IPv6",
+          "title": "Dải IP Private (RFC 1918) & So sánh IPv4 vs IPv6",
+          "tabs": [
+            {
+              "id": "rfc1918",
+              "label": "Dải IP Private (RFC 1918)",
+              "paragraph": "IPv4 chỉ có 2^{32} ≈ 4,3 tỉ địa chỉ nên RFC 1918 dành riêng ba dải địa chỉ IPv4 cho **mạng nội bộ** — ai cũng dùng được lặp đi lặp lại, router công cộng sẽ không chuyển gói mang địa chỉ này.",
+              "table": {
+                "columns": [
+                  "Dải địa chỉ",
+                  "Số IP",
+                  "Phạm vi",
+                  "Ghi chú"
+                ],
+                "rows": [
+                  [
+                    "10.0.0.0/8",
+                    "16.777.216",
+                    "10.0.0.0 – 10.255.255.255",
+                    "Dải /8 lớn, thường cho tổ chức lớn"
+                  ],
+                  [
+                    "172.16.0.0/12",
+                    "1.048.576",
+                    "172.16.0.0 – 172.31.255.255",
+                    "Chú ý: 172.15.x / 172.32.x KHÔNG thuộc RFC 1918"
+                  ],
+                  [
+                    "192.168.0.0/16",
+                    "65.536",
+                    "192.168.0.0 – 192.168.255.255",
+                    "Dùng phổ biến ở hộ gia đình, Wi-Fi"
+                  ],
+                  [
+                    "127.0.0.0/8",
+                    "16.777.216",
+                    "127.0.0.0 – 127.255.255.255",
+                    "Loopback (127.0.0.1 = localhost) — không phải RFC 1918"
+                  ]
+                ]
+              },
+              "note": {
+                "title": "Vì sao cần IP private?",
+                "text": "IPv4 chỉ có 2^{32} ≈ 4,3 tỉ địa chỉ. IP private cho phép mọi mạng gia đình dùng lại cùng dải 192.168.x.x; đến router biên (NAT) mới được đổi thành địa chỉ công cộng khi ra Internet.",
+                "columns": [
+                  {
+                    "title": "Trong LAN",
+                    "steps": [
+                      "Máy dùng IP private 192.168.x.x",
+                      "Router tự chia IP (DHCP)",
+                      "Thiết bị nội bộ nói chuyện trực tiếp"
+                    ]
+                  },
+                  {
+                    "title": "Ra Internet",
+                    "steps": [
+                      "Router biên đổi IP nguồn (NAT)",
+                      "Gói mang IP công cộng ra ngoài",
+                      "Phản hồi được dịch ngược về máy LAN"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "ipv4-vs-ipv6",
+              "label": "IPv4 vs IPv6",
+              "paragraph": "IPv4 dài 32 bit (≈ 4,3 tỉ địa chỉ) còn IPv6 dài 128 bit — đủ địa chỉ cho mọi thiết bị. IPv6 gọn hơn: **bỏ checksum trong header**, header **cố định 40 byte**, cho phép rút gọn chuỗi 0 liền nhau bằng `::`.",
+              "table": {
+                "columns": [
+                  "Tiêu chí",
+                  "IPv4",
+                  "IPv6"
+                ],
+                "rows": [
+                  [
+                    "Số bit địa chỉ",
+                    "32 bit",
+                    "128 bit"
+                  ],
+                  [
+                    "Số địa chỉ khả dụng",
+                    "2³² ≈ 4,3 tỉ",
+                    "2¹²⁸ ≈ 3,4 × 10³⁸"
+                  ],
+                  [
+                    "Cách viết",
+                    "Thập phân chấm (192.168.1.10)",
+                    "Hex chấm đôi (2001:db8::1), rút gọn :: hợp lệ một lần"
+                  ],
+                  [
+                    "Header",
+                    "20 byte tối thiểu, có trường tuỳ chọn",
+                    "Cố định 40 byte, không checksum"
+                  ],
+                  [
+                    "Cấu hình",
+                    "Thường cần DHCP",
+                    "Có thể tự sinh địa chỉ (SLAAC)"
+                  ],
+                  [
+                    "NAT",
+                    "Cần NAT để sống lâu",
+                    "Không cần NAT — nhiều địa chỉ công cộng cho từng máy"
+                  ]
+                ]
+              },
+              "note": {
+                "title": "Rút gọn IPv6 bằng `::`",
+                "text": "Chuỗi nhóm 0 liền nhau được thay bằng `::` (chỉ một lần duy nhất trong địa chỉ). Ví dụ: `2001:0db8:0000:0000:0000:0000:0000:0001` → `2001:db8::1`.",
+                "columns": [
+                  {
+                    "title": "Địa chỉ đầy đủ",
+                    "steps": [
+                      "2001:0db8:0000:0000",
+                      "0000:0000:0000:0001"
+                    ]
+                  },
+                  {
+                    "title": "Viết rút gọn",
+                    "steps": [
+                      "2001:db8::1",
+                      "Nhóm `::` thay cho toàn bộ nhóm 0 liên tiếp"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "header-ipv4",
+          "type": "tabs",
+          "eyebrow": "PHẦN 4 · 4.1.4",
+          "toc": "4. Cấu trúc header IPv4",
+          "title": "Cấu trúc header IPv4",
+          "tabs": [
+            {
+              "id": "truong-dieu-khien",
+              "label": "Trường điều khiển",
+              "paragraph": "Header IPv4 tối thiểu **20 byte**, mỗi trường giữ một vai trò chặt chẽ. Bốn trường quan trọng nhất khi học là Version, TTL, Protocol và Header Checksum.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Version — 4 bit",
+                  "desc": "Cho biết giao thức IP là bản nào; IPv4 có giá trị 4."
+                },
+                {
+                  "no": "2",
+                  "title": "TTL (Time To Live) — 8 bit",
+                  "desc": "Đếm ngược mỗi router trừ 1. Đây là cơ chế **tránh gói tin lặp vô tận** khi bảng định tuyến có vòng lặp."
+                },
+                {
+                  "no": "3",
+                  "title": "Protocol — 8 bit",
+                  "desc": "Cho tầng giao vận biết bên trong là gì: 6 = TCP, 17 = UDP, 1 = ICMP, 89 = OSPF."
+                },
+                {
+                  "no": "4",
+                  "title": "Header Checksum — 16 bit",
+                  "desc": "Checksum bù 1 chỉ cho phần header — router kiểm tra mỗi lần TTL giảm đi 1."
+                }
+              ],
+              "note": {
+                "title": "TTL — chiếc phanh chống vòng lặp",
+                "text": "Mỗi router giảm TTL đi 1. Khi TTL = 0, router hủy gói và gửi lại **ICMP Time Exceeded (type 11)**. Nhờ vậy gói không chạy vòng mãi trong mạng; `traceroute` còn lợi dụng đúng cơ chế này.",
+                "columns": [
+                  {
+                    "title": "TTL khi đi qua mạng",
+                    "steps": [
+                      "Gửi đi: TTL = 64",
+                      "Qua 5 router → TTL = 59",
+                      "TTL = 0 → hủy + ICMP Time Exceeded"
+                    ]
+                  },
+                  {
+                    "title": "Vì sao cần TTL?",
+                    "steps": [
+                      "Bảng định tuyến lỗi tạo vòng lặp",
+                      "Không có TTL gói sẽ quay vòng vô tận",
+                      "TTL đảm bảo gói bị loại sau tối đa N hop"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "dia-chi-phan-manh",
+              "label": "Địa chỉ & Phân mảnh",
+              "paragraph": "Hai trường địa chỉ 32 bit xác định máy gửi và máy nhận. Khi gói lớn hơn MTU của đường truyền, router có thể **phân mảnh** gói tin thành nhiều mảnh nhỏ, gắn giữ liên hệ bằng Identification, Flags và Fragment Offset.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Source IP — 32 bit",
+                  "desc": "Địa chỉ IPv4 của máy gửi; đổi theo từng chặng trên đường đi (được NAT đổi ở router biên)."
+                },
+                {
+                  "no": "2",
+                  "title": "Destination IP — 32 bit",
+                  "desc": "Địa chỉ IPv4 của máy nhận; được dùng để tra bảng forwarding ở mỗi router."
+                },
+                {
+                  "no": "3",
+                  "title": "Identification · Flags · Fragment Offset",
+                  "desc": "Bộ ba trường bảo đảm phân mảnh: ID chung cho các mảnh của một gói, Flags cho biết còn mảnh sau, Offset cho biết vị trí mảnh."
+                },
+                {
+                  "no": "4",
+                  "title": "Total Length & IHL",
+                  "desc": "IHL cho biết độ dài header (tính theo đơn vị 4 byte; mặc định 5 = 20 byte), Total Length cho biết cả header + dữ liệu."
+                }
+              ],
+              "note": {
+                "title": "Phân mảnh (Fragmentation) hoạt động thế nào?",
+                "text": "Gói IP được chia thành các mảnh ≤ MTU; mỗi mảnh có **Fragment Offset** riêng để bên nhận ghép lại. Hai bit **Flags** quan trọng: DF (don't fragment) ra lệnh không được phân mảnh, MF (more fragments) báo còn mảnh tiếp theo.",
+                "columns": [
+                  {
+                    "title": "Khi gói ≤ MTU",
+                    "steps": [
+                      "Không cần phân mảnh",
+                      "MF = 0, Offset = 0",
+                      "Đi thẳng qua cổng ra"
+                    ]
+                  },
+                  {
+                    "title": "Khi gói > MTU",
+                    "steps": [
+                      "Chia thành nhiều mảnh nhỏ",
+                      "Mọi mảnh cùng Identification",
+                      "MF = 1 và Offset tăng dần"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · TỔNG KẾT & LUYỆN TẬP",
+          "toc": "5. Tổng kết & luyện tập",
+          "title": "Tổng kết & Luyện tập",
+          "chips": [
+            "Forwarding",
+            "Routing",
+            "CIDR /n",
+            "Subnet Mask",
+            "RFC 1918",
+            "IPv6",
+            "TTL",
+            "Header Checksum"
+          ],
+          "items": [
+            {
+              "term": "Forwarding",
+              "def": "Chuyển tiếp cục bộ từng gói tin qua router theo bảng forwarding, làm trong data plane."
+            },
+            {
+              "term": "Routing",
+              "def": "Tính đường đi tốt nhất cho cả mạng bằng giao thức định tuyến (RIP, OSPF, BGP), làm trong control plane."
+            },
+            {
+              "term": "CIDR /n",
+              "def": "Ký hiệu gộp: /n là số bit mạng đầu tiên; còn 32 − n bit dành cho phần host."
+            },
+            {
+              "term": "Subnet Mask",
+              "def": "Dãy 32 bit gồm n bit 1 liền đầu (phần mạng) rồi toàn 0 (phần host), viết dạng thập phân chấm."
+            },
+            {
+              "term": "RFC 1918",
+              "def": "Ba dải IPv4 private: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16; dùng lặp lại trong mạng nội bộ."
+            },
+            {
+              "term": "IPv6",
+              "def": "Địa chỉ 128 bit viết dạng hex chấm đôi, rút gọn các nhóm 0 bằng `::`, header cố định 40 byte."
+            },
+            {
+              "term": "TTL",
+              "def": "Trường 8 bit trong header IPv4; mỗi router giảm 1 để tránh gói tin lặp vô tận trong vòng lặp."
+            },
+            {
+              "term": "Header Checksum",
+              "def": "Checksum 16 bit bù 1 cho riêng header IPv4, được kiểm tra lại ở mỗi router vì TTL bị thay đổi."
+            }
+          ]
+        }
+      ],
+      "heroSub": "Tầng mạng đưa gói tin từ máy nguồn tới máy đích qua nhiều mạng. Bạn học cách đánh địa chỉ (IPv4 32 bit, IPv6 128 bit), đọc prefix CIDR /n, phân tích 32 bit thành phần mạng – phần host, xem header IPv4 và phân biệt chuyển tiếp (forwarding) với định tuyến (routing).",
+      "typeLabel": "Lý thuyết cơ bản",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 4",
+      "practiceIds": [
+        "e1"
+      ],
+      "quiz": [
+        {
+          "q": "Chức năng chuyển tiếp (forwarding) của router là gì?",
+          "options": [
+            "Chuyển gói từ cổng vào sang cổng ra dựa trên bảng forwarding",
+            "Tính toán đường đi cho toàn bộ mạng bằng thuật toán",
+            "Chuyển tên miền thành địa chỉ IPv4 để gửi gói",
+            "Chia nhỏ gói tin thành nhiều phân mảnh nhỏ hơn"
+          ],
+          "answer": 0,
+          "explain": "Forwarding là chuyển tiếp cục bộ từng gói: tra bảng forwarding và đẩy ra cổng ra. Tính đường toàn mạng là routing (control plane)."
+        },
+        {
+          "q": "CIDR /26 tương ứng với subnet mask nào?",
+          "options": [
+            "255.255.255.128",
+            "255.255.255.192",
+            "255.255.255.224",
+            "255.255.192.0"
+          ],
+          "answer": 1,
+          "explain": "26 = 24 + 2 → octet cuối có 2 bit 1: 1100 0000 = 192 → 255.255.255.192."
+        },
+        {
+          "q": "Địa chỉ nào sau đây là địa chỉ IP private theo RFC 1918?",
+          "options": [
+            "8.8.8.8",
+            "172.15.10.1",
+            "172.16.10.1",
+            "11.0.0.1"
+          ],
+          "answer": 2,
+          "explain": "RFC 1918 gồm 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16. 172.16.10.1 nằm trong 172.16.0.0/12; còn 172.15.x KHÔNG thuộc RFC 1918."
+        },
+        {
+          "q": "IPv6 có bao nhiêu bit địa chỉ và header kích thước cố định bao nhiêu byte?",
+          "options": [
+            "32 bit; 20 byte",
+            "64 bit; 8 byte",
+            "128 bit; 20 byte",
+            "128 bit; 40 byte"
+          ],
+          "answer": 3,
+          "explain": "IPv6 dài 128 bit; header IPv6 có kích thước cố định 40 byte (bỏ checksum, không tuỳ chọn trong header cơ bản)."
+        },
+        {
+          "q": "Trường TTL trong header IPv4 có tác dụng gì?",
+          "options": [
+            "Giới hạn số hop để gói tin không bị lặp vô tận",
+            "Xác định tổng độ dài của gói IPv4",
+            "Kiểm tra lỗi dữ liệu từ đầu đến cuối",
+            "Chỉ định số hiệu cổng của ứng dụng đích"
+          ],
+          "answer": 0,
+          "explain": "TTL bị trừ 1 mỗi router; TTL = 0 thì gói bị hủy và router gửi ICMP Time Exceeded → ngăn gói quay vòng mãi."
         }
       ]
     },
@@ -7162,10 +7653,466 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "Chia subnet (subnetting) là chia một mạng lớn thành các mạng con.\n• Số mạng con = 2^n (n: số bit mượn từ phần host).\n• Số host khả dụng = 2^h − 2 (h: số bit host).\n• Địa chỉ mạng: IP AND mask; địa chỉ broadcast: đặt mọi bit host = 1."
+          "id": "cong-thuc-subnet",
+          "type": "tabs",
+          "eyebrow": "PHẦN 1 · 4.2.1",
+          "toc": "1. Công thức & quy trình",
+          "title": "Công thức & Quy trình chia mạng con",
+          "tabs": [
+            {
+              "id": "cong-thuc",
+              "label": "Công thức cốt lõi",
+              "paragraph": "Khi **mượn n bit** từ phần host của tiền tố gốc để chia mạng con, ta có **4 công thức** cần nhớ. Tất cả sẽ dùng suốt Chương 4.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Số subnet = 2^{n}",
+                  "desc": "n là số bit mượn thêm từ phần host. Ví dụ /24 → /27 mượn n = 3 bit → 2^{3} = 8 mạng con."
+                },
+                {
+                  "no": "2",
+                  "title": "Số host khả dụng = 2^{h} − 2",
+                  "desc": "h = 32 − prefix = số bit host. Trừ 2 vì mạng và broadcast — trừ ngoại lệ /31, /32 ở ghi chú dưới."
+                },
+                {
+                  "no": "3",
+                  "title": "Network = IP AND Mask",
+                  "desc": "Thực hiện AND từng bit giữa IP và subnet mask để lấy địa chỉ mạng."
+                },
+                {
+                  "no": "4",
+                  "title": "Broadcast = bit host bằng 1",
+                  "desc": "Giữ nguyên phần mạng, đặt mọi bit host = 1 để có địa chỉ broadcast của mạng con."
+                }
+              ],
+              "note": {
+                "title": "Hai ngoại lệ quan trọng: /31 và /32",
+                "text": "Công thức 2^{h} − 2 không đúng cho hai prefix đặc biệt. **/31** hiện đại dùng cho liên kết điểm-điểm: cả 2 địa chỉ đều dùng được (RFC 3021) → 2 host. **/32** đại diện một host duy nhất → 1 host. Các prefix /0 → /30 vẫn dùng 2^{h} − 2.",
+                "columns": [
+                  {
+                    "title": "Quy tắc chung",
+                    "steps": [
+                      "/0 → /30: host = 2^{h} − 2",
+                      "h = 32 − prefix",
+                      "Mạng & broadcast không cấp cho host"
+                    ]
+                  },
+                  {
+                    "title": "Ngoại lệ /31, /32",
+                    "steps": [
+                      "/31: 2 host (RFC 3021)",
+                      "/32: 1 host đại diện",
+                      "Dùng cho liên kết điểm-điểm / máy đơn"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "quy-trinh",
+              "label": "Quy trình 4 bước giải nhanh",
+              "paragraph": "Mọi đề chia subnet /24 → /30 đều xử lý qua **4 bước** sau theo thứ tự. Nắm vững bước 2 (tìm bước nhảy) là giải nhanh nhất.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Bước 1 — Đổi prefix sang mask",
+                  "desc": "Với /n: octet nào có bit cuối của mask gọi là **octet quyết định**. Ví dụ /26 → octet 4 mask = 192."
+                },
+                {
+                  "no": "2",
+                  "title": "Bước 2 — Tìm bước nhảy",
+                  "desc": "Bước nhảy = 256 − giá trị mask tại octet quyết định. Ví dụ /26: 256 − 192 = 64."
+                },
+                {
+                  "no": "3",
+                  "title": "Bước 3 — Tìm network & broadcast",
+                  "desc": "Octet quyết định của IP rơi vào khối bội số của bước nhảy nào → Network mở đầu khối, Broadcast kết thúc khối."
+                },
+                {
+                  "no": "4",
+                  "title": "Bước 4 — Host và danh sách host",
+                  "desc": "First Host = Network + 1; Last Host = Broadcast − 1; Host khả dụng = 2^{h} − 2."
+                }
+              ],
+              "note": {
+                "title": "Ví dụ nhanh — 10.0.5.77/26",
+                "text": "/26 có mask octet 4 = 192 → bước nhảy 256 − 192 = **64**. Các khối: 0–63, 64–127, 128–191… IP .77 nằm trong khối 64–127 → Network 10.0.5.64, Broadcast 10.0.5.127, First .65, Last .126, Host = 2^{6} − 2 = 62.",
+                "columns": [
+                  {
+                    "title": "Khi octet quyết định là octet 4",
+                    "steps": [
+                      "/25: bước nhảy 128",
+                      "/26: bước nhảy 64",
+                      "/27: 32 · /28: 16 · /29: 8 · /30: 4"
+                    ]
+                  },
+                  {
+                    "title": "Khi octet quyết định là octet 3",
+                    "steps": [
+                      "/17 → /24: bước nhảy 128 → 2",
+                      "Ví dụ /20: mask octet 3 = 240",
+                      "bước nhảy 256 − 240 = 16"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "subnet-calc",
+          "type": "interactive",
+          "kind": "subnet-calc",
+          "eyebrow": "PHẦN 2 · 4.2.2",
+          "toc": "2. Máy tính Subnet từng bước",
+          "title": "Máy tính Subnet từng bước (Interactive Lab)",
+          "intro": "Nhập địa chỉ IPv4 và prefix `/n`, hoặc bấm một trong 4 đề mẫu. Công cụ tính phép AND nhị phân, đưa ra **Network, First Host, Last Host, Broadcast, Tổng IP, Host khả dụng, Bước nhảy** và có nút ẩn/hiện lời giải từng bước để bạn tự làm trước.",
+          "defaults": {
+            "ip": "192.168.1.10",
+            "prefix": 24
+          },
+          "presets": [
+            {
+              "label": "e1 · 192.168.1.10/24",
+              "ip": "192.168.1.10",
+              "prefix": 24
+            },
+            {
+              "label": "e2 · 10.0.5.77/26",
+              "ip": "10.0.5.77",
+              "prefix": 26
+            },
+            {
+              "label": "e3 · 172.16.34.200/20",
+              "ip": "172.16.34.200",
+              "prefix": 20
+            },
+            {
+              "label": "e4 · 192.168.10.130/25",
+              "ip": "192.168.10.130",
+              "prefix": 25
+            }
+          ]
+        },
+        {
+          "id": "cidr-table",
+          "type": "table",
+          "eyebrow": "PHẦN 3 · 4.2.3",
+          "toc": "3. Bảng tra cứu CIDR",
+          "title": "Bảng tra cứu nhanh CIDR /24 → /30",
+          "intro": "Các prefix thường gặp khi chia subnet. Ghép 4 cột đầu là đủ giải phần lớn đề bài; cột cuối cho biết chia /24 thành bao nhiêu mạng con.",
+          "columns": [
+            "Prefix",
+            "Subnet Mask",
+            "Bước nhảy",
+            "Tổng IP",
+            "Host khả dụng",
+            "Số subnet từ /24"
+          ],
+          "rows": [
+            [
+              "/24",
+              "255.255.255.0",
+              "256",
+              "256",
+              "254",
+              "1"
+            ],
+            [
+              "/25",
+              "255.255.255.128",
+              "128",
+              "128",
+              "126",
+              "2"
+            ],
+            [
+              "/26",
+              "255.255.255.192",
+              "64",
+              "64",
+              "62",
+              "4"
+            ],
+            [
+              "/27",
+              "255.255.255.224",
+              "32",
+              "32",
+              "30",
+              "8"
+            ],
+            [
+              "/28",
+              "255.255.255.240",
+              "16",
+              "16",
+              "14",
+              "16"
+            ],
+            [
+              "/29",
+              "255.255.255.248",
+              "8",
+              "8",
+              "6",
+              "32"
+            ],
+            [
+              "/30",
+              "255.255.255.252",
+              "4",
+              "4",
+              "2",
+              "64"
+            ]
+          ],
+          "caption": "Bước nhảy = 256 − giá trị octet cuối của mask. Host khả dụng = 2^{h} − 2; /31 và /32 là ngoại lệ đặc biệt."
+        },
+        {
+          "id": "vlsm",
+          "type": "tabs",
+          "eyebrow": "PHẦN 4 · 4.2.4",
+          "toc": "4. Giới thiệu ngắn VLSM",
+          "title": "Giới thiệu ngắn VLSM (mặt nạ biến độ dài)",
+          "tabs": [
+            {
+              "id": "vlsm-la-gi",
+              "label": "VLSM là gì?",
+              "paragraph": "**VLSM** (Variable Length Subnet Mask) dùng các prefix **khác độ dài** cho các mạng con khác nhau — thay vì chia đều mọi mạng con như subnet truyền thống, bạn cấp đúng số địa chỉ mà từng phòng ban cần.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Chia theo nhu cầu",
+                  "desc": "Phòng lớn nhận mạng con lớn (prefix nhỏ hơn, nhiều host hơn), phòng nhỏ nhận mạng con nhỏ — tiết kiệm địa chỉ."
+                },
+                {
+                  "no": "2",
+                  "title": "Nguyên tắc sắp xếp",
+                  "desc": "Sắp các yêu cầu **từ lớn → nhỏ**, cấp dải liên tiếp theo thứ tự bước nhảy."
+                },
+                {
+                  "no": "3",
+                  "title": "Không còn mạng 'đều'",
+                  "desc": "Mỗi mạng con có kích thước riêng, nên bảng định tuyến ghi từng prefix riêng."
+                },
+                {
+                  "no": "4",
+                  "title": "Khi nào dùng",
+                  "desc": "Thiết kế mạng doanh nghiệp: khu 100 nhân viên, khu 50, khu 20… cần một dải /24 là đủ."
+                }
+              ],
+              "note": {
+                "title": "Tính nhanh prefix cần cho số host",
+                "text": "Host cần ≤ 2^{h} − 2. Phòng 100 host → h ≥ 7 (2^{7} − 2 = 126) → /25. Phòng 50 → h = 6 → /26 (62 host). Phòng 20 → h = 5 → /27 (30 host).",
+                "columns": [
+                  {
+                    "title": "Lớn → nhỏ",
+                    "steps": [
+                      "100 host → /25",
+                      "50 host → /26",
+                      "20 host → /27"
+                    ]
+                  },
+                  {
+                    "title": "Cấp liên tiếp",
+                    "steps": [
+                      "/.0 – .127 → /25",
+                      ".128 – .191 → /26",
+                      ".192 – .223 → /27"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "vi-du-vlsm",
+              "label": "Ví dụ chia 192.168.1.0/24",
+              "paragraph": "Chia dải **192.168.1.0/24** cho 3 phòng ban cần 100 / 50 / 20 host. Theo nguyên tắc lớn → nhỏ: phòng 100 host lấy /25, phòng 50 lấy /26, phòng 20 lấy /27 — phần dư 192.168.1.224/27 để dự phòng.",
+              "table": {
+                "columns": [
+                  "Phòng ban",
+                  "Host cần",
+                  "Prefix",
+                  "Dải mạng",
+                  "Dải host",
+                  "Broadcast"
+                ],
+                "rows": [
+                  [
+                    "Phòng A",
+                    "100",
+                    "/25",
+                    "192.168.1.0/25",
+                    "192.168.1.1 – 192.168.1.126",
+                    "192.168.1.127"
+                  ],
+                  [
+                    "Phòng B",
+                    "50",
+                    "/26",
+                    "192.168.1.128/26",
+                    "192.168.1.129 – 192.168.1.190",
+                    "192.168.1.191"
+                  ],
+                  [
+                    "Phòng C",
+                    "20",
+                    "/27",
+                    "192.168.1.192/27",
+                    "192.168.1.193 – 192.168.1.222",
+                    "192.168.1.223"
+                  ],
+                  [
+                    "Dự phòng",
+                    "—",
+                    "/27",
+                    "192.168.1.224/27",
+                    "192.168.1.225 – 192.168.1.254",
+                    "192.168.1.255"
+                  ]
+                ]
+              },
+              "note": {
+                "title": "Nhớ thứ tự cấp dải",
+                "text": "Mỗi mạng con bắt đầu **ngay sau** địa chỉ broadcast của mạng con trước. Ví dụ /25 dùng .0 → .127 (bước nhảy 128) thì mạng kế tiếp bắt đầu từ .128.",
+                "columns": [
+                  {
+                    "title": "Thứ tự bước",
+                    "steps": [
+                      "Tìm prefix cho host lớn nhất",
+                      "Cấp dải liên tiếp",
+                      "Lặp lại cho đến hết nhu cầu"
+                    ]
+                  },
+                  {
+                    "title": "Kiểm tra không chồng lấn",
+                    "steps": [
+                      ".0 – .127 (/25)",
+                      ".128 – .191 (/26)",
+                      ".192 – .223 (/27)"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · TỔNG KẾT & LUYỆN TẬP",
+          "toc": "5. Tổng kết & luyện tập",
+          "title": "Tổng kết & Luyện tập",
+          "chips": [
+            "Subnetting",
+            "Bước nhảy",
+            "2^{h} − 2",
+            "IP AND Mask",
+            "Broadcast",
+            "/31 & /32",
+            "CIDR",
+            "VLSM"
+          ],
+          "items": [
+            {
+              "term": "Subnetting",
+              "def": "Mượn bit host để chia một mạng lớn thành nhiều mạng con nhỏ hơn, mỗi mạng con là một dải địa chỉ liên tiếp."
+            },
+            {
+              "term": "Bước nhảy",
+              "def": "Kích thước mỗi khối subnet = 256 − giá trị octet quyết định của mask; còn gọi là block size."
+            },
+            {
+              "term": "2^{h} − 2",
+              "def": "Số host khả dụng trong mạng con có h bit host (trừ địa chỉ mạng và broadcast); h = 32 − prefix."
+            },
+            {
+              "term": "IP AND Mask",
+              "def": "Phép AND từng bit giữa địa chỉ IP và subnet mask cho ra địa chỉ mạng (Network)."
+            },
+            {
+              "term": "Broadcast",
+              "def": "Địa chỉ mạng con đặt toàn bộ bit host bằng 1 — địa chỉ cuối cùng của mạng con."
+            },
+            {
+              "term": "/31 & /32",
+              "def": "Ngoại lệ: /31 cho liên kết điểm-điểm có 2 host (RFC 3021), /32 đại diện một host duy nhất."
+            },
+            {
+              "term": "CIDR",
+              "def": "Ký hiệu /n ghi gọn prefix; từ prefix suy ra mask, bước nhảy và số host khả dụng."
+            },
+            {
+              "term": "VLSM",
+              "def": "Chia mạng bằng các prefix khác độ dài theo nhu cầu từng phòng ban, thứ tự cấp dải lớn → nhỏ."
+            }
+          ]
+        }
+      ],
+      "heroSub": "Chia subnet là kỹ năng cốt lõi của tầng mạng: mượn bit host để tạo nhiều mạng con, tính Network bằng IP AND Mask, tìm Broadcast khi mọi bit host bằng 1. Bạn thực hành 4 đề e1–e4, tra cứu bảng CIDR /24 → /30 và làm quen VLSM.",
+      "typeLabel": "Thực hành chuyên sâu",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 4",
+      "practiceIds": [
+        "e2",
+        "e3",
+        "e4"
+      ],
+      "quiz": [
+        {
+          "q": "Số host khả dụng của mạng /26 là bao nhiêu?",
+          "options": [
+            "64",
+            "62",
+            "30",
+            "126"
+          ],
+          "answer": 1,
+          "explain": "/26 còn h = 32 − 26 = 6 bit host: 2^{6} − 2 = 64 − 2 = 62 host khả dụng."
+        },
+        {
+          "q": "Chia /24 thành các mạng /27, số mạng con tạo được là:",
+          "options": [
+            "2",
+            "4",
+            "8",
+            "16"
+          ],
+          "answer": 2,
+          "explain": "Mượn n = 27 − 24 = 3 bit từ phần host → 2^{3} = 8 mạng con."
+        },
+        {
+          "q": "Cho địa chỉ 192.168.10.130/25. Địa chỉ mạng là:",
+          "options": [
+            "192.168.10.0",
+            "192.168.10.64",
+            "192.168.10.127",
+            "192.168.10.128"
+          ],
+          "answer": 3,
+          "explain": "/25 có mask octet 4 = 128 → bước nhảy 128. .130 nằm trong khối 128–255 → Network 192.168.10.128, Broadcast .255."
+        },
+        {
+          "q": "Cho địa chỉ 10.0.5.77/26. Địa chỉ broadcast là:",
+          "options": [
+            "10.0.5.127",
+            "10.0.5.63",
+            "10.0.5.191",
+            "10.0.5.255"
+          ],
+          "answer": 0,
+          "explain": "Bước nhảy /26 = 64. .77 nằm trong khối .64 – .127 nên Broadcast = 10.0.5.127."
+        },
+        {
+          "q": "Cho địa chỉ 172.16.34.200/20. Địa chỉ mạng là:",
+          "options": [
+            "172.16.0.0",
+            "172.16.32.0",
+            "172.16.34.0",
+            "172.16.48.0"
+          ],
+          "answer": 1,
+          "explain": "/20 → mask octet 3 = 240 → bước nhảy 16. 34 nằm trong khối 32–47 → Network 172.16.32.0, Broadcast 172.16.47.255."
         }
       ]
     },
@@ -7184,10 +8131,406 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "NAT (Network Address Translation) chuyển địa chỉ riêng sang địa chỉ công cộng.\n• PAT dùng số hiệu cổng để nhiều máy dùng chung một IP.\n• ICMP báo lỗi và chẩn đoán: ping (echo request/reply), traceroute."
+          "id": "nat-pat",
+          "type": "tabs",
+          "eyebrow": "PHẦN 1 · 4.3.1",
+          "toc": "1. NAT & PAT",
+          "title": "NAT & PAT (NAPT): vì sao IPv4 vẫn sống tốt?",
+          "tabs": [
+            {
+              "id": "thieu-ipv4",
+              "label": "Vấn đề thiếu IPv4",
+              "paragraph": "IPv4 chỉ có 2³² ≈ 4,3 tỉ địa chỉ — không đủ cho hàng tỉ thiết bị. **NAT** cho phép cả một mạng LAN dùng chung vài địa chỉ công cộng khi ra Internet: router biên đổi IP nguồn nội bộ thành IP công cộng và ghi lại để dịch ngược khi có phản hồi.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Mạng LAN dùng IP private",
+                  "desc": "Máy trong nhà mang địa chỉ 192.168.1.x — hàng tỉ mạng khác cũng dùng được dải này."
+                },
+                {
+                  "no": "2",
+                  "title": "Router biên (NAT gateway)",
+                  "desc": "Sở hữu ít nhất một IP công cộng do ISP cấp và đứng giữa LAN với Internet."
+                },
+                {
+                  "no": "3",
+                  "title": "Đổi nguồn khi đi ra",
+                  "desc": "Gói từ LAN đi ra được viết lại địa chỉ IP nguồn (và cổng nguồn) thành IP của router."
+                },
+                {
+                  "no": "4",
+                  "title": "Dịch ngược khi về",
+                  "desc": "Phản hồi tới IP công cộng được router tra bảng NAT rồi chuyển về đúng máy LAN đã gửi."
+                }
+              ],
+              "note": {
+                "title": "NAT không phải giao thức của tầng mạng chuẩn",
+                "text": "NAT được thực hiện tại router biên, không có trong header chuẩn. Vì vậy IPv4 vẫn sống tốt thêm nhiều thập kỷ, nhưng cũng để lại những hệ quả về end-to-end (xem Phần 4).",
+                "columns": [
+                  {
+                    "title": "Không có NAT",
+                    "steps": [
+                      "Mỗi máy cần 1 IP công cộng",
+                      "IPv4 cạn từ rất lâu",
+                      "Chi phí lớn cho mạng đông máy"
+                    ]
+                  },
+                  {
+                    "title": "Có NAT",
+                    "steps": [
+                      "Cả LAN dùng chung 1 IP công cộng",
+                      "Router dịch nguồn khi đi ra",
+                      "Phản hồi được dịch ngược về đúng máy"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "static-dynamic-pat",
+              "label": "Static NAT · Dynamic NAT · PAT",
+              "paragraph": "Ba cách dịch địa chỉ khác nhau ở **mức độ chia sẻ**: Static NAT ánh xạ cố định 1–1, Dynamic NAT lấy từ pool, còn **PAT (NAPT)** dùng thêm số hiệu cổng để nhiều máy dùng chung một IP.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Static NAT (1 – 1)",
+                  "desc": "Một IP nội bộ luôn được gán cố định một IP công cộng. Dùng khi cần máy trong LAN luôn được nhìn thấy từ ngoài."
+                },
+                {
+                  "no": "2",
+                  "title": "Dynamic NAT (1 – 1 trong pool)",
+                  "desc": "Router lấy IP công cộng từ một pool để gán tạm cho máy nội bộ khi máy đó bắt đầu kết nối."
+                },
+                {
+                  "no": "3",
+                  "title": "PAT / NAPT (nhiều – 1)",
+                  "desc": "Nhiều máy LAN dùng chung một IP công cộng; trường **cổng nguồn** được đổi khác nhau để phân biệt từng kết nối."
+                },
+                {
+                  "no": "4",
+                  "title": "Bảng NAT ghi gì?",
+                  "desc": "Cặp (IP nội bộ : cổng nội bộ) ↔ (IP công cộng : cổng công cộng) — để gói phản hồi về đúng máy."
+                }
+              ],
+              "note": {
+                "title": "PAT — vì sao cổng nguồn là chìa khoá?",
+                "text": "Một IP công cộng chỉ có 1 địa chỉ, nhưng có 65.535 cổng. Router gán cho mỗi kết nối ra một cổng nguồn khác nhau (vd. 40001, 40002). Khi phản hồi về đích cổng đó, router biết ngay cần chuyển cho máy nội bộ nào.",
+                "columns": [
+                  {
+                    "title": "Static / Dynamic NAT",
+                    "steps": [
+                      "Ánh xạ IP ↔ IP",
+                      "Mỗi kết nối cần 1 IP công cộng",
+                      "Số kết nối đồng thời bị giới hạn bởi số IP"
+                    ]
+                  },
+                  {
+                    "title": "PAT (NAPT)",
+                    "steps": [
+                      "Ánh xạ (IP, port) ↔ (IP, port)",
+                      "Nhiều máy dùng chung 1 IP công cộng",
+                      "Phân biệt nhờ cổng nguồn khác nhau"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "nat-sim",
+          "type": "interactive",
+          "kind": "nat-sim",
+          "eyebrow": "PHẦN 2 · 4.3.2",
+          "toc": "2. Mô phỏng bảng NAT/PAT",
+          "title": "Mô phỏng bảng biên dịch NAT/PAT",
+          "intro": "Hai máy LAN cùng dùng cổng nguồn 5000 gửi gói ra Web server. Bấm lần lượt từng máy để xem router đổi IP:Port nguồn thành **203.0.113.5:40001 / 40002**, thêm dòng vào bảng NAT, rồi bấm **Web trả lời** để thấy phản hồi được dịch ngược về đúng máy nội bộ.",
+          "hosts": [
+            {
+              "id": "h10",
+              "label": "192.168.1.10:5000"
+            },
+            {
+              "id": "h11",
+              "label": "192.168.1.11:5000"
+            }
+          ],
+          "wanIp": "203.0.113.5",
+          "portStart": 40001,
+          "server": {
+            "ip": "203.0.113.80",
+            "port": 80,
+            "label": "Web server"
+          }
+        },
+        {
+          "id": "icmp-tools",
+          "type": "table",
+          "eyebrow": "PHẦN 3 · 4.3.3",
+          "toc": "3. ICMP & công cụ chẩn đoán",
+          "title": "ICMP & các công cụ chẩn đoán",
+          "intro": "ICMP là giao thức báo lỗi và chẩn đoán của tầng mạng. Ba nhóm thông điệp dưới đây gắn trực tiếp với `ping` và `traceroute` — hai công cụ bạn dùng hằng ngày.",
+          "columns": [
+            "Thông điệp ICMP",
+            "Type / Code",
+            "Khi nào được gửi",
+            "Công cụ liên quan"
+          ],
+          "rows": [
+            [
+              "Echo Request / Echo Reply",
+              {
+                "text": "8 / 0",
+                "tone": "blue"
+              },
+              "Máy gửi hỏi 'còn sống không?'; máy đích trả lời ngay. Kiểm tra kết nối và đo thời gian khứ hồi.",
+              "ping"
+            ],
+            [
+              "Destination Unreachable",
+              {
+                "text": "3",
+                "tone": "amber"
+              },
+              "Không tới được đích: mạng không tồn tại, cổng bị chặn, hoặc phải phân mảnh mà cấm DF.",
+              "ping / chẩn đoán đường"
+            ],
+            [
+              "Time Exceeded",
+              {
+                "text": "11",
+                "tone": "green"
+              },
+              "Gói hết TTL (router giảm TTL về 0). Chính là tín hiệu traceroute chờ để in ra từng hop.",
+              "traceroute (TTL = 1, 2, 3…)"
+            ]
+          ],
+          "caption": "`ping` gửi Echo Request liên tiếp. `traceroute` gửi lần lượt từng gói với TTL = 1, 2, 3…: router thứ 1 hết TTL gửi Time Exceeded, router thứ 2 gửi Time Exceeded… cho tới khi gói tới đích và đích trả Echo Reply."
+        },
+        {
+          "id": "gioi-han-nat",
+          "type": "tabs",
+          "eyebrow": "PHẦN 4 · 4.3.4",
+          "toc": "4. Giới hạn của NAT",
+          "title": "Giới hạn của NAT",
+          "tabs": [
+            {
+              "id": "end-to-end",
+              "label": "Phá vỡ end-to-end",
+              "paragraph": "Nguyên lý **end-to-end** nói hai đầu cuối có thể nói chuyện trực tiếp. NAT đặt router biên vào giữa và phải ghi nhớ từng kết nối — phá vỡ nguyên lý này và làm nhiều giao thức gặp khó.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "End-to-end bị phá vỡ",
+                  "desc": "Máy ngoài Internet không gọi trực tiếp được IP private trong LAN vì địa chỉ đó không định tuyến công khai."
+                },
+                {
+                  "no": "2",
+                  "title": "Cần Port Forwarding",
+                  "desc": "Muốn tự host server (web, game) tại nhà phải mở cổng trên router để chuyển gói vào IP LAN cụ thể."
+                },
+                {
+                  "no": "3",
+                  "title": "Làm hỏng nhiều giao thức",
+                  "desc": "Giao thức nhúng IP trong dữ liệu (FTP active, SIP, …) cần NAT đặc biệt (ALG) vì header bị đổi."
+                },
+                {
+                  "no": "4",
+                  "title": "Không thay thế được IPv6",
+                  "desc": "NAT là biện pháp tạm thời; IPv6 cấp địa chỉ công cộng cho từng máy, không cần NAT."
+                }
+              ],
+              "note": {
+                "title": "Port Forwarding — giải pháp nhưng thủ công",
+                "text": "Để máy ngoài truy cập được server trong LAN, bạn phải vào router đặt luật: cổng WAN bao nhiêu → IP LAN bao nhiêu. Mỗi dịch vụ cần một luật, mỗi máy cần cấu hình riêng.",
+                "columns": [
+                  {
+                    "title": "Máy ngoài muốn vào",
+                    "steps": [
+                      "Gửi tới IP công cộng : cổng đã mở",
+                      "Router tra luật Port Forwarding",
+                      "Chuyển vào đúng IP LAN : cổng tương ứng"
+                    ]
+                  },
+                  {
+                    "title": "Không có luật",
+                    "steps": [
+                      "Router không có dòng NAT phù hợp",
+                      "Gói bị bỏ",
+                      "Không tự host được server từ ngoài"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "thay-the-ipv6",
+              "label": "IPv6 có thay NAT không?",
+              "paragraph": "IPv6 cung cấp **địa chỉ công cộng cho từng máy** nên không cần NAT để 'đủ địa chỉ'. Tuy vậy nhiều mạng vẫn dùng firewall; NAT giờ chỉ còn ý nghĩa che giấu mạng — không còn là nghĩa sống còn như với IPv4.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Đủ địa chỉ",
+                  "desc": "2^{128} địa chỉ thừa sức cấp cho từng thiết bị một địa chỉ công cộng riêng."
+                },
+                {
+                  "no": "2",
+                  "title": "End-to-end trở lại",
+                  "desc": "Hai máy IPv6 có thể kết nối trực tiếp; server tại nhà không cần Port Forwarding."
+                },
+                {
+                  "no": "3",
+                  "title": "NAT vẫn có thể tồn tại",
+                  "desc": "Một số tổ chức vẫn dùng NAT66 để che giấu cấu trúc mạng, nhưng đây là lựa chọn chứ không bắt buộc."
+                },
+                {
+                  "no": "4",
+                  "title": "Firewall thay vai trò",
+                  "desc": "Bảo mật thay bằng luật firewall rõ ràng thay vì ẩn mạng nhờ NAT."
+                }
+              ],
+              "note": {
+                "title": "Kết luận cho bài học",
+                "text": "Học NAT để hiểu mạng IPv4 hoạt động thế nào. Học IPv6 để hiểu tương lai: không NAT, không chia sẻ cổng — mỗi máy có địa chỉ thật của mình.",
+                "columns": [
+                  {
+                    "title": "IPv4 + NAT",
+                    "steps": [
+                      "Cần NAT để đủ địa chỉ",
+                      "Phải Port Forwarding",
+                      "End-to-end bị phá vỡ"
+                    ]
+                  },
+                  {
+                    "title": "IPv6",
+                    "steps": [
+                      "Không cần NAT",
+                      "Mỗi máy có địa chỉ công cộng",
+                      "End-to-end hoạt động lại"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · TỔNG KẾT & LUYỆN TẬP",
+          "toc": "5. Tổng kết & luyện tập",
+          "title": "Tổng kết & Luyện tập",
+          "chips": [
+            "NAT",
+            "PAT (NAPT)",
+            "IP WAN",
+            "Cổng nguồn",
+            "ICMP",
+            "ping",
+            "traceroute",
+            "Port Forwarding"
+          ],
+          "items": [
+            {
+              "term": "NAT",
+              "def": "Network Address Translation — router biên đổi địa chỉ IP nguồn khi gói ra ngoài và dịch ngược phản hồi về mạng nội bộ."
+            },
+            {
+              "term": "PAT (NAPT)",
+              "def": "Nhiều máy LAN dùng chung một IP công cộng, phân biệt từng kết nối bằng số hiệu cổng nguồn khác nhau."
+            },
+            {
+              "term": "IP WAN",
+              "def": "Địa chỉ công cộng do ISP cấp cho router biên — thay mặt cả mạng LAN khi trao đổi với Internet."
+            },
+            {
+              "term": "Cổng nguồn",
+              "def": "Số hiệu cổng sau khi NAT gán lại (40001, 40002…) để bảng NAT biết phản hồi cần trả cho máy nội bộ nào."
+            },
+            {
+              "term": "ICMP",
+              "def": "Giao thức báo lỗi và chẩn đoán của tầng mạng: Echo, Destination Unreachable, Time Exceeded…"
+            },
+            {
+              "term": "ping",
+              "def": "Công cụ gửi ICMP Echo Request (type 8) và chờ Echo Reply (type 0) để kiểm tra kết nối, đo RTT."
+            },
+            {
+              "term": "traceroute",
+              "def": "Công cụ gửi gói với TTL = 1, 2, 3…; mỗi router hết TTL gửi ICMP Time Exceeded (type 11) để lộ tên hop."
+            },
+            {
+              "term": "Port Forwarding",
+              "def": "Luật trên router NAT: cổng WAN → IP LAN : cổng để chuyển gói từ ngoài vào server nội bộ."
+            }
+          ],
+          "practice": []
+        }
+      ],
+      "heroSub": "NAT (Network Address Translation) giúp mạng LAN đông máy vẫn ra Internet bằng một vài địa chỉ công cộng. Bạn mô phỏng bảng NAT/PAT hai chiều, tìm hiểu ICMP (ping, traceroute) và các giới hạn của NAT.",
+      "typeLabel": "Lý thuyết cơ bản",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 4",
+      "practiceIds": [
+        "e1",
+        "e2",
+        "e3",
+        "e4"
+      ],
+      "quiz": [
+        {
+          "q": "PAT (NAPT) khác NAT cơ bản ở điểm nào?",
+          "options": [
+            "PAT đổi cả địa chỉ IP đích của gói tin",
+            "PAT chỉ dùng được với mạng IPv6",
+            "PAT dùng thêm số hiệu cổng để nhiều máy LAN dùng chung một IP công cộng",
+            "PAT không cần bảng biên dịch trong router"
+          ],
+          "answer": 2,
+          "explain": "PAT ánh xạ cả (IP, port). Cổng nguồn khác nhau (40001, 40002…) cho phép nhiều máy LAN dùng chung một IP WAN."
+        },
+        {
+          "q": "Ba máy LAN cùng gửi web ra Internet, bảng NAT chung IP WAN 203.0.113.5. Trường nào giúp router phân biệt gói trả về cho từng máy?",
+          "options": [
+            "Địa chỉ MAC nguồn của gói tin",
+            "Trường TTL trong header IPv4",
+            "Địa chỉ IP đích 203.0.113.80 của Web server",
+            "Số hiệu cổng nguồn sau NAT như 40001, 40002, 40003"
+          ],
+          "answer": 3,
+          "explain": "Phản hồi tới 203.0.113.5 với port đích 4000x — tra bảng NAT biết cổng đó thuộc máy nội bộ nào. PAT phân biệt kết nối bằng cổng nguồn."
+        },
+        {
+          "q": "Lệnh ping sử dụng loại thông điệp ICMP nào?",
+          "options": [
+            "Echo Request (type 8) và Echo Reply (type 0)",
+            "Time Exceeded (type 11)",
+            "Destination Unreachable (type 3)",
+            "Redirect (type 5) của router"
+          ],
+          "answer": 0,
+          "explain": "ping gửi Echo Request (8) và máy đích trả Echo Reply (0); đo RTT và xác nhận máy còn sống."
+        },
+        {
+          "q": "traceroute xác định đường đi qua các router bằng cách nào?",
+          "options": [
+            "Gửi gói tin lần lượt tới từng router trên đường đi",
+            "Gửi gói có TTL = 1, 2, 3…; mỗi router hết TTL trả ICMP Time Exceeded",
+            "Chờ mỗi router gửi Echo Request về máy nguồn",
+            "Hỏi DNS lấy bảng định tuyến của mạng đích"
+          ],
+          "answer": 1,
+          "explain": "TTL = 1 → router đầu tiên hết TTL gửi Time Exceeded (type 11) để lộ tên hop; tăng TTL dần để lộ router tiếp theo cho đến đích."
+        },
+        {
+          "q": "Hạn chế lớn nhất của NAT với người muốn tự chạy server tại nhà là gì?",
+          "options": [
+            "NAT làm mọi kết nối chậm xuống còn 1 kbps",
+            "NAT không chuyển được giao thức TCP",
+            "NAT phá vỡ end-to-end: phải đặt Port Forwarding mới vào được server nội bộ",
+            "NAT chỉ hoạt động được với mạng IPv6"
+          ],
+          "answer": 2,
+          "explain": "Không có dòng NAT/Port Forwarding phù hợp thì gói từ ngoài không vào được IP private; muốn tự host phải mở cổng thủ công."
         }
       ]
     },
@@ -7206,10 +8549,488 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "Định tuyến chọn đường đi cho gói tin giữa các mạng.\n• RIP: vector khoảng cách, số hop tối đa 15.\n• OSPF: trạng thái liên kết (Dijkstra), dùng trong một AS.\n• BGP: giữa các AS trên Internet."
+          "id": "as-intra-inter",
+          "type": "tabs",
+          "eyebrow": "PHẦN 1 · 4.4.1",
+          "toc": "1. AS & Intra-AS vs Inter-AS",
+          "title": "AS (Autonomous System) & Intra-AS vs Inter-AS",
+          "tabs": [
+            {
+              "id": "as-la-gi",
+              "label": "AS là gì?",
+              "paragraph": "**Autonomous System (AS)** là một nhóm mạng và router cùng chịu chung một bộ luật quản lý (một nhà mạng, một trường đại học…). Định tuyến tách thành hai cấp: **intra-AS** bên trong một AS và **inter-AS** giữa các AS với nhau.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Autonomous System (AS)",
+                  "desc": "Tập mạng + router do cùng một tổ chức quản lý, thống nhất chính sách định tuyến bên trong; có số hiệu ASN."
+                },
+                {
+                  "no": "2",
+                  "title": "Intra-AS (trong 1 AS)",
+                  "desc": "Giao thức nội bộ: RIP, OSPF… — mục tiêu là tìm đường tốt nhất giữa các router trong cùng AS."
+                },
+                {
+                  "no": "3",
+                  "title": "Inter-AS (giữa các AS)",
+                  "desc": "Giao thức giữa các AS: **BGP** — trao đổi khả năng tới đích và chọn đường theo chính sách, không chỉ theo metric."
+                },
+                {
+                  "no": "4",
+                  "title": "Gateway router",
+                  "desc": "Router nằm ở biên AS, chạy cả giao thức nội bộ lẫn BGP để nối AS với các AS khác."
+                }
+              ],
+              "note": {
+                "title": "Hai cấp định tuyến phối hợp thế nào?",
+                "text": "Gateway router của AS học đường tới mạng đích qua BGP, rồi phát vào AS của mình để các router nội bộ biết nên đi về gateway nào; bên trong AS, OSPF/RIP tính đường tới gateway đó.",
+                "columns": [
+                  {
+                    "title": "Intra-AS (RIP/OSPF)",
+                    "steps": [
+                      "Phạm vi: một AS",
+                      "Mục tiêu: đường ngắn nhất theo metric",
+                      "Chạy trong mạng nội bộ"
+                    ]
+                  },
+                  {
+                    "title": "Inter-AS (BGP)",
+                    "steps": [
+                      "Phạm vi: giữa các AS",
+                      "Mục tiêu: tôn trọng chính sách thương mại",
+                      "Chạy trên TCP cổng 179"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "so-sanh-cap",
+              "label": "Trong AS vs Giữa các AS",
+              "paragraph": "Hai cấp này trả lời hai câu hỏi khác nhau: **intra-AS** trả lời 'đi con đường nào ngắn nhất trong mạng của tôi?', còn **inter-AS** trả lời 'đi qua nhà mạng nào và theo thoả thuận nào?'.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Intra-AS — tối ưu metric",
+                  "desc": "RIP đếm hop, OSPF dùng cost liên kết và Dijkstra; cả hai tự động hội tụ khi mạng đổi."
+                },
+                {
+                  "no": "2",
+                  "title": "Inter-AS — tôn trọng policy",
+                  "desc": "BGP chọn đường theo chính sách: uy tiên nhà cung cấp, chi phí, thoả thuận peering… trước khi xét độ dài đường đi."
+                },
+                {
+                  "no": "3",
+                  "title": "Ranh giới rõ ràng",
+                  "desc": "Một AS không biết chi tiết bên trong AS khác — chỉ nhận thông tin tóm tắt qua BGP."
+                },
+                {
+                  "no": "4",
+                  "title": "Vì sao không dùng 1 giao thức?",
+                  "desc": "Yêu cầu trong AS (tối ưu metric, hội tụ nhanh) khác hẳn giữa các AS (chính sách, quy mô toàn Internet)."
+                }
+              ],
+              "note": {
+                "title": "Ví dụ trực tiếp",
+                "text": "Laptop trong trường nối tới server nước ngoài: trong AS của trường, router chạy OSPF để tới gateway; gateway chạy BGP trao đổi với các AS khác để biết đi qua nhà mạng nào; tới AS đích lại dùng OSPF/RIP nội bộ để tới server.",
+                "columns": [
+                  {
+                    "title": "Chặng trong AS trường",
+                    "steps": [
+                      "Laptop → router nội bộ",
+                      "OSPF chọn đường tới gateway",
+                      "Tối ưu độ trễ/cost trong trường"
+                    ]
+                  },
+                  {
+                    "title": "Chặng giữa các AS",
+                    "steps": [
+                      "Gateway trường → BGP session",
+                      "Chọn AS kế tiếp theo policy",
+                      "Tới gateway AS đích rồi vào trong"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "so-sanh-rip-ospf-bgp",
+          "type": "table",
+          "eyebrow": "PHẦN 2 · 4.4.2",
+          "toc": "2. So sánh RIP, OSPF, BGP",
+          "title": "So sánh RIP, OSPF và BGP",
+          "intro": "Ba giao thức định tuyến phổ biến nhất, xếp theo bảng 4 cột: RIP và OSPF dùng **bên trong AS**, BGP dùng **giữa các AS**.",
+          "columns": [
+            "Tiêu chí",
+            "RIP",
+            "OSPF",
+            "BGP"
+          ],
+          "rows": [
+            [
+              "Loại thuật toán",
+              {
+                "text": "Distance-vector (đếm hop)",
+                "tone": "amber"
+              },
+              {
+                "text": "Link-state (Dijkstra)",
+                "tone": "blue"
+              },
+              {
+                "text": "Path-vector (theo policy)",
+                "tone": "green"
+              }
+            ],
+            [
+              "Phạm vi",
+              "Trong 1 AS (IGP)",
+              "Trong 1 AS (IGP)",
+              "Giữa các AS (EGP)"
+            ],
+            [
+              "Metric",
+              "Số hop (tối đa 15)",
+              "Cost liên kết (băng thông)",
+              "Thuộc tính đường + chính sách"
+            ],
+            [
+              "Giao thức truyền / cổng",
+              "UDP cổng 520",
+              "Trực tiếp trên IP, protocol 89",
+              "TCP cổng 179"
+            ],
+            [
+              "Hội tụ",
+              "Chậm (theo chu kỳ cập nhật)",
+              "Nhanh (LSA flooding + Dijkstra)",
+              "Chậm hơn, theo phiên BGP"
+            ],
+            [
+              "Ưu điểm",
+              "Cấu hình đơn giản, nhẹ",
+              "Hội tụ nhanh, hỗ trợ VLSM/area",
+              "Kiểm soát chính sách toàn Internet"
+            ],
+            [
+              "Nhược điểm",
+              {
+                "text": "Giới hạn 15 hop, hội tụ chậm",
+                "tone": "amber"
+              },
+              {
+                "text": "Cấu hình phức tạp hơn",
+                "tone": "blue"
+              },
+              {
+                "text": "Phức tạp, cần nhiều khái niệm",
+                "tone": "green"
+              }
+            ]
+          ],
+          "caption": "Ghi nhớ nhanh: RIP = UDP 520 · OSPF = IP protocol 89 · BGP = TCP 179."
+        },
+        {
+          "id": "route-sim",
+          "type": "interactive",
+          "kind": "route-sim",
+          "eyebrow": "PHẦN 3 · 4.4.3",
+          "toc": "3. Mô phỏng chọn đường",
+          "title": "Mô phỏng chọn đường ngắn nhất (RIP vs OSPF)",
+          "intro": "Cùng một đồ thị 5 router với các liên kết có **cost** khác nhau (số trên mỗi cạnh). Bấm chuyển giữa **RIP (ít hop nhất)** và **OSPF (tổng cost nhỏ nhất)** để xem hai giao thức chọn đường khác nhau — ít hop chưa chắc đã nhanh nhất!",
+          "source": "r1",
+          "target": "r5",
+          "nodes": [
+            {
+              "id": "r1",
+              "label": "R1",
+              "sub": "Nguồn",
+              "x": 42,
+              "y": 110
+            },
+            {
+              "id": "r2",
+              "label": "R2",
+              "sub": "",
+              "x": 210,
+              "y": 42
+            },
+            {
+              "id": "r3",
+              "label": "R3",
+              "sub": "",
+              "x": 210,
+              "y": 110
+            },
+            {
+              "id": "r4",
+              "label": "R4",
+              "sub": "",
+              "x": 210,
+              "y": 178
+            },
+            {
+              "id": "r5",
+              "label": "R5",
+              "sub": "Đích",
+              "x": 378,
+              "y": 110
+            }
+          ],
+          "edges": [
+            {
+              "a": "r1",
+              "b": "r2",
+              "cost": 4
+            },
+            {
+              "a": "r2",
+              "b": "r5",
+              "cost": 4
+            },
+            {
+              "a": "r1",
+              "b": "r3",
+              "cost": 1
+            },
+            {
+              "a": "r3",
+              "b": "r4",
+              "cost": 1
+            },
+            {
+              "a": "r4",
+              "b": "r5",
+              "cost": 1
+            },
+            {
+              "a": "r2",
+              "b": "r3",
+              "cost": 1
+            }
+          ]
+        },
+        {
+          "id": "dac-trung-rieng",
+          "type": "tabs",
+          "eyebrow": "PHẦN 4 · 4.4.4",
+          "toc": "4. Ghi nhớ nhanh từng giao thức",
+          "title": "Ghi nhớ nhanh đặc trưng từng giao thức",
+          "tabs": [
+            {
+              "id": "tab-rip",
+              "label": "RIP",
+              "paragraph": "**RIP** là giao thức distance-vector cổ điển: router đếm số hop tới đích. Đơn giản nhưng bị giới hạn phạm vi mạng.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Tối đa 15 hop",
+                  "desc": "16 hop được coi là 'vô cực' (không tới được) — mạng đường kính > 15 hop không dùng được RIP."
+                },
+                {
+                  "no": "2",
+                  "title": "UDP cổng 520",
+                  "desc": "Các router gửi bảng khoảng cách định kỳ (mặc định 30 giây) cho router láng giềng."
+                },
+                {
+                  "no": "3",
+                  "title": "Distance-vector",
+                  "desc": "Chỉ biết hàng xóm và khoảng cách ước lượng; tin dần nhau — giải pháp chống vòng lặp là split horizon, poison reverse."
+                },
+                {
+                  "no": "4",
+                  "title": "Hội tụ chậm",
+                  "desc": "Khi mạng đổi có thể mất vài phút để hội tụ — 'count to infinity'."
+                }
+              ],
+              "note": {
+                "title": "Nhớ nhanh RIP",
+                "text": "RIP = **R**ất giới hạn **I**t hop (**15**), chạy trên **U**DP **520**."
+              }
+            },
+            {
+              "id": "tab-ospf",
+              "label": "OSPF",
+              "paragraph": "**OSPF** là giao thức link-state: mọi router trong AS có **cùng bản đồ** (LSDB) về mạng, rồi mỗi router tự chạy **Dijkstra** để tính đường ngắn nhất.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Link-state flooding",
+                  "desc": "Router gửi LSA (trạng thái liên kết) tràn khắp AS để mọi router dựng LSDB giống nhau."
+                },
+                {
+                  "no": "2",
+                  "title": "Dijkstra (SPF)",
+                  "desc": "Từ bản đồ LSDB, thuật toán Dijkstra tìm cây đường ngắn nhất theo tổng **cost** từ router gốc."
+                },
+                {
+                  "no": "3",
+                  "title": "IP protocol 89",
+                  "desc": "OSPF chạy trực tiếp trên gói IP (không dùng TCP/UDP) với số giao thức 89."
+                },
+                {
+                  "no": "4",
+                  "title": "Nhiều area",
+                  "desc": "Chia thành area 0 (backbone) và các area khác để giảm kích thước LSDB, hỗ trợ VLSM."
+                }
+              ],
+              "note": {
+                "title": "Nhớ nhanh OSPF",
+                "text": "OSPF = **O**ver **S**hortest **P**ath **F**irst → link-state + Dijkstra, **IP protocol 89**."
+              }
+            },
+            {
+              "id": "tab-bgp",
+              "label": "BGP",
+              "paragraph": "**BGP** là giao thức path-vector chạy **giữa các AS** trên Internet. BGP không chỉ tìm đường ngắn nhất: nó chọn theo **chính sách** (policy) của từng AS.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Path-vector",
+                  "desc": "Mỗi đường được mô tả bằng danh sách AS đi qua — giúp phát hiện vòng lặp AS và thể hiện chính sách."
+                },
+                {
+                  "no": "2",
+                  "title": "Theo policy",
+                  "desc": "AS có thể ưu tiên nhà cung cấp, tránh AS khác, ưu tiên liên kết peering… trước khi xét đường dài hay ngắn."
+                },
+                {
+                  "no": "3",
+                  "title": "TCP cổng 179",
+                  "desc": "Hai gateway router thiết lập phiên TCP tới nhau rồi trao đổi thông tin đường đi qua phiên đó."
+                },
+                {
+                  "no": "4",
+                  "title": "eBGP & iBGP",
+                  "desc": "eBGP chạy giữa các AS; iBGP phân phối thông tin học được cho các router trong cùng AS."
+                }
+              ],
+              "note": {
+                "title": "Nhớ nhanh BGP",
+                "text": "BGP = **B**etween **G**ateways **P**rotocol → path-vector, theo policy, **TCP 179**."
+              }
+            }
+          ]
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · TỔNG KẾT & LUYỆN TẬP",
+          "toc": "5. Tổng kết & luyện tập",
+          "title": "Tổng kết & Luyện tập",
+          "chips": [
+            "AS",
+            "Intra-AS",
+            "Inter-AS",
+            "RIP",
+            "OSPF",
+            "BGP",
+            "Distance-vector",
+            "Link-state"
+          ],
+          "items": [
+            {
+              "term": "AS",
+              "def": "Autonomous System — nhóm mạng và router cùng một tổ chức quản lý, thống nhất chính sách định tuyến bên trong."
+            },
+            {
+              "term": "Intra-AS",
+              "def": "Định tuyến bên trong một AS bằng giao thức nội bộ như RIP hoặc OSPF."
+            },
+            {
+              "term": "Inter-AS",
+              "def": "Định tuyến giữa các AS với nhau bằng BGP — chọn đường theo chính sách."
+            },
+            {
+              "term": "RIP",
+              "def": "Distance-vector đếm hop: tối đa 15 hop, 16 = vô cực, chạy trên UDP cổng 520, hội tụ chậm."
+            },
+            {
+              "term": "OSPF",
+              "def": "Link-state: flooding LSA để có cùng LSDB rồi chạy Dijkstra theo tổng cost, chạy trên IP protocol 89, hội tụ nhanh."
+            },
+            {
+              "term": "BGP",
+              "def": "Path-vector giữa các AS, chọn đường theo policy; chạy trên TCP cổng 179."
+            },
+            {
+              "term": "Distance-vector",
+              "def": "Thuật toán chỉ trao đổi bảng khoảng cách với láng giềng (RIP); ngược lại là link-state (OSPF)."
+            },
+            {
+              "term": "Link-state",
+              "def": "Mọi router được lan truyền trạng thái liên kết (LSA flooding) để có bản đồ đầy đủ về AS rồi tự chạy Dijkstra."
+            }
+          ],
+          "practice": []
+        }
+      ],
+      "heroSub": "Định tuyến chọn đường đi cho gói tin giữa các mạng. Bạn phân biệt intra-AS (RIP, OSPF) với inter-AS (BGP), so sánh ba giao thức và mô phỏng để thấy vì sao đường ít hop chưa chắc đã nhanh nhất khi OSPF tối ưu tổng chi phí.",
+      "typeLabel": "Lý thuyết chuyên sâu",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 4",
+      "practiceIds": [
+        "e1",
+        "e2",
+        "e3",
+        "e4"
+      ],
+      "quiz": [
+        {
+          "q": "Giao thức nào được dùng để trao đổi thông tin định tuyến giữa các AS (Inter-AS)?",
+          "options": [
+            "RIP",
+            "OSPF",
+            "ARP",
+            "BGP"
+          ],
+          "answer": 3,
+          "explain": "BGP (Border Gateway Protocol) là giao thức định tuyến giữa các AS; RIP và OSPF là giao thức intra-AS."
+        },
+        {
+          "q": "RIP giới hạn đường đi tối đa bao nhiêu hop và chạy trên giao thức/cổng nào?",
+          "options": [
+            "Tối đa 15 hop (16 = không tới được), chạy trên UDP cổng 520",
+            "Không giới hạn hop, chạy trên TCP cổng 179",
+            "Tối đa 255 hop, chạy trên IP protocol 89",
+            "Tối đa 15 hop, chạy trên TCP cổng 520"
+          ],
+          "answer": 0,
+          "explain": "RIP đếm hop tối đa 15; 16 hop coi như vô cực. RIP dùng UDP cổng 520 để trao đổi bảng khoảng cách."
+        },
+        {
+          "q": "OSPF thuộc loại giao thức định tuyến nào?",
+          "options": [
+            "Distance-vector — chỉ trao đổi bảng khoảng cách với router láng giềng",
+            "Link-state — lan truyền trạng thái liên kết rồi chạy Dijkstra",
+            "Path-vector — chọn đường theo chính sách tổ chức",
+            "Vector khoảng cách dùng TCP cổng 179"
+          ],
+          "answer": 1,
+          "explain": "OSPF là link-state: LSA flooding để mọi router có LSDB chung, rồi chạy Dijkstra (SPF) theo tổng cost."
+        },
+        {
+          "q": "Trong đồ thị bài học, RIP chọn R1→R2→R5 còn OSPF chọn R1→R3→R4→R5. Vì sao kết quả khác nhau?",
+          "options": [
+            "OSPF luôn ưu tiên đường nhiều hop nhất",
+            "RIP tính tổng cost còn OSPF chỉ đếm hop",
+            "RIP chỉ đếm hop (2 < 3) còn OSPF tối ưu tổng cost (3 < 8)",
+            "OSPF không sử dụng được liên kết R1–R2"
+          ],
+          "answer": 2,
+          "explain": "RIP chọn đường ít hop: R1–R2–R5 = 2 hop dù tổng cost 8. OSPF tối ưu tổng cost: R1–R3–R4–R5 = 3 hop, cost 3 → nhanh hơn."
+        },
+        {
+          "q": "Đặc điểm nào đúng với BGP?",
+          "options": [
+            "Là giao thức link-state chạy trên IP protocol 89",
+            "Dùng thuật toán Dijkstra trong phạm vi một AS",
+            "Chỉ đếm hop, tối đa 15 hop là vô cực",
+            "Là path-vector giữa các AS, chạy trên TCP cổng 179 và chọn đường theo policy"
+          ],
+          "answer": 3,
+          "explain": "BGP là giao thức path-vector định tuyến giữa các AS, trao đổi qua TCP 179 và chọn đường theo chính sách của từng AS."
         }
       ]
     },
@@ -7228,10 +9049,449 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "Luyện tính địa chỉ mạng, broadcast, số host từ địa chỉ IP và tiền tố.\n• Nhập IP và mask (vd. 192.168.10.7 /26).\n• Xem kết quả, giải thích từng bước và nộp bài."
+          "id": "chinh-phuc-subnet",
+          "type": "tabs",
+          "eyebrow": "PHẦN 1 · 4.5.1",
+          "toc": "1. Chiến lược & lỗi hay gặp",
+          "title": "Hướng dẫn & Chiến lược tránh sai khi chia subnet",
+          "tabs": [
+            {
+              "id": "meo-block-size",
+              "label": "Mẹo tìm bội số block size trong 10 giây",
+              "paragraph": "Với mọi đề /24 → /30, chỉ cần tìm **bước nhảy (block size)** rồi xác định IP thuộc khối bội số nào. Đây là cách giải nhanh và ít sai nhất.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Bước 1 — Lấy 256 trừ mask",
+                  "desc": "Bước nhảy = 256 − giá trị octet quyết định của mask. Ví dụ /26 → 256 − 192 = 64; /25 → 256 − 128 = 128."
+                },
+                {
+                  "no": "2",
+                  "title": "Bước 2 — Liệt kê bội số nhanh",
+                  "desc": "Viết nhanh các mốc: 0, 64, 128, 192, 256 (hoặc 0, 16, 32, 48… với bước 16). Octet của IP nằm giữa mốc nào thì đó là khối của nó."
+                },
+                {
+                  "no": "3",
+                  "title": "Bước 3 — Đọc 3 thông số",
+                  "desc": "Đầu khối = Network, cuối khối = Broadcast; First Host = Network + 1; Last Host = Broadcast − 1. Host = 2^{h} − 2."
+                },
+                {
+                  "no": "4",
+                  "title": "Bước 4 — Kiểm tra ngược",
+                  "desc": "Thử cộng lại: Network + bước nhảy − 1 phải bằng Broadcast; số IP trong khối phải bằng 2^{32 − prefix}."
+                }
+              ],
+              "note": {
+                "title": "Ví dụ 10 giây — 10.0.5.77/26",
+                "text": "/26 → mask octet 4 = 192 → bước nhảy 64. Mốc gần nhất: 64–127. 77 nằm trong 64–127 → Network 10.0.5.64, Broadcast 10.0.5.127, Host 2^{6} − 2 = 62.",
+                "columns": [
+                  {
+                    "title": "Bước nhảy hay gặp",
+                    "steps": [
+                      "/24 → 256 · /25 → 128",
+                      "/26 → 64 · /27 → 32",
+                      "/28 → 16 · /29 → 8 · /30 → 4"
+                    ]
+                  },
+                  {
+                    "title": "Quy tắc chọn octet",
+                    "steps": [
+                      "Octet quyết định = octet chứa bit cuối của mask",
+                      "/25 → /30: octet 4",
+                      "/17 → /24: octet 3 (bước nhảy 128 → 2)"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "loi-hay-gap",
+              "label": "3 lỗi sinh viên hay mắc",
+              "paragraph": "Ba lỗi dưới đây chiếm phần lớn điểm mất khi làm bài subnet. Xem xong nhớ tự kiểm trước khi nộp.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Lỗi 1 — Lẫn bước nhảy với tổng IP",
+                  "desc": "Bước nhảy = số IP mỗi khối (2^{h}) chứ không phải số host khả dụng. Với /26: bước nhảy 64 nhưng host = 62 (trừ network + broadcast)."
+                },
+                {
+                  "no": "2",
+                  "title": "Lỗi 2 — Quên trừ 2 hoặc trừ nhầm /31, /32",
+                  "desc": "Host khả dụng = 2^{h} − 2 với /0…/30; còn /31 → 2 host (RFC 3021), /32 → 1 host."
+                },
+                {
+                  "no": "3",
+                  "title": "Lỗi 3 — Sai octet khi prefix không tròn /24",
+                  "desc": "Với /20, octet quyết định là octet 3 (mask 240, bước 16) chứ không phải octet 4. Đừng chỉ nhìn octet cuối!"
+                },
+                {
+                  "no": "4",
+                  "title": "Cách tránh",
+                  "desc": "Luôn viết mask nhị phân thay vì nhẩm miệng, sau đó thử lại bằng phép AND IP với mask cho Network."
+                }
+              ],
+              "note": {
+                "title": "Bảng tự kiểm 3 giây",
+                "text": "Network + Broadcast phải là hai đầu của khối bội số bước nhảy. Nếu Network không phải bội số bước nhảy → bạn tính sai.",
+                "columns": [
+                  {
+                    "title": "Sai thường gặp",
+                    "steps": [
+                      "Bước nhảy 64 nhưng Network .70 → sai",
+                      "Host = 64 cho /26 → sai (đúng 62)",
+                      "Quên octet 3 khi /20 → sai"
+                    ]
+                  },
+                  {
+                    "title": "Tự kiểm",
+                    "steps": [
+                      "Network là bội số của bước nhảy",
+                      "Broadcast = Network + bước nhảy − 1",
+                      "Host = 2^{32 − prefix} − 2"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "subnet-quiz",
+          "type": "interactive",
+          "kind": "subnet-quiz",
+          "eyebrow": "PHẦN 2 · 4.5.2",
+          "toc": "2. Luyện nhanh 4 đề e1–e4",
+          "title": "Luyện nhanh 4 dạng đề đang có (e1–e4)",
+          "intro": "Mỗi thẻ là một đề bài thật trên hệ thống. Tự điền **Network**, **Broadcast**, **Host khả dụng** rồi bấm **Kiểm tra** — đáp án và lời giải từng bước chỉ hiện sau khi bạn kiểm tra.",
+          "problems": [
+            {
+              "id": "e1",
+              "label": "e1 · /24",
+              "question": "Cho địa chỉ 192.168.1.10/24. Tính Network, Broadcast và số Host khả dụng.",
+              "ip": "192.168.1.10",
+              "prefix": 24,
+              "network": "192.168.1.0",
+              "broadcast": "192.168.1.255",
+              "hosts": 254,
+              "steps": [
+                "**Bước 1:** /24 → mask 255.255.255.0; octet quyết định là octet 4: 256 − 0 = **256** (cả octet là phần host).",
+                "**Bước 2:** 192.168.1.10 thuộc khối 192.168.1.0 – 192.168.1.255 → **Network 192.168.1.0**, **Broadcast 192.168.1.255**.",
+                "**Bước 3:** Tổng IP = 2^{8} = 256 → Host khả dụng = 256 − 2 = **254** (first host .1, last host .254)."
+              ]
+            },
+            {
+              "id": "e2",
+              "label": "e2 · /26",
+              "question": "Cho địa chỉ 10.0.5.77/26. Tính Network, Broadcast và số Host khả dụng.",
+              "ip": "10.0.5.77",
+              "prefix": 26,
+              "network": "10.0.5.64",
+              "broadcast": "10.0.5.127",
+              "hosts": 62,
+              "steps": [
+                "**Bước 1:** /26 → mask 255.255.255.192; bước nhảy = 256 − 192 = **64**.",
+                "**Bước 2:** 77 nằm trong khối 64–127 → **Network 10.0.5.64**, **Broadcast 10.0.5.127**.",
+                "**Bước 3:** Tổng IP = 2^{6} = 64 → Host khả dụng = 64 − 2 = **62** (first host .65, last host .126)."
+              ]
+            },
+            {
+              "id": "e3",
+              "label": "e3 · /20",
+              "question": "Cho địa chỉ 172.16.34.200/20. Tính Network, Broadcast và số Host khả dụng.",
+              "ip": "172.16.34.200",
+              "prefix": 20,
+              "network": "172.16.32.0",
+              "broadcast": "172.16.47.255",
+              "hosts": 4094,
+              "steps": [
+                "**Bước 1:** /20 → mask 255.255.240.0; octet quyết định là octet 3: bước nhảy = 256 − 240 = **16**.",
+                "**Bước 2:** 34 nằm trong khối 32–47 (bội số của 16) → **Network 172.16.32.0**, **Broadcast 172.16.47.255**.",
+                "**Bước 3:** Tổng IP = 2^{12} = 4.096 → Host khả dụng = 4.096 − 2 = **4.094**."
+              ]
+            },
+            {
+              "id": "e4",
+              "label": "e4 · /25",
+              "question": "Cho địa chỉ 192.168.10.130/25. Tính Network, Broadcast và số Host khả dụng.",
+              "ip": "192.168.10.130",
+              "prefix": 25,
+              "network": "192.168.10.128",
+              "broadcast": "192.168.10.255",
+              "hosts": 126,
+              "steps": [
+                "**Bước 1:** /25 → mask 255.255.255.128; bước nhảy = 256 − 128 = **128**.",
+                "**Bước 2:** 130 nằm trong khối 128–255 → **Network 192.168.10.128**, **Broadcast 192.168.10.255**.",
+                "**Bước 3:** Tổng IP = 2^{7} = 128 → Host khả dụng = 128 − 2 = **126** (first host .129, last host .254)."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tong-hop-bai-tap",
+          "type": "table",
+          "eyebrow": "PHẦN 3 · 4.5.3",
+          "toc": "3. Bảng tổng hợp 4 bài tập",
+          "title": "Bảng tổng hợp 4 bài tập nộp trên hệ thống",
+          "intro": "Bốn bài tập subnet đang mở (e1–e4) — xem nhanh prefix, subnet mask, bước nhảy và số host để đối chiếu trước khi nộp bài trên hệ thống.",
+          "columns": [
+            "Bài tập",
+            "Prefix",
+            "Subnet Mask",
+            "Bước nhảy",
+            "Tổng IP",
+            "Host khả dụng"
+          ],
+          "rows": [
+            [
+              "e1 · 192.168.1.10/24",
+              "/24",
+              "255.255.255.0",
+              "256",
+              "256",
+              "254"
+            ],
+            [
+              "e2 · 10.0.5.77/26",
+              "/26",
+              "255.255.255.192",
+              "64",
+              "64",
+              "62"
+            ],
+            [
+              "e3 · 172.16.34.200/20",
+              "/20",
+              "255.255.240.0",
+              "16",
+              "4.096",
+              "4.094"
+            ],
+            [
+              "e4 · 192.168.10.130/25",
+              "/25",
+              "255.255.255.128",
+              "128",
+              "128",
+              "126"
+            ]
+          ],
+          "caption": "Chỉ bốn bài tập đang active (e1–e4). Mỗi bài nộp trên công cụ network-calculation.html với `?id=e1` … `?id=e4`."
+        },
+        {
+          "id": "cong-cu-subnet",
+          "type": "tabs",
+          "eyebrow": "PHẦN 4 · 4.5.4",
+          "toc": "4. Mở công cụ tính toán Subnet",
+          "title": "Liên kết mở công cụ tính toán Subnet",
+          "tabs": [
+            {
+              "id": "mo-bai-tap",
+              "label": "Bài tập e1–e4",
+              "paragraph": "Mở trực tiếp từng bài tập subnet trên công cụ của NetWiz để xem đề, tính và nộp bài:",
+              "links": [
+                {
+                  "title": "e1 — Subnet cơ bản /24 (192.168.1.10/24)",
+                  "href": "network-calculation.html?id=e1",
+                  "hint": "Tính địa chỉ mạng, broadcast, số host cho đề /24"
+                },
+                {
+                  "title": "e2 — Subnet /26 (10.0.5.77/26)",
+                  "href": "network-calculation.html?id=e2",
+                  "hint": "Tính địa chỉ mạng, broadcast, số host cho đề /26"
+                },
+                {
+                  "title": "e3 — Subnet /20 (172.16.34.200/20)",
+                  "href": "network-calculation.html?id=e3",
+                  "hint": "Tính địa chỉ mạng, broadcast, số host cho đề /20"
+                },
+                {
+                  "title": "e4 — Subnet /25 (192.168.10.130/25)",
+                  "href": "network-calculation.html?id=e4",
+                  "hint": "Tính địa chỉ mạng, broadcast, số host cho đề /25"
+                }
+              ],
+              "note": {
+                "title": "Thứ tự nên làm",
+                "text": "Làm e1 (/24) trước để quen quy trình, sau đó e2 (/26) và e4 (/25) cùng dùng bước nhảy ở octet 4, cuối cùng thử sức e3 (/20) với octet quyết định là octet 3.",
+                "columns": [
+                  {
+                    "title": "Dễ → khó",
+                    "steps": [
+                      "e1: /24 — bước nhảy 256",
+                      "e2, e4: /26, /25 — bước nhảy 64, 128",
+                      "e3: /20 — chú ý octet 3"
+                    ]
+                  },
+                  {
+                    "title": "Mẹo nộp bài",
+                    "steps": [
+                      "Nộp đủ 4 phần: Network, Broadcast, Host, dải host",
+                      "Kiểm tra ngược Network là bội số bước nhảy",
+                      "Mở bằng ?id=e… để làm đúng đề"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "cong-cu-trong",
+              "label": "Công cụ tính subnet",
+              "paragraph": "Bạn muốn tự nhập địa chỉ bất kỳ để luyện thêm? Mở công cụ tính toán subnet của NetWiz — nhập IP và prefix để xem Network, Broadcast, dải host và giải thích từng bước:",
+              "links": [
+                {
+                  "title": "Máy tính Subnet — mở công cụ (không kèm đề)",
+                  "href": "network-calculation.html",
+                  "hint": "Nhập IP + prefix bất kỳ, xem kết quả và cách giải"
+                }
+              ],
+              "note": {
+                "title": "Dùng công cụ để tự kiểm",
+                "text": "Sau khi tính tay, nhập lại địa chỉ vào công cụ để đối chiếu. Nếu kết quả lệch, quay lại **bước nhảy** và **octet quyết định** để tìm lỗi.",
+                "columns": [
+                  {
+                    "title": "Khi tự luyện",
+                    "steps": [
+                      "Đặt lại đề trống rồi tự tính tay",
+                      "Mở công cụ nhập IP + prefix",
+                      "So sánh với kết quả của bạn"
+                    ]
+                  },
+                  {
+                    "title": "Trước khi nộp",
+                    "steps": [
+                      "Kiểm tra dải host First/Last",
+                      "Kiểm tra số host 2^{h} − 2",
+                      "Kiểm tra prefix đúng đề"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · KIỂM TRA NHANH CUỐI CHƯƠNG",
+          "toc": "5. Tổng kết nhanh cuối chương",
+          "title": "Tổng kết nhanh Chương 4 & luyện tập",
+          "chips": [
+            "CIDR",
+            "Subnetting",
+            "Bước nhảy",
+            "IP AND Mask",
+            "NAT/PAT",
+            "ICMP",
+            "RIP/OSPF",
+            "BGP"
+          ],
+          "items": [
+            {
+              "term": "CIDR",
+              "def": "Ký hiệu /n cho biết n bit đầu là phần mạng; 32 − n bit còn lại là phần host."
+            },
+            {
+              "term": "Subnetting",
+              "def": "Mượn bit host để chia mạng lớn thành các mạng con; số subnet = 2^{n} với n bit mượn."
+            },
+            {
+              "term": "Bước nhảy",
+              "def": "256 − giá trị octet quyết định của mask; IP thuộc khối bội số của bước nhảy nào thì Network là đầu khối đó."
+            },
+            {
+              "term": "IP AND Mask",
+              "def": "Phép AND từng bit IP với subnet mask cho ra địa chỉ mạng (Network)."
+            },
+            {
+              "term": "NAT/PAT",
+              "def": "Router biên đổi IP (và cổng) nguồn khi gói ra ngoài, dùng cổng để nhiều máy LAN chia sẻ một IP công cộng."
+            },
+            {
+              "term": "ICMP",
+              "def": "Giao thức báo lỗi và chẩn đoán: Echo (ping), Time Exceeded (traceroute), Destination Unreachable."
+            },
+            {
+              "term": "RIP/OSPF",
+              "def": "Giao thức intra-AS: RIP distance-vector đếm hop (UDP 520), OSPF link-state + Dijkstra (IP protocol 89)."
+            },
+            {
+              "term": "BGP",
+              "def": "Giao thức inter-AS path-vector chọn đường theo policy, chạy trên TCP cổng 179."
+            }
+          ],
+          "practice": [
+            {
+              "title": "Máy tính Subnet — mở công cụ",
+              "href": "network-calculation.html",
+              "hint": "Nhập IP + prefix bất kỳ để luyện thêm"
+            }
+          ]
+        }
+      ],
+      "heroSub": "Thực hành Chương 4: luyện nhanh 4 dạng đề subnet e1–e4 (tự điền Network, Broadcast, Host khả dụng rồi kiểm tra), tra bảng tổng hợp và mở công cụ tính toán subnet trên NetWiz.",
+      "typeLabel": "Thực hành",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 4",
+      "practiceIds": [
+        "e1",
+        "e2",
+        "e3",
+        "e4"
+      ],
+      "quiz": [
+        {
+          "q": "Cho địa chỉ 192.168.10.130/25. Số host khả dụng của mạng là bao nhiêu?",
+          "options": [
+            "126",
+            "128",
+            "254",
+            "62"
+          ],
+          "answer": 0,
+          "explain": "/25 còn h = 32 − 25 = 7 bit host → 2^{7} − 2 = 128 − 2 = 126 host khả dụng."
+        },
+        {
+          "q": "Cho địa chỉ 192.168.10.130/25. Địa chỉ broadcast là:",
+          "options": [
+            "192.168.10.127",
+            "192.168.10.255",
+            "192.168.10.128",
+            "192.168.10.254"
+          ],
+          "answer": 1,
+          "explain": "/25 → bước nhảy 128; .130 thuộc khối 128–255 nên Broadcast = 192.168.10.255, Network = 192.168.10.128."
+        },
+        {
+          "q": "Một mạng cần tối thiểu 50 host khả dụng. Prefix nào là tiết kiệm địa chỉ nhất?",
+          "options": [
+            "/24 (254 host)",
+            "/25 (126 host)",
+            "/26 (62 host)",
+            "/27 (30 host)"
+          ],
+          "answer": 2,
+          "explain": "/27 chỉ có 2^{5} − 2 = 30 host < 50 (không đủ). /26 có 2^{6} − 2 = 62 host ≥ 50 — tiết kiệm nhất."
+        },
+        {
+          "q": "VLSM chia dải 192.168.1.0/24 cho phòng ban cần 100 host đầu tiên. Mạng con cấp cho phòng đó là:",
+          "options": [
+            "192.168.1.64/25",
+            "192.168.1.128/26",
+            "192.168.1.192/27",
+            "192.168.1.0/25"
+          ],
+          "answer": 3,
+          "explain": "100 host cần h ≥ 7 (2^{7} − 2 = 126) → prefix /25. Cấp liên tiếp từ đầu dải: 192.168.1.0/25 (dải .0 – .127)."
+        },
+        {
+          "q": "Gói tin gửi từ máy LAN ra Internet đi qua router NAT. Trường nào bị thay đổi?",
+          "options": [
+            "IP nguồn (và cổng nguồn) đổi thành địa chỉ và cổng công cộng của router",
+            "IP đích đổi thành địa chỉ công cộng của router NAT",
+            "TTL tăng thêm 1 trước khi ra ngoài Internet",
+            "Địa chỉ MAC đích đổi thành IP nguồn của máy"
+          ],
+          "answer": 0,
+          "explain": "NAT/PAT thay IP nguồn (và cổng nguồn) bằng IP:port công cộng của router, ghi vào bảng NAT để dịch ngược gói phản hồi."
         }
       ]
     },

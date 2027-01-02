@@ -1538,4 +1538,116 @@
     if (dirs.length) render();
   }
   B.interactive["encap-sim"] = buildEncapSim;
+
+  /* ---------- 4.1.2 IPv4/CIDR analyzer ---------- */
+  function buildIpCidrLab(stage, block) {
+    var pfx = prefix(block), defaults = block.defaults || { ip: "192.168.1.10", prefix: 24 }, presets = block.presets || [];
+    var box = mk("div", "ls-lab ls-iplab");
+    box.innerHTML = '<div class="ls-lab__presets"><span>Ví dụ nhanh:</span>' + presets.map(function (p, i) { return '<button type="button" class="ls-lab__preset" data-preset="' + i + '">' + esc(p.label) + '</button>'; }).join("") + '</div>' +
+      '<div class="ls-lab__grid ls-lab__grid--3"><label class="ls-calc__field">Địa chỉ IPv4<input id="' + pfx + 'ip" type="text" value="' + esc(defaults.ip) + '" inputmode="decimal" autocomplete="off" spellcheck="false"></label><label class="ls-calc__field">Prefix CIDR<input id="' + pfx + 'prefix" type="number" min="0" max="32" value="' + defaults.prefix + '"></label><button type="button" class="ls-btn-soft ls-iplab__apply" id="' + pfx + 'apply">Phân tích địa chỉ</button></div>' +
+      '<div class="ls-iplab__status" id="' + pfx + 'status" aria-live="polite"></div><div class="ls-iplab__bits" id="' + pfx + 'bits"></div>' +
+      '<div class="ls-results"><div class="ls-result ls-result--packet"><h5>Subnet Mask thập phân</h5><b class="ls-result__big" id="' + pfx + 'mask"></b><p id="' + pfx + 'mask-b"></p></div><div class="ls-result ls-result--circuit"><h5>Phân loại địa chỉ</h5><b class="ls-result__big" id="' + pfx + 'class"></b><p id="' + pfx + 'private"></p></div></div>';
+    stage.appendChild(box);
+    var $ = function (s) { return box.querySelector("#" + pfx + s); };
+    function parseIp(v) { var a = String(v || "").trim().split("."); if (a.length !== 4 || a.some(function (x) { return !/^\d+$/.test(x) || +x < 0 || +x > 255; })) return null; return a.map(Number); }
+    function bits(n, len) { var s = Number(n).toString(2); return "0".repeat(len - s.length) + s; }
+    function maskFor(n) { return [0, 1, 2, 3].map(function (i) { var r = n - i * 8; return r >= 8 ? 255 : r <= 0 ? 0 : 256 - Math.pow(2, 8 - r); }); }
+    function renderBits(ip, mask, n) {
+      var wrap = $("bits"); wrap.textContent = "";
+      var legend = mk("div", "ls-iplab__legend"); legend.innerHTML = '<span class="is-net">Phần mạng (' + n + ' bit)</span><span class="is-host">Phần host (' + (32 - n) + ' bit)</span>'; wrap.appendChild(legend);
+      [["IPv4", ip], ["Mask", mask]].forEach(function (row) {
+        var line = mk("div", "ls-iplab__bitrow"); line.appendChild(mk("b", "", row[0]));
+        row[1].forEach(function (oct, oi) { var group = mk("span", "ls-iplab__octet"); bits(oct, 8).split("").forEach(function (bit, bi) { var at = oi * 8 + bi; var s = mk("i", at < n ? "is-net" : "is-host", bit); group.appendChild(s); }); line.appendChild(group); if (oi < 3) line.appendChild(mk("em", "", ".")); });
+        wrap.appendChild(line);
+      });
+      var net = ip.map(function (v, i) { return v & mask[i]; });
+      var line = mk("div", "ls-iplab__bitrow is-network"); line.appendChild(mk("b", "", "AND")).appendChild(document.createTextNode(" ")); net.forEach(function (oct, oi) { var group = mk("span", "ls-iplab__octet"); bits(oct, 8).split("").forEach(function (bit, bi) { group.appendChild(mk("i", oi * 8 + bi < n ? "is-net" : "is-host", bit)); }); line.appendChild(group); if (oi < 3) line.appendChild(mk("em", "", ".")); }); wrap.appendChild(line);
+    }
+    function analyze() {
+      var ip = parseIp($("ip").value), n = +$("prefix").value;
+      if (!ip || !Number.isInteger(n) || n < 0 || n > 32) { $("status").textContent = "Hãy nhập IPv4 gồm 4 octet (0–255) và prefix từ /0 đến /32."; $("bits").textContent = ""; $("mask").textContent = "—"; $("mask-b").textContent = ""; $("class").textContent = "—"; $("private").textContent = ""; return; }
+      var mask = maskFor(n), first = ip[0], cls = first < 128 ? "Lớp A" : first < 192 ? "Lớp B" : first < 224 ? "Lớp C" : first < 240 ? "Lớp D (multicast)" : "Lớp E";
+      var privateName = ip[0] === 10 ? "Private RFC 1918 · 10.0.0.0/8" : ip[0] === 172 && ip[1] >= 16 && ip[1] <= 31 ? "Private RFC 1918 · 172.16.0.0/12" : ip[0] === 192 && ip[1] === 168 ? "Private RFC 1918 · 192.168.0.0/16" : ip[0] === 127 ? "Loopback · 127.0.0.0/8 (không phải RFC 1918)" : "Địa chỉ công cộng hoặc phạm vi đặc biệt";
+      $("status").textContent = "Phân tích " + ip.join(".") + "/" + n + " — " + n + " bit mạng, " + (32 - n) + " bit host.";
+      renderBits(ip, mask, n); $("mask").textContent = mask.join("."); $("mask-b").textContent = mask.map(function (x) { return bits(x, 8); }).join("."); $("class").textContent = cls; $("private").textContent = privateName;
+    }
+    $("apply").onclick = analyze; [$("ip"), $("prefix")].forEach(function (el) { el.addEventListener("keydown", function (e) { if (e.key === "Enter") analyze(); }); });
+    box.querySelectorAll(".ls-lab__preset").forEach(function (b) { b.onclick = function () { var p = presets[+b.dataset.preset]; if (p) { $("ip").value = p.ip; $("prefix").value = p.prefix; analyze(); } }; }); analyze();
+  }
+  B.interactive["ip-cidr-lab"] = buildIpCidrLab;
+
+  /* ---------- 4.2.2 subnet calculator ---------- */
+  function buildSubnetCalc(stage, block) {
+    var pfx = prefix(block), defaults = block.defaults || { ip: "192.168.1.10", prefix: 24 }, presets = block.presets || [];
+    var box = mk("div", "ls-lab ls-subnet");
+    box.innerHTML = '<div class="ls-lab__presets"><span>Đề mẫu:</span>' + presets.map(function (p, i) { return '<button type="button" class="ls-lab__preset" data-preset="' + i + '">' + esc(p.label) + '</button>'; }).join("") + '</div>' +
+      '<div class="ls-lab__grid ls-lab__grid--3"><label class="ls-calc__field">Địa chỉ IPv4<input id="' + pfx + 'ip" type="text" value="' + esc(defaults.ip) + '" inputmode="decimal" autocomplete="off"></label><label class="ls-calc__field">Prefix CIDR<input id="' + pfx + 'prefix" type="number" min="0" max="32" value="' + defaults.prefix + '"></label><button type="button" class="ls-btn-soft ls-subnet__apply" id="' + pfx + 'apply">Tính subnet</button></div>' +
+      '<p class="ls-prob__note" id="' + pfx + 'status" aria-live="polite"></p><div class="ls-subnet__and" id="' + pfx + 'and"></div><ul class="ls-subnet__outs" id="' + pfx + 'outs"></ul><button type="button" class="ls-btn-soft" id="' + pfx + 'toggle" aria-expanded="false">Hiện lời giải từng bước</button><ol class="ls-sum" id="' + pfx + 'steps" hidden></ol>';
+    stage.appendChild(box);
+    var $ = function (s) { return box.querySelector("#" + pfx + s); };
+    function parseIp(v) { var a = String(v || "").trim().split("."); if (a.length !== 4 || a.some(function (x) { return !/^\d+$/.test(x) || +x < 0 || +x > 255; })) return null; return a.map(Number); }
+    function maskFor(n) { return [0, 1, 2, 3].map(function (i) { var r = n - i * 8; return r >= 8 ? 255 : r <= 0 ? 0 : 256 - Math.pow(2, 8 - r); }); }
+    function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+    function addr(n) { return [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join("."); }
+    function uint(a) { return (((a[0] << 24) >>> 0) + (a[1] << 16) + (a[2] << 8) + a[3]) >>> 0; }
+    function bits(n) { var s = n.toString(2); return "0".repeat(8 - s.length) + s; }
+    function calc() {
+      var ip = parseIp($("ip").value), n = +$("prefix").value;
+      if (!ip || !Number.isInteger(n) || n < 0 || n > 32) { $("status").textContent = "Hãy nhập IPv4 hợp lệ và prefix từ /0 đến /32."; $("and").textContent = ""; $("outs").textContent = ""; $("steps").textContent = ""; return; }
+      var mask = maskFor(n), ipN = uint(ip), maskN = uint(mask), netN = (ipN & maskN) >>> 0, total = Math.pow(2, 32 - n), bcN = (netN + total - 1) >>> 0, hosts = n === 31 ? 2 : n === 32 ? 1 : Math.max(0, total - 2), firstN = n >= 31 ? netN : (netN + 1) >>> 0, lastN = n >= 31 ? bcN : (bcN - 1) >>> 0;
+      var idx = mask.findIndex(function (x) { return x !== 255; }); if (idx < 0) idx = 3; var step = 256 - mask[idx];
+      $("status").textContent = "Đã tính " + ip.join(".") + "/" + n + "." + (n === 31 ? " /31 dùng 2 địa chỉ theo RFC 3021." : n === 32 ? " /32 đại diện một host duy nhất." : "");
+      var and = $("and"); and.textContent = ""; [["IP", ip], ["Mask", mask], ["AND", [netN >>> 24, (netN >>> 16) & 255, (netN >>> 8) & 255, netN & 255]]].forEach(function (row) { var line = mk("div", "ls-subnet__and-row"); line.appendChild(mk("b", "", row[0])); row[1].forEach(function (o, i) { line.appendChild(mk("span", "", bits(o))); if (i < 3) line.appendChild(mk("em", "", ".")); }); and.appendChild(line); });
+      var outs = [["Network", addr(netN)], ["First Host", addr(firstN)], ["Last Host", addr(lastN)], ["Broadcast", addr(bcN)], ["Tổng IP", fmt(total)], ["Host khả dụng", fmt(hosts)], ["Bước nhảy (block size)", fmt(step) + " tại octet " + (idx + 1)]]; $("outs").textContent = ""; outs.forEach(function (r) { var li = mk("li", ""); li.appendChild(mk("small", "", r[0])); li.appendChild(mk("b", "", r[1])); $("outs").appendChild(li); });
+      var steps = ["**Bước 1:** /" + n + " → subnet mask " + mask.join(".") + ".", "**Bước 2:** Octet quyết định là octet " + (idx + 1) + "; bước nhảy = 256 − " + mask[idx] + " = **" + step + "**.", "**Bước 3:** IP rơi vào khối " + addr(netN) + " → " + addr(bcN) + "; Network giữ bit mạng, Broadcast đặt toàn bộ bit host = 1.", "**Bước 4:** Tổng IP = 2^{" + (32 - n) + "} = " + fmt(total) + "; Host khả dụng = " + (n === 31 ? "2 theo RFC 3021" : n === 32 ? "1" : fmt(total) + " − 2 = " + fmt(hosts)) + "."]; $("steps").textContent = ""; steps.forEach(function (x) { var li = mk("li"); B.appendRich(li, x); $("steps").appendChild(li); });
+    }
+    $("apply").onclick = calc; [$("ip"), $("prefix")].forEach(function (el) { el.addEventListener("keydown", function (e) { if (e.key === "Enter") calc(); }); });
+    $("toggle").onclick = function () { var on = $("steps").hidden; $("steps").hidden = !on; $("toggle").setAttribute("aria-expanded", String(on)); $("toggle").textContent = on ? "Ẩn lời giải từng bước" : "Hiện lời giải từng bước"; };
+    box.querySelectorAll(".ls-lab__preset").forEach(function (b) { b.onclick = function () { var p = presets[+b.dataset.preset]; if (p) { $("ip").value = p.ip; $("prefix").value = p.prefix; calc(); } }; }); calc();
+  }
+  B.interactive["subnet-calc"] = buildSubnetCalc;
+
+  /* ---------- 4.3.2 NAT/PAT simulator ---------- */
+  function buildNatSim(stage, block) {
+    var pfx = prefix(block), hosts = block.hosts || [], server = block.server || { ip: "203.0.113.80", port: 80, label: "Web server" }, wan = block.wanIp || "203.0.113.5", nextPort = block.portStart || 40001, entries = [], active = null;
+    var box = mk("div", "ls-nat");
+    box.innerHTML = '<div class="ls-nat__scene"><div class="ls-nat__lan"><strong>LAN riêng</strong><div class="ls-nat__hosts"></div></div><div class="ls-nat__router"><b>NAT/PAT Router</b><span>' + esc(wan) + '</span><small>Bảng dịch theo cổng</small></div><div class="ls-nat__server"><strong>Internet</strong><span>' + esc(server.ip + ":" + server.port) + '</span><small>' + esc(server.label) + '</small></div></div><div class="ls-nat__view" id="' + pfx + 'view" aria-live="polite"></div><div class="ls-nat__tablewrap"><table class="ls-table ls-nat__table"><thead><tr><th>Máy nội bộ</th><th>IP:Port sau NAT</th><th>Đích</th><th>Phản hồi</th></tr></thead><tbody id="' + pfx + 'rows"></tbody></table></div><button type="button" class="ls-btn-soft" id="' + pfx + 'reset">↺ Đặt lại mô phỏng</button><div id="' + pfx + 'panel"></div>';
+    stage.appendChild(box);
+    var $ = function (s) { return box.querySelector("#" + pfx + s); }, panel = $("panel");
+    function showText(title, text) { panel.textContent = ""; var h = mk("h3", "", title); panel.appendChild(h); panel.appendChild(B.para(text)); }
+    function render() {
+      var hostBox = box.querySelector(".ls-nat__hosts"); hostBox.textContent = ""; hosts.forEach(function (h) { var b = mk("button", "ls-nat__host" + (active === h.id ? " is-active" : "")); b.type = "button"; b.dataset.host = h.id; b.appendChild(mk("b", "", h.label)); b.appendChild(mk("span", "", "Gửi gói →")); b.onclick = function () { send(h.id); }; hostBox.appendChild(b); });
+      var rows = $("rows"); rows.textContent = ""; if (!entries.length) { var empty = document.createElement("tr"); empty.innerHTML = '<td colspan="4">Chưa có dòng NAT — bấm một máy LAN để gửi gói ra Internet.</td>'; rows.appendChild(empty); } else entries.forEach(function (e) { var tr = document.createElement("tr"); if (active === e.host.id) tr.className = "is-active"; tr.innerHTML = '<th>' + esc(e.host.label) + '</th><td><code>' + esc(wan + ":" + e.wanPort) + '</code></td><td><code>' + esc(server.ip + ":" + server.port) + '</code></td><td></td>'; var b = mk("button", "ls-btn-soft", "Web trả lời →"); b.type = "button"; b.onclick = function () { reply(e); }; tr.lastElementChild.appendChild(b); rows.appendChild(tr); });
+      var v = $("view"); if (!active) v.textContent = "Bấm từng máy LAN để quan sát NAT đổi IP nguồn và cổng nguồn."; else { var e = entries.filter(function (x) { return x.host.id === active; })[0], h = e.host; v.textContent = e.replied ? "Internet: " + server.ip + ":" + server.port + " → " + wan + ":" + e.wanPort + "  ⇒  LAN: " + h.label : "LAN: " + h.label + " → " + server.ip + ":" + server.port + "  ⇒  Internet: " + wan + ":" + e.wanPort + " → " + server.ip + ":" + server.port; }
+    }
+    function send(id) { var h = hosts.filter(function (x) { return x.id === id; })[0]; if (!h) return; var e = entries.filter(function (x) { return x.host.id === id; })[0]; if (!e) { e = { host: h, wanPort: nextPort++, replied: false }; entries.push(e); } e.replied = false; active = id; render(); showText("Gói đi qua NAT/PAT", "Router đổi Src " + h.label + " thành " + wan + ":" + e.wanPort + ". Dòng này được lưu để khi phản hồi quay về, router biết chuyển đúng cho máy nội bộ."); }
+    function reply(e) { e.replied = true; active = e.host.id; render(); showText("Gói phản hồi được dịch ngược", "Web server gửi tới " + wan + ":" + e.wanPort + ". Router tra bảng PAT: cổng " + e.wanPort + " thuộc " + e.host.label + ", rồi đổi đích về đúng máy LAN."); }
+    $("reset").onclick = function () { entries = []; nextPort = block.portStart || 40001; active = null; render(); panel.textContent = ""; }; render();
+  }
+  B.interactive["nat-sim"] = buildNatSim;
+
+  /* ---------- 4.4.3 RIP vs OSPF route simulator ---------- */
+  function buildRouteSim(stage, block) {
+    var nodes = block.nodes || [], edges = block.edges || [], source = block.source || "r1", target = block.target || "r5", modes = [{ id: "rip", label: "RIP (ít hop nhất)" }, { id: "ospf", label: "OSPF (tổng cost nhỏ nhất)" }], at = 0;
+    var tabs = mk("div", "ls-tabs"); tabs.setAttribute("role", "tablist"); stage.appendChild(tabs); var desc = mk("div", "ls-sw__desc"); stage.appendChild(desc); var svgBox = mk("div", "ls-rt__graph"); stage.appendChild(svgBox); var facts = mk("div", "ls-rt__facts"); stage.appendChild(facts); var show = makePanel(stage);
+    function adj(id) { return edges.filter(function (e) { return e.a === id || e.b === id; }).map(function (e) { return { id: e.a === id ? e.b : e.a, edge: e }; }); }
+    function findPath(weighted) { var dist = {}, prev = {}, q = nodes.map(function (n) { dist[n.id] = n.id === source ? 0 : Infinity; return n.id; }); while (q.length) { q.sort(function (a, b) { return dist[a] - dist[b]; }); var u = q.shift(); if (u === target) break; adj(u).forEach(function (x) { if (q.indexOf(x.id) < 0) return; var w = weighted ? x.edge.cost : 1, nd = dist[u] + w; if (nd < dist[x.id]) { dist[x.id] = nd; prev[x.id] = u; } }); } var path = [], cur = target; while (cur) { path.unshift(cur); if (cur === source) break; cur = prev[cur]; } return { path: path, metric: dist[target] }; }
+    var rip = findPath(false), ospf = findPath(true);
+    function edgeKey(a, b) { return [a, b].sort().join("-"); }
+    function pathEdges(path) { var o = {}; for (var i = 1; i < path.length; i++) o[edgeKey(path[i - 1], path[i])] = true; return o; }
+    var tabBtns = modes.map(function (m, i) { var b = mk("button", "ls-tabs__btn", m.label); b.type = "button"; b.setAttribute("role", "tab"); b.onclick = function () { at = i; render(); }; tabs.appendChild(b); return b; });
+    function labelOf(id) { var nn = nodes.filter(function (x) { return x.id === id; })[0]; return nn ? nn.label : id; }
+    function render() { var cur = at === 0 ? rip : ospf, pe = pathEdges(cur.path); tabBtns.forEach(function (b, i) { b.setAttribute("aria-selected", String(i === at)); b.tabIndex = i === at ? 0 : -1; }); desc.textContent = ""; desc.appendChild(B.para(at === 0 ? "RIP chọn đường có ít hop nhất: " + cur.path.map(labelOf).join(" → ") + " (" + cur.metric + " hop)." : "OSPF chạy Dijkstra và chọn tổng cost nhỏ nhất: " + cur.path.map(labelOf).join(" → ") + " (cost " + cur.metric + ").")); var w = 420, h = 220, s = '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Mô phỏng chọn đường RIP và OSPF">'; edges.forEach(function (e) { var a = nodes.filter(function (n) { return n.id === e.a; })[0], b = nodes.filter(function (n) { return n.id === e.b; })[0], on = pe[edgeKey(e.a, e.b)]; s += '<line class="ls-rt__edge' + (on ? ' is-path' : '') + '" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '"/><text class="ls-rt__cost' + (on ? ' is-path' : '') + '" x="' + ((a.x + b.x) / 2) + '" y="' + ((a.y + b.y) / 2 - 6) + '">' + e.cost + '</text>'; }); nodes.forEach(function (n) { var on = cur.path.indexOf(n.id) >= 0; s += '<g class="ls-rt__node' + (on ? ' is-path' : '') + (n.id === source ? ' is-source' : '') + (n.id === target ? ' is-target' : '') + '"><circle cx="' + n.x + '" cy="' + n.y + '" r="18"/><text class="ls-rt__label" x="' + n.x + '" y="' + (n.y + 4) + '" text-anchor="middle">' + esc(n.label) + '</text><text class="ls-rt__sub" x="' + n.x + '" y="' + (n.y + 31) + '" text-anchor="middle">' + esc(n.sub || '') + '</text></g>'; }); s += '</svg>'; svgBox.innerHTML = s; facts.innerHTML = '<b>So sánh nhanh:</b> RIP = ' + rip.path.map(labelOf).join(' → ') + ' · ' + rip.metric + ' hop · cost 8 &nbsp; | &nbsp; OSPF = ' + ospf.path.map(labelOf).join(' → ') + ' · cost ' + ospf.metric + ' (' + (ospf.path.length - 1) + ' hop).'; show({ name: at === 0 ? "RIP: ít hop nhất" : "OSPF: tổng cost nhỏ nhất", desc: at === 0 ? "RIP không biết chất lượng từng liên kết; nó coi mỗi liên kết là 1 hop nên chọn R1 → R2 → R5 dù tổng cost là 8." : "OSPF biết cost của các liên kết và dùng Dijkstra; đường R1 → R3 → R4 → R5 có 3 hop nhưng cost chỉ 3, nhanh hơn đường 2 hop có cost 8." }); }
+    render();
+  }
+  B.interactive["route-sim"] = buildRouteSim;
+
+  /* ---------- 4.5.2 subnet practice checker ---------- */
+  function buildSubnetQuiz(stage, block) {
+    var pfx = prefix(block), problems = block.problems || [], at = 0, tabs = mk("div", "ls-tabs"); tabs.setAttribute("role", "tablist"); stage.appendChild(tabs); var body = mk("div", "ls-qz"); stage.appendChild(body); var tabBtns = problems.map(function (p, i) { var b = mk("button", "ls-tabs__btn", p.label || p.id); b.type = "button"; b.setAttribute("role", "tab"); b.onclick = function () { at = i; render(); }; tabs.appendChild(b); return b; });
+    function render() { var p = problems[at] || {}, key = pfx + "qz-"; tabBtns.forEach(function (b, i) { b.setAttribute("aria-selected", String(i === at)); b.tabIndex = i === at ? 0 : -1; }); body.innerHTML = '<p class="ls-qz__question">' + esc(p.question || (p.ip + "/" + p.prefix)) + '</p><div class="ls-qz__fields"><label class="ls-calc__field">Network<input id="' + key + 'net" placeholder="a.b.c.d" autocomplete="off"></label><label class="ls-calc__field">Broadcast<input id="' + key + 'bc" placeholder="a.b.c.d" autocomplete="off"></label><label class="ls-calc__field">Host khả dụng<input id="' + key + 'hosts" type="number" placeholder="Số host"></label></div><div class="ls-qz__actions"><button type="button" class="ls-btn-soft" id="' + key + 'check">Kiểm tra</button><button type="button" class="ls-btn-soft" id="' + key + 'clear">Xóa câu trả lời</button></div><div class="ls-qz__feedback" id="' + key + 'feedback" aria-live="polite"></div><ol class="ls-sum" id="' + key + 'steps" hidden></ol>'; var net = body.querySelector("#" + key + "net"), bc = body.querySelector("#" + key + "bc"), hs = body.querySelector("#" + key + "hosts"), feedback = body.querySelector("#" + key + "feedback"), steps = body.querySelector("#" + key + "steps"); body.querySelector("#" + key + "clear").onclick = function () { net.value = ""; bc.value = ""; hs.value = ""; feedback.textContent = ""; steps.hidden = true; steps.textContent = ""; }; body.querySelector("#" + key + "check").onclick = function () { var a = [String(net.value).trim(), String(bc.value).trim(), +hs.value], ok = [a[0] === p.network, a[1] === p.broadcast, a[2] === p.hosts]; feedback.textContent = ""; ["Network", "Broadcast", "Host khả dụng"].forEach(function (name, i) { var span = mk("span", ok[i] ? "is-right" : "is-wrong", (ok[i] ? "✓ " : "✗ ") + name); feedback.appendChild(span); }); feedback.appendChild(mk("b", "", ok.every(Boolean) ? "  Đúng cả 3 — rất tốt!" : "  Xem lại lời giải từng bước bên dưới.")); steps.hidden = false; steps.textContent = ""; (p.steps || []).forEach(function (x) { var li = mk("li"); B.appendRich(li, x); steps.appendChild(li); }); }; }
+    render();
+  }
+  B.interactive["subnet-quiz"] = buildSubnetQuiz;
+
 })();

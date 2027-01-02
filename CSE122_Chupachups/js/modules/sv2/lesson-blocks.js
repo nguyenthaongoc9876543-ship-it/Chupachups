@@ -17,7 +17,7 @@
 
   // Chèn chữ có **đậm** và `code` vào một phần tử (esc trước rồi mới thay thẻ → an toàn XSS)
   function appendRich(el, text) {
-    var parts = String(text == null ? "" : text).split(/(\*\*[^*]+\*\*|`[^`]+`|d_(?:nodal|proc|queue|trans|prop)\b)/g);
+    var parts = String(text == null ? "" : text).split(/(\*\*[^*]+\*\*|`[^`]+`|\^\{[^}]+\}|d_(?:nodal|proc|queue|trans|prop)\b)/g);
     parts.forEach(function (part) {
       if (!part) return;
       if (/^d_(?:nodal|proc|queue|trans|prop)$/.test(part)) {
@@ -25,6 +25,10 @@
         var sub = document.createElement("sub");
         sub.textContent = part.slice(2);
         el.appendChild(sub);
+      } else if (/^\^\{[^}]+\}$/.test(part)) {
+        var sup = document.createElement("sup");
+        sup.textContent = part.slice(2, -1);
+        el.appendChild(sup);
       } else if (/^\*\*[^*]+\*\*$/.test(part)) {
         var b = document.createElement("strong");
         b.textContent = part.slice(2, -2);

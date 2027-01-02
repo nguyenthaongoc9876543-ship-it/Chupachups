@@ -263,7 +263,10 @@
 
   // ---------- Thẻ luyện tập (bài tập đúng chương — link kèm ?id=) ----------
   function practiceCards(lesson, exercises) {
-    return exercises.filter(function (e) { return e.status === "active" && e.chapterId === lesson.chapterId; })
+    return exercises.filter(function (e) {
+      if (e.status !== "active" || e.chapterId !== lesson.chapterId) return false;
+      return !lesson.practiceIds || lesson.practiceIds.indexOf(e.id) !== -1;
+    })
       .map(function (e) {
         return { title: e.title || e.id, sub: PRACTICE_SUB[e.type] || "Bài tập thực hành", href: (TYPE2PAGE[e.type] || "#") + "?id=" + encodeURIComponent(e.id), action: "Làm" };
       });
