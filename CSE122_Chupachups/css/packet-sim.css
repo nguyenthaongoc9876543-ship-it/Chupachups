@@ -272,3 +272,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   #simCanvas { min-width: 640px; }
   .action-buttons { flex-wrap: wrap; }
 }
+@media (max-width: 768px) {
+  .sidebar { z-index: calc(var(--z-overlay) + 1); }
+}
