@@ -1,128 +1,290 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Mô phỏng gói tin - NetWiz — NetWiz, nền tảng học Mạng máy tính CSE122: mô phỏng gói tin, xây tô pô, tính subnet, thẻ giao thức.">
-  <meta property="og:title" content="Mô phỏng gói tin - NetWiz | CSE122">
-  <meta property="og:description" content="Mô phỏng gói tin - NetWiz — NetWiz, nền tảng học Mạng máy tính CSE122: mô phỏng gói tin, xây tô pô, tính subnet, thẻ giao thức.">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="NetWiz">
-  <title>Mô phỏng gói tin - NetWiz | CSE122</title>
-  <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
+  <title>Mô phỏng gói tin - NetWiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            netwiz: {
+              blue: '#1A6DFF',
+              blueDark: '#1254CC',
+              bg: '#F4F7FC',
+              green: '#16A34A',
+              orange: '#F59E0B',
+              purple: '#7C3AED',
+              sidebarTop: '#E4F2FF',
+              sidebarBottom: '#D4F5F0'
+            }
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03)',
+            pill: '0 6px 16px -4px rgba(26, 109, 255, 0.4)'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="../../css/packet-sim.css" />
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
-  <link rel="stylesheet" href="../../css/packet-sim.css" />
-</head>
-<body>
-  <main class="page" id="main">
-    <h1 class="sr-only">Mô phỏng gói tin</h1>
-
-    <div class="error-banner" id="loadError" role="alert" hidden>
-      <div>
-        <strong>Không tải được dữ liệu mô phỏng.</strong>
-        <span> Kiểm tra kết nối rồi thử lại để tiếp tục mô phỏng.</span>
-      </div>
-      <button class="btn btn-danger-outline" type="button" id="retry">Thử lại</button>
-    </div>
-
-    <div class="content">
-      <div class="action-bar">
-        <div class="sim-info">
-          <strong id="simTitle">Gói tin ICMP · PC-A → Server</strong>
-          <span class="step-pill" id="stepBadge" aria-live="polite">Bước 1/7</span>
-        </div>
-        <div class="action-buttons">
-          <button class="btn" type="button" id="resetBtn">Đặt lại</button>
-          <button class="btn btn-primary" type="button" id="runBtn">Chạy mô phỏng</button>
-        </div>
-      </div>
-
-      <section class="sim-grid" id="loadingView" hidden aria-label="Đang tải mô phỏng">
-        <div class="sim-left">
-          <div class="card stage-dark stage-skeleton">
-            <div class="skel-bar" style="width:140px;height:14px"></div>
-            <div class="skel-nodes"><div class="skel-box"></div><div class="skel-box"></div><div class="skel-box"></div><div class="skel-box"></div></div>
-            <div class="skel-player"></div>
-          </div>
-        </div>
-        <div class="card detail-skeleton">
-          <div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div>
-        </div>
-      </section>
-      <section class="error-state" id="errorView" hidden>
-        <span class="error-icon" aria-hidden="true">!</span>
-        <h3>Chưa hiển thị được mô phỏng</h3>
-        <p>Bấm “Thử lại” ở thông báo phía trên để tải lại dữ liệu.</p>
-      </section>
-      <section class="sim-left" id="emptyView" hidden>
-        <div class="card stage-dark empty-stage">
-          <div class="empty-card">
-            <h3>Chưa có luồng gói tin</h3>
-            <p>Nạp một kịch bản mẫu để bắt đầu theo dõi hành trình của gói tin.</p>
-            <button class="btn btn-primary" type="button" id="loadSampleBtn">Nạp gói tin mẫu</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="sim-grid" id="simView">
-        <div class="sim-left">
-          <div class="card stage-dark">
-            <div class="stage-top">
-              <span class="stage-lab" id="labName">Lab 02 · Mạng nội bộ</span>
-              <span class="run-pill" id="runStatus">Sẵn sàng</span>
-            </div>
-            <div class="svg-wrap">
-              <svg id="simCanvas" viewBox="0 0 720 340" aria-label="Sơ đồ mô phỏng gói tin"></svg>
-            </div>
-            <div class="player-bar">
-              <button class="player-btn" type="button" id="prevCtrl" aria-label="Bước trước">⏮</button>
-              <button class="player-btn play-btn" type="button" id="playCtrl" aria-label="Chạy / Tạm dừng">▶</button>
-              <button class="player-btn" type="button" id="nextCtrl" aria-label="Bước sau">⏭</button>
-              <span class="player-step" id="playerStep">Bước 1/7</span>
-              <input type="range" id="stepSlider" min="0" max="6" value="0" aria-label="Thanh tiến trình bước" />
-              <span class="speed-label">1.0x</span>
-            </div>
-          </div>
-
-          <div class="card log-card">
-            <div class="card-header">
-              <h3>Nhật ký sự kiện</h3>
-              <span class="muted-count" id="logCount">0 sự kiện</span>
-            </div>
-            <ul class="log-list" id="logList"></ul>
-          </div>
-        </div>
-
-        <aside class="card detail-panel">
-          <div class="detail-head">
-            <div>
-              <h3 id="packetTitle">Chi tiết gói tin #3</h3>
-              <p class="detail-sub" id="packetAction">—</p>
-            </div>
-            <span class="proto-badge" id="protoBadge">ICMP</span>
-          </div>
-          <div class="direction-banner" id="directionBanner">↓ Đi xuống: mỗi tầng bọc thêm header</div>
-          <div class="layer-stack" id="layerStack"></div>
-          <div class="pdu-box">
-            <div class="pdu-head">
-              <strong>Minh họa PDU</strong>
-              <span id="pduModeLabel">Đóng header</span>
-            </div>
-            <div class="pdu-rows" id="pduRows"></div>
-          </div>
-          <div class="detail-nav">
-            <button class="btn" type="button" id="prevBtn">← Bước trước</button>
-            <button class="btn btn-primary" type="button" id="nextBtn">Bước sau →</button>
-          </div>
-        </aside>
-      </section>
-    </div>
-  </main>
-  <script src="../../js/api.js" defer></script>
+  <script>try { const t = localStorage.getItem('netwiz_theme'); if (t) document.documentElement.classList.toggle('dark', t === 'dark'); } catch (e) {}</script>
+  <script src="../../js/api.js"></script>
   <script src="../../js/main.js" defer></script>
   <script src="../../js/ui.js" defer></script>
-  <script src="../../js/modules/packet-sim.js" defer></script>
+  <script src="../../js/modules/visitor-nav.js" defer></script>
   <script src="../../js/snow-bar.js" defer></script>
+  <script>
+    if (window.NetWizAPI) NetWizAPI.config.dbUrl = '../../db.json';
+    const NetWizData = (() => {
+      const me = () => (window.NetWizAuth && NetWizAuth.getSession()) || {};
+      const ready = new Promise(r => document.addEventListener('DOMContentLoaded', r));
+
+      async function status(type, message) {
+        await ready;
+        let box = document.getElementById('data-status');
+        if (!box) {
+          box = document.createElement('div');
+          box.id = 'data-status';
+          document.body.append(box);
+        }
+        box.hidden = !type;
+        if (!type) return;
+        const color = { loading: '#1A6DFF', error: '#DC2626', empty: '#B45309' }[type];
+        box.style.cssText = `position:fixed;right:16px;bottom:16px;z-index:60;max-width:min(360px,calc(100vw - 32px));padding:12px 16px;border-radius:12px;background:#fff;color:#0F172A;border-left:5px solid ${color};box-shadow:0 8px 24px rgba(15,23,42,.18);font-size:13px`;
+        box.setAttribute('role', type === 'error' ? 'alert' : 'status');
+        box.textContent = message;
+        if (type === 'loading') return;
+        const button = (text, fn) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = text;
+          b.style.cssText = 'margin-left:10px;font-weight:700;text-decoration:underline';
+          b.onclick = fn;
+          box.append(b);
+        };
+        if (type === 'error') button('Thử lại', () => location.reload());
+        button('Đóng', () => { box.hidden = true; });
+      }
+
+      async function saveTopology(nodes, links) {
+        if (!window.NetWizAPI) return;
+        if (!nodes.length) return status('empty', 'Sơ đồ đang trống nên chưa lưu vào dữ liệu chung.');
+        try {
+          const body = {
+            nodes: nodes.map(n => ({ id: n.id, name: n.label, type: n.type.toLowerCase(), x: n.x, y: n.y, ip: n.ip, mask: n.mask, gw: n.gw, ifaces: n.ifaces, routes: n.routes })),
+            links: links.map(({ id, from, to }) => ({ id, from, to }))
+          };
+          const session = me();
+          const title = `Bài làm của ${session.name}`;
+          const mine = (await NetWizAPI.list('topologies')).find(t => t.ownerId === session.id && t.title === title);
+          if (mine) await NetWizAPI.update('topologies', mine.id, body);
+          else await NetWizAPI.create('topologies', { ...body, title, type: 'student', ownerId: session.id, status: 'saved' });
+        } catch (e) {
+          status('error', 'Chưa lưu được sơ đồ vào dữ liệu chung.');
+        }
+      }
+
+      return { get id() { return me().id; }, status, saveTopology };
+    })();
+    new MutationObserver(() => document.documentElement.classList.toggle('dark', document.documentElement.getAttribute('data-theme') === 'dark'))
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  </script>
+</head>
+<body class="bg-netwiz-bg dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased overflow-x-hidden">
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div hidden><span id="header-title"></span><a id="nav-topology"></a><a id="nav-packet"></a><div id="sidebar"></div><div id="sidebar-backdrop"></div></div>
+
+  <main class="page flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-5">
+    <h1 class="sr-only">Mô phỏng gói tin</h1>
+
+    <section id="view-packet" class="space-y-5">
+      <!-- Hero Banner -->
+      <div class="hero-gradient rounded-2xl border border-blue-100 dark:border-slate-700/70 p-6 sm:p-7 shadow-soft relative overflow-hidden">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div>
+            <h2 class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-slate-900 dark:text-white">Mô phỏng gói tin</h2>
+            <p class="text-[13.5px] text-slate-600 dark:text-slate-300 mt-1.5">
+              Theo dõi đường đi, độ trễ và phân tích chi tiết từng lớp OSI theo thời gian thực
+            </p>
+            <div class="mt-4 flex items-center gap-2">
+              <span class="h-1.5 w-16 rounded-full bg-netwiz-blue"></span>
+              <span class="h-1.5 w-10 rounded-full bg-netwiz-orange"></span>
+              <span class="h-1.5 w-10 rounded-full bg-emerald-500"></span>
+            </div>
+          </div>
+
+          <div class="hidden md:flex items-center justify-center shrink-0 pr-2">
+            <svg viewBox="0 0 440 240" style="width:min(440px,38vw);height:auto;display:block" aria-hidden="true">
+              <circle cx="225" cy="105" r="102" fill="#3B82F6" opacity=".10"/><circle cx="385" cy="62" r="50" fill="#14B8A6" opacity=".10"/>
+              <path d="M95 150L225 82L365 130M225 100V185" fill="none" stroke="#3B82F6" stroke-width="3.5" stroke-dasharray="3 9" stroke-linecap="round"/>
+              <ellipse cx="80" cy="212" rx="72" ry="17.28" fill="#1E3A8A" opacity=".13"/>
+              <path d="M18 168L80 199V211L18 180Z" fill="#2563EB"/><path d="M142 168L80 199V211L142 180Z" fill="#1D4ED8"/><path d="M18 168L80 137L142 168L80 199Z" fill="#93C5FD"/>
+              <path d="M48 160V88L112 120V192Z" fill="#1E3A8A"/><path d="M55 99L105 124V180L55 155Z" fill="#0B1F4D"/>
+              <path d="M62 113l30 15M62 127l36 18M62 141l22 11" stroke="#5EEAD4" stroke-width="5" stroke-linecap="round"/>
+              <ellipse cx="225" cy="130" rx="70" ry="16.8" fill="#1E3A8A" opacity=".13"/>
+              <path d="M159 62L225 95V123L159 90Z" fill="#FBBF24"/><path d="M291 62L225 95V123L291 90Z" fill="#F59E0B"/><path d="M159 62L225 29L291 62L225 95Z" fill="#FDE68A"/>
+              <path d="M196 62h58M196 62l13-8M196 62l13 8M254 62l-13-8M254 62l-13 8" fill="none" stroke="#92400E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M173 95l8 4M188 103l8 4M203 110l8 4" stroke="#FFF7D6" stroke-width="5" stroke-linecap="round"/>
+              <ellipse cx="368" cy="182" rx="62" ry="14.88" fill="#1E3A8A" opacity=".13"/>
+              <path d="M312 130v30c0 35 112 35 112 0v-30Z" fill="#1D4ED8"/><ellipse cx="368" cy="130" rx="56" ry="27" fill="#60A5FA"/>
+              <path d="M345 119l46 22M391 119l-46 22M345 119h13M345 119v9M391 141h-13M391 141v-9M391 119h-13M391 119v9M345 141h13M345 141v-9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+              <ellipse cx="225" cy="232" rx="40" ry="9.6" fill="#1E3A8A" opacity=".13"/>
+              <path d="M193 174L225 190V226L193 210Z" fill="#2DD4BF"/><path d="M257 174L225 190V226L257 210Z" fill="#14B8A6"/><path d="M193 174L225 158L257 174L225 190Z" fill="#99F6E4"/>
+              <path d="M201 193l17 9M201 205l17 9" stroke="#064E3B" stroke-width="4" stroke-linecap="round"/><circle cx="242" cy="205" r="3.5" fill="#ECFDF5"/>
+              <circle cx="159" cy="116" r="6" fill="#F59E0B" stroke="#fff" stroke-width="2.5"/><circle cx="291" cy="105" r="6" fill="#F59E0B" stroke="#fff" stroke-width="2.5"/>
+              <circle cx="140" cy="40" r="5" fill="#3B82F6" stroke="#fff" stroke-width="2.5"/><circle cx="322" cy="34" r="4" fill="#3B82F6" stroke="#fff" stroke-width="2.5"/>
+              <circle cx="430" cy="196" r="5" fill="#14B8A6" stroke="#fff" stroke-width="2.5"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simulation Control Toolbar Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-soft grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+        <div>
+          <label class="block text-[12px] font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nguồn (Source)</label>
+          <select id="sim-src" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-netwiz-blue/30"></select>
+        </div>
+        <div>
+          <label class="block text-[12px] font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Đích (Destination)</label>
+          <select id="sim-dst" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-netwiz-blue/30"></select>
+        </div>
+        <div>
+          <label class="block text-[12px] font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Giao thức (Protocol)</label>
+          <select id="sim-proto" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-netwiz-blue/30">
+            <option value="ICMP">ICMP (Ping)</option>
+            <option value="HTTP">HTTP (Port 80)</option>
+            <option value="TCP">TCP Handshake</option>
+            <option value="DNS">DNS (Port 53)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[12px] font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Tốc độ mô phỏng</label>
+          <input id="sim-speed" type="range" min="1" max="5" value="3" class="w-full accent-netwiz-blue h-2 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer" />
+        </div>
+        <div class="flex gap-2">
+          <button onclick="startSimulation()" class="flex-1 py-2.5 px-4 rounded-xl bg-netwiz-blue hover:bg-netwiz-blueDark text-white text-[13px] font-semibold shadow-xs transition">Gửi gói tin</button>
+          <button onclick="resetSimulation()" class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[13px] font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">Xóa</button>
+        </div>
+      </div>
+
+      <!-- Live Simulation Canvas + Event Log & OSI Inspector -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft overflow-hidden flex flex-col">
+          <div class="px-4 py-3 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+            <div>
+              <h3 class="text-[14px] font-bold text-slate-900 dark:text-white">Đường đi gói tin trực quan</h3>
+              <p id="sim-status-text" class="text-[11.5px] text-slate-500 dark:text-slate-400">Chọn nguồn &amp; đích rồi nhấn "Chạy mô phỏng"</p>
+            </div>
+            <span id="sim-live-badge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Sẵn sàng</span>
+          </div>
+          <div class="relative w-full h-[380px] dot-canvas overflow-hidden">
+            <svg id="sim-svg" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+            <div id="sim-nodes" class="absolute inset-0"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-soft">
+            <h3 class="text-[14px] font-bold text-slate-900 dark:text-white mb-3">Phân tích lớp OSI</h3>
+            <div id="osi-breakdown" class="space-y-2 text-[12.5px]">
+              <div class="p-2.5 rounded-xl bg-blue-50/70 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/50">
+                <span class="font-bold text-netwiz-blue">Lớp 4 · Giao vận:</span> <span id="osi-l4" class="font-mono text-slate-700 dark:text-slate-200">ICMP Echo Request</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800/50">
+                <span class="font-bold text-netwiz-green">Lớp 3 · Mạng (IP):</span> <span id="osi-l3" class="font-mono text-slate-700 dark:text-slate-200">—</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800/50">
+                <span class="font-bold text-amber-600">Lớp 2 · Liên kết dữ liệu (MAC):</span> <span id="osi-l2" class="font-mono text-slate-700 dark:text-slate-200">—</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-purple-50/70 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50">
+                <span class="font-bold text-netwiz-purple">Lớp 1 · Vật lý:</span> <span id="osi-l1" class="font-mono text-slate-700 dark:text-slate-200">Cáp xoắn đôi Cat6 · 1000 Mbps</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-soft flex-1 flex flex-col max-h-[240px]">
+            <h3 class="text-[14px] font-bold text-slate-900 dark:text-white mb-2">Nhật ký sự kiện (Event Log)</h3>
+            <div id="sim-log-list" class="overflow-y-auto space-y-2 pr-1 text-[12px]">
+              <div class="text-slate-400 dark:text-slate-500 italic py-4 text-center">Chưa có gói tin nào được gửi.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center justify-end gap-3">
+        <button onclick="resetSimulation()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-100 text-[13.5px] font-semibold border border-slate-200 dark:border-slate-700 shadow-xs hover:bg-slate-50 dark:hover:bg-slate-700 transition">Đặt lại</button>
+        <button onclick="startSimulation()" class="px-5 py-2.5 rounded-xl bg-netwiz-blue hover:bg-netwiz-blueDark text-white text-[13.5px] font-semibold shadow-pill transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          Chạy mô phỏng
+        </button>
+      </div>
+
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 border-l-4 border-l-netwiz-blue p-5 shadow-soft">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-[13px] font-medium text-slate-500 dark:text-slate-400">Gói tin đã gửi</p>
+              <p id="sim-kpi-sent" class="hidden">0</p>
+              <p id="stat-sent" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5">—</p>
+            </div>
+            <div class="w-11 h-11 rounded-full bg-blue-50 dark:bg-blue-900/30 text-netwiz-blue flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg></div>
+          </div>
+          <span class="inline-block mt-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 dark:bg-blue-900/30 text-netwiz-blue dark:text-blue-300">Gồm cả lần thất bại</span>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 border-l-4 border-l-netwiz-green p-5 shadow-soft">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-[13px] font-medium text-slate-500 dark:text-slate-400">Tỷ lệ thành công</p>
+              <p id="sim-kpi-success" class="hidden">100%</p>
+              <p id="stat-success" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5">—</p>
+            </div>
+            <div class="w-11 h-11 rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-netwiz-green flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></div>
+          </div>
+          <span id="stat-success-note" class="inline-block mt-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-900/30 text-netwiz-green dark:text-emerald-300"></span>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 border-l-4 border-l-netwiz-orange p-5 shadow-soft">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-[13px] font-medium text-slate-500 dark:text-slate-400">Độ trễ TB</p>
+              <p id="sim-kpi-latency" class="hidden">0 ms</p>
+              <p id="stat-latency" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5">—</p>
+            </div>
+            <div class="w-11 h-11 rounded-full bg-amber-50 dark:bg-amber-900/30 text-netwiz-orange flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          </div>
+          <span class="inline-block mt-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">Một chiều, số giả lập</span>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 border-l-4 border-l-netwiz-purple p-5 shadow-soft">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-[13px] font-medium text-slate-500 dark:text-slate-400">Số đoạn cáp đi qua</p>
+              <p id="sim-kpi-hops" class="hidden">0</p>
+              <p id="stat-hops" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5">—</p>
+            </div>
+            <div class="w-11 h-11 rounded-full bg-purple-50 dark:bg-purple-900/30 text-netwiz-purple flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8c0 4.5-6 9-6 9s-6-4.5-6-9a6 6 0 0 1 12 0z"/><circle cx="12" cy="8" r="2"/></svg></div>
+          </div>
+          <span id="stat-hops-note" class="inline-block mt-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-50 dark:bg-purple-900/30 text-netwiz-purple dark:text-purple-300"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../../js/modules/packet-sim.js"></script>
 </body>
 </html>
