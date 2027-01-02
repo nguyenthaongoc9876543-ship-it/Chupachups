@@ -1,0 +1,6 @@
+.bits{display:flex;flex-wrap:wrap;gap:8px}
+.bits span{font-family:monospace;font-size:1.1rem;white-space:nowrap}
+.bits b{font-weight:600;padding:2px 1px}
+.bits .net{background:#dbeafe;color:#1e3a8a}
+.bits .host{background:#fef3c7;color:#78350f;text-decoration:underline}
+#answers{border:0;padding:0;margin:0}

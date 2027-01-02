@@ -1,33 +1,63 @@
 // NetWiz - visitor-topic-feedback.js
-const INITIAL_TOPICS = [
-  { title: "Giao thức BGP", author: "Phạm Gia Bảo", time: "2 ngày trước", status: "review" },
-  { title: "IPv6 và NDP", author: "Lê Thu Hà", time: "4 ngày trước", status: "added" },
-  { title: "Giao thức QUIC", author: "Trần Quốc Huy", time: "1 tuần trước", status: "review" },
-  { title: "VLAN và trunking 802.1Q", author: "Đỗ Khánh Linh", time: "2 tuần trước", status: "added" },
-  { title: "NAT/PAT chi tiết", author: "Võ Anh Tuấn", time: "3 tuần trước", status: "added" }
-];
+const API = window.NetWizAPI;
+API.config.dbUrl = "../../db.json";
 
-let topics = [...INITIAL_TOPICS];
+let topics = []; // lấy từ bảng feedbacks qua api.js
+
+// Dữ liệu mẫu đã lưu trong trình duyệt từ trước chưa có title
+const SEED_TITLES = {"f1": "Thao tác kéo thả khi xây tô pô", "f2": "Bổ sung giao thức ICMP vào mô phỏng", "f3": "Ghi nhớ số cổng bằng thẻ giao thức", "f4": "Hoàn tác khi xóa nhầm thiết bị", "f5": "Giao diện dễ đọc trên điện thoại"};
+
+function toTopic(f) {
+  return {
+    cat: ({ other: "Giao diện", topology: "Tính năng", protocol: "Bài học", packet: "Giao thức" })[f.topic] || f.topic || "Tính năng",
+    title: f.title || SEED_TITLES[f.id] || f.message,
+    author: f.name,
+    time: new Date(f.createdAt).toLocaleDateString("vi-VN"),
+    status: f.status || "review"
+  };
+}
+
+function loadTopics() {
+  setState("loading");
+  return API.list("feedbacks", { sortBy: "createdAt", order: "desc" })
+    .then((rows) => {
+      topics = rows.map(toTopic);
+      renderTopics();
+      const forced = new URLSearchParams(window.location.search).get("state");
+      setState(forced || (rows.length ? "normal" : "empty"));
+    })
+    .catch((e) => { console.error(e); setState("error"); });
+}
+
 let currentState = "normal";
 
+let filter = "";
 function renderTopics() {
   const listEl = document.getElementById("topicList");
   const countEl = document.getElementById("topicCount");
   if (!listEl || !countEl) return;
 
-  countEl.textContent = `${topics.length} chủ đề`;
+  countEl.textContent = "";
+  document.querySelectorAll(".filters button").forEach((b) => {
+    const n = topics.filter((t) => !b.dataset.f || t.status === b.dataset.f).length;
+    b.textContent = `${b.textContent.replace(/ \d+$/, "")} ${n}`;
+  });
 
+  const q = document.getElementById("topicSearch").value.toLowerCase();
   listEl.innerHTML = topics
+    .filter((t) => (!filter || t.status === filter) && t.title.toLowerCase().includes(q))
     .map((t) => {
       const badgeClass = t.status === "added" ? "status-added" : "status-review";
       const badgeText = t.status === "added" ? "Đã bổ sung" : "Đang xem xét";
       return `
         <li class="topic-item">
-          <div class="topic-meta">
+          <span class="avatar">${escapeHtml(t.author.split(" ").filter((w, i, a) => i === 0 ? a.length < 3 : i >= a.length - 2).map((w) => w[0]).join(""))}</span>
+        <div class="topic-meta">
             <strong>${escapeHtml(t.title)}</strong>
-            <span>${escapeHtml(t.author)} · ${escapeHtml(t.time)}</span>
+            <span><em data-c="${escapeHtml(t.cat)}">${escapeHtml(t.cat)}</em> ${escapeHtml(t.author)} · ${escapeHtml(t.time)}</span>
           </div>
           <span class="status-badge ${badgeClass}">${badgeText}</span>
+        <button type="button" class="vote" aria-pressed="false">▲<br>Ủng hộ</button>
         </li>
       `;
     })
@@ -60,7 +90,6 @@ function setState(state) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  renderTopics();
 
   const form = document.getElementById("proposalForm");
   const feedback = document.getElementById("formFeedback");
@@ -86,20 +115,28 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    topics.unshift({
-      title: category ? `${title} (${category})` : title,
-      author: "Khách",
-      time: "Vừa xong",
+    API.create("feedbacks", {
+      name: "Khách",
+      email: "",
+      topic: category,
+      title: `${title} (${category})`,
+      message: desc,
       status: "review"
-    });
-    renderTopics();
-
-    form.reset();
-    feedback.hidden = false;
-    feedback.className = "form-feedback is-ok";
-    feedback.textContent = desc
-      ? "Đã gửi đề xuất! Chủ đề đang ở trạng thái Đang xem xét."
-      : "Đã gửi đề xuất thành công.";
+    })
+      .then((row) => {
+        topics.unshift(toTopic(row));
+        renderTopics();
+        form.reset();
+        feedback.hidden = false;
+        feedback.className = "form-feedback is-ok";
+        feedback.textContent = "Đã gửi đề xuất! Chủ đề đang ở trạng thái Đang xem xét.";
+      })
+      .catch((err) => {
+        console.error(err);
+        feedback.hidden = false;
+        feedback.className = "form-feedback is-err";
+        feedback.textContent = "Không thể gửi lúc này. Nội dung bạn nhập vẫn được giữ lại.";
+      });
   });
 
   document.getElementById("firstProposalBtn").addEventListener("click", () => {
@@ -107,18 +144,31 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => document.getElementById("topicTitle").focus(), 50);
   });
 
-  const params = new URLSearchParams(window.location.search);
-  setState(params.get("state") || "normal");
+  loadTopics();
 
   document.querySelectorAll(".demo-bar button").forEach((btn) => {
     btn.addEventListener("click", () => setState(btn.dataset.state));
   });
 
-  document.getElementById("retryBtn").addEventListener("click", () => {
-    setState("loading");
-    setTimeout(() => {
-      setState("normal");
-      renderTopics();
-    }, 600);
-  });
+  document.getElementById("retryBtn").addEventListener("click", loadTopics);
 });
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".cats button, .filters button, .vote, #proposalForm [type=submit]");
+  if (!b) return;
+  if (b.matches(".vote")) b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+  if (b.parentElement.matches(".cats")) {
+    document.getElementById("topicCategory").value = b.textContent;
+    [...b.parentElement.children].forEach((x) => x.setAttribute("aria-pressed", x === b));
+  }
+  if (b.parentElement.matches(".filters")) {
+    filter = b.dataset.f;
+    [...b.parentElement.children].forEach((x) => x.classList.toggle("on", x === b));
+    renderTopics();
+  }
+});
+document.addEventListener("input", (e) => {
+  if (e.target.id === "topicSearch") renderTopics();
+  if (e.target.id === "topicDesc") document.getElementById("descCount").textContent = `${e.target.value.length} / 500`;
+});
+document.addEventListener("reset", () => document.querySelectorAll(".cats button").forEach((x) => x.setAttribute("aria-pressed", "false")));

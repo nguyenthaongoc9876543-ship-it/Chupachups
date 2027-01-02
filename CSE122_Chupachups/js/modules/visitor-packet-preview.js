@@ -1,93 +1,46 @@
 // NetWiz - visitor-packet-preview.js
-const SCENARIOS = {
-  http: {
-    title: "HTTP Request · GET /index.html",
+const API = window.NetWizAPI;
+API.config.dbUrl = "../../db.json";
+
+let SCENARIOS = {}; // dựng từ dữ liệu lấy qua api.js
+
+function buildScenario(title, protocol, appPdu, appDesc, client, server) {
+  const port = protocol.port;
+  return {
+    title,
     layers: [
-      {
-        layer: "Application",
-        pduName: "Data",
-        pdu: "GET /index.html HTTP/1.1",
-        desc: "Trình duyệt tạo yêu cầu HTTP GET gửi tới web server."
-      },
-      {
-        layer: "Transport",
-        pduName: "Segment",
-        pdu: "TCP 49152 → 80 · PSH, ACK",
-        desc: "TCP chia dữ liệu thành segment, gắn cổng nguồn 49152 và cổng đích 80."
-      },
-      {
-        layer: "Internet",
-        pduName: "Packet",
-        pdu: "IP 192.168.10.10 → 93.184.216.34",
-        desc: "IP gắn địa chỉ nguồn, đích và chọn đường đi qua các router."
-      },
-      {
-        layer: "Network Access",
-        pduName: "Frame",
-        pdu: "Eth 00:1A:2B:3C:4D:5E → 00:1A:2B:AA:BB:01",
-        desc: "Ethernet đóng frame với địa chỉ MAC rồi đưa lên đường truyền."
-      }
+      { layer: "Application", pduName: "Data", pdu: appPdu, desc: appDesc },
+      { layer: "Transport", pduName: "Segment", pdu: `${protocol.transport} · cổng đích ${port}`,
+        desc: `${protocol.transport} gắn cổng đích ${port} của ${protocol.name}.` },
+      { layer: "Internet", pduName: "Packet", pdu: `IP ${client.ip} → ${server.ip}`,
+        desc: `IP gắn địa chỉ nguồn (${client.name}) và đích (${server.name}).` },
+      { layer: "Network Access", pduName: "Frame", pdu: `Ethernet ${client.name} → ${server.name}`,
+        desc: "Ethernet đóng frame rồi đưa lên đường truyền." }
     ]
-  },
-  tcp: {
-    title: "TCP 3-Way Handshake · SYN / SYN-ACK / ACK",
-    layers: [
-      {
-        layer: "Application",
-        pduName: "Data",
-        pdu: "Socket connect() → 93.184.216.34:80",
-        desc: "Ứng dụng khởi tạo phiên kết nối trước khi gửi dữ liệu HTTP."
-      },
-      {
-        layer: "Transport",
-        pduName: "Segment",
-        pdu: "TCP 51204 → 80 · SYN (Seq=100)",
-        desc: "Client gửi gói SYN để đề xuất số thứ tự khởi tạo."
-      },
-      {
-        layer: "Internet",
-        pduName: "Packet",
-        pdu: "IP 192.168.10.10 → 93.184.216.34 · TTL=64",
-        desc: "Gói tin điều khiển được định tuyến tới máy chủ đích."
-      },
-      {
-        layer: "Network Access",
-        pduName: "Frame",
-        pdu: "Eth 00:1A:2B:3C:4D:5E → 00:1A:2B:AA:BB:01",
-        desc: "Frame được truyền qua cổng mạng nội bộ tới default gateway."
-      }
-    ]
-  },
-  dns: {
-    title: "DNS Lookup · A Query netwiz.edu.vn",
-    layers: [
-      {
-        layer: "Application",
-        pduName: "Data",
-        pdu: "DNS Query IN A netwiz.edu.vn",
-        desc: "Trình duyệt hỏi máy chủ DNS để phân giải tên miền thành IPv4."
-      },
-      {
-        layer: "Transport",
-        pduName: "Segment",
-        pdu: "UDP 53011 → 53 · Datagram",
-        desc: "Truy vấn DNS ngắn gọn nên dùng UDP cổng 53 để giảm độ trễ."
-      },
-      {
-        layer: "Internet",
-        pduName: "Packet",
-        pdu: "IP 192.168.10.10 → 8.8.8.8 · TTL=64",
-        desc: "Gói tin được chuyển tới resolver DNS qua gateway."
-      },
-      {
-        layer: "Network Access",
-        pduName: "Frame",
-        pdu: "Eth 00:1A:2B:3C:4D:5E → 00:1A:2B:AA:BB:01",
-        desc: "Đóng gói frame Ethernet cho chặng đầu tiên trong mạng LAN."
-      }
-    ]
-  }
-};
+  };
+}
+
+function loadScenarios() {
+  setState("loading");
+  return Promise.all([API.list("protocols", { where: { status: "active" } }), API.list("topologies")])
+    .then(([protocols, topologies]) => {
+      const byName = (name) => protocols.find((p) => p.name === name);
+      const http = byName("HTTP");
+      const dns = byName("DNS");
+      const hosts = topologies.map((t) => (t.nodes || []).filter((n) => n.ip)).find((n) => n.length >= 2);
+      if (!http || !dns || !hosts) return setState("empty");
+      const [client, server] = hosts;
+      SCENARIOS = {
+        http: buildScenario(`HTTP Request · ${http.fullName}`, http, "GET /index.html", http.description, client, server),
+        tcp: buildScenario("TCP 3-Way Handshake · SYN / SYN-ACK / ACK", http, "Ứng dụng mở kết nối (SYN)",
+          "Trước khi gửi HTTP, TCP bắt tay ba bước: SYN, SYN-ACK, ACK.", client, server),
+        dns: buildScenario(`DNS Lookup · ${dns.fullName}`, dns, "DNS Query netwiz.edu.vn", dns.description, client, server)
+      };
+      renderSimulation();
+      setState(new URLSearchParams(window.location.search).get("state") || "normal");
+    })
+    .catch((e) => { console.error(e); setState("error"); });
+}
 
 let currentScenario = "http";
 let currentStep = 1; // 0-indexed: Bước 2/4
@@ -111,26 +64,24 @@ function renderSimulation() {
 
   document.getElementById("stageTitle").textContent = data.title;
   document.getElementById("stepBadge").textContent = `Bước ${currentStep + 1}/${total}`;
-  document.getElementById("progressLabel").textContent = `${currentStep + 1}/${total}`;
+  document.getElementById("progressLabel").innerHTML = data.layers.map((l, i) => `<i class="${i < currentStep ? "done" : i === currentStep ? "cur" : ""}">${l.layer}</i>`).join("");
   document.getElementById("progressFill").style.width = `${((currentStep + 1) / total) * 100}%`;
 
   const stackEl = document.getElementById("layersStack");
-  stackEl.innerHTML = data.layers
-    .map((item, idx) => {
-      const active = idx === currentStep;
-      return `
-        <div class="layer-row ${active ? "active" : ""}" role="listitem" data-step="${idx}">
-          <div class="layer-meta">
-            <strong>${item.layer}</strong>
-            <span>${item.pduName}</span>
-          </div>
-          <div class="layer-pdu">${item.pdu}</div>
-          ${active ? '<span class="here-badge">Gói tin ở đây</span>' : "<span></span>"}
-        </div>
-      `;
-    })
-    .join("");
-
+  const names = [currentScenario === "dns" ? "DNS" : "HTTP", currentScenario === "dns" ? "UDP" : "TCP", "IP", "Ethernet"];
+  const tone = (i) => (i > currentStep ? "ghost" : i === currentStep ? "cur" : "done");
+  stackEl.innerHTML = data.layers.map((item, i) => `
+    <div class="layer-row ${i === currentStep ? "active" : ""} ${tone(i)}" role="listitem" data-step="${i}">
+      <div class="plate ${tone(i)}"><span>${names[i]}</span></div>
+      <div class="layer-box"><div><strong>${item.layer}</strong><br><small>${item.pduName}</small></div>
+        <div><code>${item.pdu}</code><br><small>${i < currentStep ? "Đã xong" : i === currentStep ? "Gói tin ở đây" : "Bước " + (i + 1)}</small></div></div>
+      <div class="plate ghost"><span>${names[i]}</span></div>
+    </div>`).join("") + `<div class="wire"><b class="pc">PC1</b><i>Đường truyền: gói tin chưa được gửi</i><b class="pc">PC2</b></div>`;
+  const parts = ["Dữ liệu " + names[0], names[1] + (names[1] === "UDP" ? " 8 B" : " 20 B"), "IP 20 B", "Ethernet 14 B"];
+  document.getElementById("growList").innerHTML = data.layers.map((l, i) =>
+    `<div class="grow ${tone(i)}"><b>${l.pduName}</b>${parts.slice(0, i + 1).reverse().map((p) => `<span>${p}</span>`).join("")}${i === 3 ? "<span>FCS 4 B</span>" : ""}</div>`).join("");
+  document.getElementById("headerTitle").textContent = `Header ${names[1]} (giá trị ví dụ)`;
+  document.getElementById("headerBody").innerHTML = `<p>Cổng nguồn <b>49152</b></p><p>Cổng đích <b>${currentScenario === "dns" ? 53 : 80}</b></p>` + (names[1] === "TCP" ? `<p>Cờ <b>${currentScenario === "tcp" ? "SYN" : "PSH, ACK"}</b></p>` : "");
   const guideEl = document.getElementById("guideList");
   guideEl.innerHTML = data.layers
     .map((item, idx) => {
@@ -178,7 +129,6 @@ function setState(state) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  renderSimulation();
 
   document.querySelectorAll("#scenarioTabs .tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -196,6 +146,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("nextBtn").addEventListener("click", () => {
     stopPlayback();
+    if (!SCENARIOS[currentScenario]) return;
     const total = SCENARIOS[currentScenario].layers.length;
     currentStep = (currentStep + 1) % total;
     renderSimulation();
@@ -209,24 +160,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     playBtn.textContent = "Tạm dừng";
     playTimer = setInterval(() => {
-      const total = SCENARIOS[currentScenario].layers.length;
+      if (!SCENARIOS[currentScenario]) return;
+    const total = SCENARIOS[currentScenario].layers.length;
       currentStep = (currentStep + 1) % total;
       renderSimulation();
     }, 1300);
   });
 
-  const params = new URLSearchParams(window.location.search);
-  setState(params.get("state") || "normal");
+  loadScenarios();
 
   document.querySelectorAll(".demo-bar button").forEach((btn) => {
     btn.addEventListener("click", () => setState(btn.dataset.state));
   });
 
-  document.getElementById("retryBtn").addEventListener("click", () => {
-    setState("loading");
-    setTimeout(() => {
-      setState("normal");
-      renderSimulation();
-    }, 600);
-  });
+  document.getElementById("retryBtn").addEventListener("click", loadScenarios);
 });

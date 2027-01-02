@@ -31,6 +31,8 @@
     if (!iso) return "—";
     var d = new Date(iso);
     if (isNaN(d.getTime())) return "—";
+    // Hạn nộp lưu 23:59Z: giữ đúng ngày đã đặt, không đổi sang múi giờ máy
+    if (/T23:59:00(\.000)?Z$/.test(iso)) return iso.slice(0, 10).split("-").reverse().join("/");
     return pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear();
   }
   function fmtScore(n) {
@@ -224,6 +226,7 @@
           '<p class="list__meta">' + esc(ex.title || s.exerciseId) + " · Nộp " + esc(fmtDate(s.submittedAt)) + "</p>" +
           "</div>" +
           (late ? '<span class="badge badge--danger">Quá hạn</span>' : '<span class="badge badge--warning">Chờ</span>') +
+          ' <a class="btn btn--outline btn--sm" href="teacher-grading.html?id=' + encodeURIComponent(s.id) + '">Chấm</a>' +
           "</li>";
       });
       ph += "</ul>";
