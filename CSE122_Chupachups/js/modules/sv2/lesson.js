@@ -336,6 +336,19 @@
     sync();
   }
 
+  // Bài cuối cùng của chương trước (cùng khóa học) — dùng cho nút "← Chương X: …" ở đầu chương
+  function previousChapterLesson(chapters, lessons, chapterId) {
+    var cur = chapters.filter(function (c) { return c.id === chapterId; })[0];
+    if (!cur) return null;
+    var before = chapters.filter(function (c) { return c.courseId === cur.courseId && c.order < cur.order; })
+      .sort(function (a, b) { return b.order - a.order; });
+    for (var i = 0; i < before.length; i++) {
+      var ls = lessons.filter(function (l) { return l.chapterId === before[i].id; }).sort(function (a, b) { return a.order - b.order; });
+      if (ls.length) return { ch: before[i], lesson: ls[ls.length - 1] };
+    }
+    return null;
+  }
+
   // Bài đầu tiên của chương kế tiếp (cùng khóa học) — dùng cho nút "Sang Chương X: … →" ở cuối chương
   function nextChapterLesson(chapters, lessons, chapterId) {
     var cur = chapters.filter(function (c) { return c.id === chapterId; })[0];
@@ -362,6 +375,18 @@
     }
     fill(pv, prev, -1);
     fill(nx, next, 1);
+    // Đầu chương → nút về bài cuối chương trước (vd. l10: "← Chương 2: Tầng ứng dụng")
+    if (!prev && chapters && lessons) {
+      var pvCh = previousChapterLesson(chapters, lessons, lesson.chapterId);
+      if (pvCh) {
+        var pTitle = String(pvCh.ch.title || "").replace(/^Chương\s*\d+\s*:\s*/i, "");
+        var pLabel = "← Chương " + pvCh.ch.order + ": " + pTitle;
+        pv.hidden = false;
+        pv.href = "lesson.html?id=" + encodeURIComponent(pvCh.lesson.id);
+        pv.querySelector(".ls-foot__name").textContent = pLabel;
+        pv.setAttribute("aria-label", pLabel);
+      }
+    }
     // Hết bài trong chương → nút sang chương kế tiếp (vd. l5: "Sang Chương 2: Tầng ứng dụng →")
     if (!next && chapters && lessons) {
       var nxCh = nextChapterLesson(chapters, lessons, lesson.chapterId);

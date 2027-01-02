@@ -4773,10 +4773,525 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "Tầng giao vận cung cấp giao tiếp logic giữa các tiến trình trên hai máy.\n• Đa hợp/đa phân (multiplexing/demultiplexing) theo số hiệu cổng.\n• Hai giao thức chính: UDP (không tin cậy) và TCP (tin cậy)."
+          "id": "vai-tro-tang",
+          "type": "tabs",
+          "eyebrow": "PHẦN 1 · 3.1.1",
+          "toc": "1. Vai trò tầng giao vận",
+          "title": "Vai trò tầng giao vận: tiến trình ↔ tiến trình",
+          "tabs": [
+            {
+              "id": "mang-vs-giao-van",
+              "label": "Tầng mạng vs Tầng giao vận",
+              "paragraph": "**Tầng giao vận** (transport layer) cung cấp giao tiếp logic giữa các **tiến trình** (process) trên hai máy khác nhau — còn tầng mạng chỉ đưa gói tin tới **đúng máy** chứ chưa tới đúng ứng dụng.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Tầng mạng — host ↔ host",
+                  "desc": "Đưa gói tin tới địa chỉ IP của máy đích, không biết trên máy có ứng dụng nào."
+                },
+                {
+                  "no": "2",
+                  "title": "Tầng giao vận — process ↔ process",
+                  "desc": "Đưa dữ liệu tới đúng tiến trình chạy trên máy đích nhờ số hiệu cổng (port)."
+                },
+                {
+                  "no": "3",
+                  "title": "Cổng (port) là gì?",
+                  "desc": "Con số 16 bit gắn với mỗi socket để phân biệt các tiến trình trên cùng một máy."
+                },
+                {
+                  "no": "4",
+                  "title": "Hai giao thức chính",
+                  "desc": "UDP (không kết nối, không tin cậy) và TCP (hướng kết nối, tin cậy)."
+                }
+              ],
+              "note": {
+                "title": "Tầng mạng đã tới máy — vì sao vẫn cần tầng giao vận?",
+                "text": "Một máy tính chạy nhiều ứng dụng cùng lúc (trình duyệt, email, game…). Gói tin IP tới máy đích phải được **phân phối về đúng tiến trình** — đó là nhiệm vụ của tầng giao vận.",
+                "columns": [
+                  {
+                    "title": "Tầng mạng (Network)",
+                    "steps": [
+                      "Địa chỉ IP của máy đích",
+                      "Đưa gói tin host → host",
+                      "Chưa biết ứng dụng nào nhận"
+                    ]
+                  },
+                  {
+                    "title": "Tầng giao vận (Transport)",
+                    "steps": [
+                      "Thêm số hiệu cổng nguồn/đích",
+                      "Đưa dữ liệu process → process",
+                      "Đa hợp/đa phân giữa nhiều ứng dụng"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "an-du",
+              "label": "Ẩn dụ gửi thư",
+              "paragraph": "Có thể hình dung tầng giao vận như **nhân viên phát thư** trong một tòa nhà: bưu tá chỉ đưa thư tới tòa nhà (tầng mạng), còn nhân viên phát thư đưa lá thư tới đúng người nhận trong nhà (tầng giao vận).",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Gia đình / tòa nhà = host",
+                  "desc": "Cả tòa nhà có chung một địa chỉ (địa chỉ IP của máy)."
+                },
+                {
+                  "no": "2",
+                  "title": "Người nhận trong nhà = tiến trình",
+                  "desc": "Mỗi người là một ứng dụng đang chờ nhận dữ liệu (socket + cổng)."
+                },
+                {
+                  "no": "3",
+                  "title": "Nhân viên phát thư = tầng giao vận",
+                  "desc": "Nhận thư từ bưu tá, đưa đúng phòng người nhận; khi gửi thì gom thư của cả nhà đưa bưu tá."
+                },
+                {
+                  "no": "4",
+                  "title": "Bưu tá = tầng mạng",
+                  "desc": "Chỉ chở thư tới đúng tòa nhà, không quan tâm ai nhận bên trong."
+                }
+              ],
+              "note": {
+                "title": "Vì sao phải có người phát thư?",
+                "text": "Nếu không có tầng giao vận, bưu tá (tầng mạng) ném chung thư vào sảnh tòa nhà — không ai biết lá thư đó dành cho ai. Nhân viên phát thư (cổng) mới đưa đúng người nhận.",
+                "columns": [
+                  {
+                    "title": "Chỉ có tầng mạng",
+                    "steps": [
+                      "Gói tin tới đúng máy",
+                      "Không biết ứng dụng nào nhận",
+                      "Ứng dụng không phân biệt được dữ liệu"
+                    ]
+                  },
+                  {
+                    "title": "Có thêm tầng giao vận",
+                    "steps": [
+                      "Gắn số hiệu cổng của tiến trình",
+                      "Đa phân tới đúng socket",
+                      "Gom dữ liệu từ nhiều ứng dụng để đa hợp"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "mux-demux",
+          "type": "interactive",
+          "kind": "mux-demux",
+          "eyebrow": "PHẦN 2 · 3.1.2",
+          "toc": "2. Đa hợp & Đa phân",
+          "title": "Đa hợp & Đa phân (Multiplexing / Demultiplexing)",
+          "intro": "**Đa hợp** gom dữ liệu từ nhiều ứng dụng trên một máy, gắn cổng rồi gửi xuống tầng mạng. **Đa phân** ở máy nhận dùng cổng (và IP) để phân phối segment tới đúng socket. Chọn chế độ rồi bấm vào từng segment để xem nó tới socket nào.",
+          "modes": [
+            {
+              "id": "udp",
+              "label": "UDP",
+              "rule": "UDP đa phân theo **cặp (IP đích, Port đích)** — không phụ thuộc IP/Port nguồn.",
+              "desc": "Với UDP, hai segment từ hai nguồn khác nhau nhưng cùng IP đích và Port đích sẽ tới **cùng một socket**.",
+              "sockets": [
+                {
+                  "id": "s-dns",
+                  "label": "Socket DNS · :53",
+                  "sub": "203.0.113.5 : 53"
+                },
+                {
+                  "id": "s-game",
+                  "label": "Socket game · :27015",
+                  "sub": "203.0.113.9 : 27015"
+                }
+              ],
+              "segments": [
+                {
+                  "id": "u1",
+                  "from": "192.168.1.10 : 50000",
+                  "to": "203.0.113.5 : 53",
+                  "socket": "s-dns",
+                  "note": "IP đích 203.0.113.5 + port 53 → socket DNS."
+                },
+                {
+                  "id": "u2",
+                  "from": "192.168.1.77 : 51234",
+                  "to": "203.0.113.5 : 53",
+                  "socket": "s-dns",
+                  "note": "Nguồn khác hẳn (IP + port khác) nhưng cùng đích → vẫn vào socket DNS."
+                },
+                {
+                  "id": "u3",
+                  "from": "192.168.1.10 : 60000",
+                  "to": "203.0.113.9 : 27015",
+                  "socket": "s-game",
+                  "note": "Đích IP + port khác → socket game."
+                }
+              ]
+            },
+            {
+              "id": "tcp",
+              "label": "TCP",
+              "rule": "TCP đa phân theo **bộ 4 (IP nguồn, Port nguồn, IP đích, Port đích)** — mỗi kết nối là một socket.",
+              "desc": "Với TCP, cùng một server cổng 80 vẫn tách riêng từng client nhờ IP/Port nguồn — mỗi kết nối TCP có socket riêng.",
+              "sockets": [
+                {
+                  "id": "s1",
+                  "label": "Socket kết nối 1",
+                  "sub": "192.168.1.10 : 50000 ↔ 203.0.113.5 : 80"
+                },
+                {
+                  "id": "s2",
+                  "label": "Socket kết nối 2",
+                  "sub": "192.168.1.77 : 50000 ↔ 203.0.113.5 : 80"
+                },
+                {
+                  "id": "s3",
+                  "label": "Socket kết nối 3",
+                  "sub": "192.168.1.10 : 50001 ↔ 203.0.113.5 : 80"
+                }
+              ],
+              "segments": [
+                {
+                  "id": "t1",
+                  "from": "192.168.1.10 : 50000",
+                  "to": "203.0.113.5 : 80",
+                  "socket": "s1",
+                  "note": "Bộ 4 (192.168.1.10, 50000, 203.0.113.5, 80) → socket kết nối 1."
+                },
+                {
+                  "id": "t2",
+                  "from": "192.168.1.77 : 50000",
+                  "to": "203.0.113.5 : 80",
+                  "socket": "s2",
+                  "note": "Cùng port nguồn 50000 nhưng IP nguồn khác → vẫn là kết nối khác (socket 2)."
+                },
+                {
+                  "id": "t3",
+                  "from": "192.168.1.10 : 50001",
+                  "to": "203.0.113.5 : 80",
+                  "socket": "s3",
+                  "note": "Cùng IP nguồn nhưng port nguồn khác → kết nối khác (socket 3)."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "so-sanh-tcp-udp",
+          "type": "table",
+          "eyebrow": "PHẦN 3 · 3.1.3",
+          "toc": "3. So sánh TCP và UDP",
+          "title": "So sánh TCP và UDP",
+          "intro": "Hai giao thức tầng giao vận cùng chạy trên IP nhưng phục vụ hai mục tiêu khác nhau: **tin cậy** (TCP) và **nhanh gọn** (UDP).",
+          "columns": [
+            "Tiêu chí",
+            "TCP",
+            "UDP",
+            "Ghi chú"
+          ],
+          "rows": [
+            [
+              "Hướng kết nối",
+              {
+                "text": "Có — bắt tay 3 bước",
+                "tone": "blue"
+              },
+              {
+                "text": "Không — gửi ngay",
+                "tone": "amber"
+              },
+              "TCP thiết lập kết nối trước khi truyền dữ liệu."
+            ],
+            [
+              "Độ tin cậy",
+              {
+                "text": "Có — đảm bảo tới đích",
+                "tone": "blue"
+              },
+              {
+                "text": "Không — có thể mất gói",
+                "tone": "amber"
+              },
+              "TCP truyền lại gói mất; UDP không."
+            ],
+            [
+              "Thứ tự dữ liệu",
+              {
+                "text": "Có — số thứ tự Seq",
+                "tone": "blue"
+              },
+              {
+                "text": "Không",
+                "tone": "amber"
+              },
+              "TCP ghép lại đúng thứ tự byte; UDP không đảm bảo."
+            ],
+            [
+              "Điều khiển luồng / tắc nghẽn",
+              {
+                "text": "Có (rwnd, cwnd)",
+                "tone": "blue"
+              },
+              {
+                "text": "Không",
+                "tone": "amber"
+              },
+              "TCP giảm tốc độ khi mạng tắc; UDP vẫn gửi theo ứng dụng."
+            ],
+            [
+              "Header",
+              {
+                "text": "20 byte (tối thiểu)",
+                "tone": "blue"
+              },
+              {
+                "text": "8 byte",
+                "tone": "amber"
+              },
+              "Header TCP lớn hơn vì chứa nhiều thông tin điều khiển."
+            ],
+            [
+              "Tốc độ / Overhead",
+              {
+                "text": "Chậm hơn, overhead lớn",
+                "tone": "blue"
+              },
+              {
+                "text": "Nhanh, overhead nhỏ",
+                "tone": "amber"
+              },
+              "UDP hợp ứng dụng cần độ trễ thấp."
+            ],
+            [
+              "Ứng dụng tiêu biểu",
+              {
+                "text": "HTTP, HTTPS, SMTP, FTP, SSH",
+                "tone": "blue"
+              },
+              {
+                "text": "DNS, VoIP, game, DHCP, TFTP",
+                "tone": "amber"
+              },
+              "DNS thường dùng UDP 53, chuyển TCP 53 khi dữ liệu lớn."
+            ]
+          ]
+        },
+        {
+          "id": "phan-loai-cong",
+          "type": "tabs",
+          "eyebrow": "PHẦN 4 · 3.1.4",
+          "toc": "4. Phân loại cổng (Port)",
+          "title": "Phân loại cổng (Port) — 3 dải cổng",
+          "tabs": [
+            {
+              "id": "dai-cong",
+              "label": "3 dải cổng",
+              "paragraph": "Cổng là số 16 bit (0 – 65535). IANA chia thành **3 dải** giúp biết cổng dùng cho việc gì:",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Well-known: 0 – 1023",
+                  "desc": "Cổng dịch vụ chuẩn cho các giao thức phổ biến: HTTP 80, HTTPS 443, DNS 53, SMTP 25, SSH 22…"
+                },
+                {
+                  "no": "2",
+                  "title": "Registered: 1024 – 49151",
+                  "desc": "Cổng được IANA đăng ký cho ứng dụng cụ thể: MySQL 3306, PostgreSQL 5432, RDP 3389…"
+                },
+                {
+                  "no": "3",
+                  "title": "Ephemeral / Dynamic: 49152 – 65535",
+                  "desc": "Cổng tạm mà hệ điều hành cấp cho phía client khi mở kết nối."
+                },
+                {
+                  "no": "4",
+                  "title": "Cổng nguồn và cổng đích",
+                  "desc": "Server lắng nghe ở cổng dịch vụ (well-known); client dùng một cổng tạm làm cổng nguồn."
+                }
+              ],
+              "note": {
+                "title": "Một cổng thuộc tầng nào?",
+                "text": "Số hiệu cổng nằm trong **header của tầng giao vận** (UDP/TCP), nhưng **do tầng ứng dụng chọn** hoặc do hệ điều hành cấp. Đó là lý do gọi là “cổng ứng dụng”.",
+                "columns": [
+                  {
+                    "title": "Phía server",
+                    "steps": [
+                      "Mở socket lắng nghe cổng cố định",
+                      "Ví dụ web server :443, DNS server :53",
+                      "Cổng well-known thường cần quyền quản trị"
+                    ]
+                  },
+                  {
+                    "title": "Phía client",
+                    "steps": [
+                      "Hệ điều hành cấp cổng tạm (ephemeral)",
+                      "Ví dụ 192.168.1.10 : 50000",
+                      "Ghép với IP tạo địa chỉ tiến trình"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "vi-du-thuc-te",
+              "label": "Ví dụ thực tế",
+              "paragraph": "Cùng lúc trên máy bạn có nhiều ứng dụng dùng mạng — mỗi kết nối có một cổng nguồn tạm riêng:",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Mở trang web HTTPS",
+                  "desc": "Trình duyệt: 192.168.1.10 : 50000 → 203.0.113.5 : 443 (cổng nguồn tạm, cổng đích well-known)."
+                },
+                {
+                  "no": "2",
+                  "title": "Truy vấn DNS",
+                  "desc": "Hệ điều hành: 192.168.1.10 : 51234 → 203.0.113.5 : 53 (UDP)."
+                },
+                {
+                  "no": "3",
+                  "title": "Đăng nhập SSH",
+                  "desc": "Terminal: 192.168.1.10 : 51000 → 203.0.113.5 : 22 (TCP, cổng ngẫu nhiên mới mỗi phiên)."
+                },
+                {
+                  "no": "4",
+                  "title": "Vì sao cùng một máy gửi được nhiều thứ?",
+                  "desc": "Mỗi kết nối có cổng nguồn riêng nên tầng giao vận phân biệt được dữ liệu của từng ứng dụng."
+                }
+              ],
+              "note": {
+                "title": "Ghi nhớ cổng hay gặp",
+                "text": "Các cổng **0–1023** là cổng quen thuộc nhất trong đề thi: **80 HTTP · 443 HTTPS · 22 SSH · 25 SMTP · 53 DNS · 21 FTP** (TCP) và **53 DNS · 67/68 DHCP · 69 TFTP** (UDP).",
+                "columns": [
+                  {
+                    "title": "TCP hay gặp",
+                    "steps": [
+                      "80 HTTP · 443 HTTPS",
+                      "22 SSH · 21 FTP · 25 SMTP"
+                    ]
+                  },
+                  {
+                    "title": "UDP hay gặp",
+                    "steps": [
+                      "53 DNS · 67/68 DHCP",
+                      "69 TFTP · 143/110 là TCP (IMAP/POP3)"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · TỔNG KẾT & THỰC HÀNH",
+          "toc": "5. Tổng kết & Luyện tập",
+          "title": "Từ khóa cần nhớ & Luyện tập đúng chủ đề",
+          "chips": [
+            "Socket",
+            "Port",
+            "Đa hợp",
+            "Đa phân",
+            "TCP",
+            "UDP",
+            "Well-known port",
+            "Ephemeral port"
+          ],
+          "items": [
+            {
+              "term": "Socket",
+              "def": "Cửa giao tiếp giữa ứng dụng và tầng giao vận, xác định bởi IP + Port."
+            },
+            {
+              "term": "Port",
+              "def": "Số hiệu 16 bit (0–65535) để phân biệt các tiến trình trên cùng một máy."
+            },
+            {
+              "term": "Đa hợp",
+              "def": "Multiplexing: gom dữ liệu từ nhiều ứng dụng, gắn cổng rồi gửi xuống tầng mạng."
+            },
+            {
+              "term": "Đa phân",
+              "def": "Demultiplexing: dùng cổng (và IP) ở máy nhận để phân phối dữ liệu tới đúng socket."
+            },
+            {
+              "term": "TCP",
+              "def": "Giao thức hướng kết nối, tin cậy, có thứ tự — header tối thiểu 20 byte."
+            },
+            {
+              "term": "UDP",
+              "def": "Giao thức không kết nối, không đảm bảo — header 8 byte, nhanh và ít overhead."
+            },
+            {
+              "term": "Well-known port",
+              "def": "Dải cổng 0–1023 dành cho dịch vụ chuẩn: HTTP 80, HTTPS 443, DNS 53…"
+            },
+            {
+              "term": "Ephemeral port",
+              "def": "Dải cổng tạm 49152–65535 cấp cho client khi mở kết nối."
+            }
+          ]
+        }
+      ],
+      "heroSub": "Chương 3 bắt đầu từ câu hỏi: làm sao dữ liệu từ một ứng dụng trên máy này tới đúng ứng dụng trên máy khác? Tầng giao vận giải quyết bằng cổng (port), đa hợp/đa phân và hai giao thức: UDP (nhanh, gọn) với TCP (tin cậy, có kết nối).",
+      "typeLabel": "Lý thuyết cơ bản",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 3",
+      "quiz": [
+        {
+          "q": "Tầng giao vận cung cấp giao tiếp logic giữa ai với ai?",
+          "options": [
+            "Giữa các tiến trình trên hai máy khác nhau",
+            "Giữa hai router trên đường đi",
+            "Giữa hai card mạng trong cùng máy",
+            "Giữa hai tên miền khác nhau"
+          ],
+          "answer": 0,
+          "explain": "Tầng giao vận cung cấp giao tiếp process ↔ process; tầng mạng chỉ đưa gói tin tới máy (host ↔ host)."
+        },
+        {
+          "q": "UDP đa phân (demultiplexing) một segment dựa vào thông tin nào?",
+          "options": [
+            "Bộ 4: IP nguồn, Port nguồn, IP đích, Port đích",
+            "Cặp (IP đích, Port đích)",
+            "Địa chỉ MAC đích",
+            "Số thứ tự Seq và ACK"
+          ],
+          "answer": 1,
+          "explain": "UDP dùng cặp (IP đích, Port đích): cùng đích thì tới cùng socket dù nguồn khác nhau."
+        },
+        {
+          "q": "TCP phân biệt các socket nhận bằng “bộ 4” nào?",
+          "options": [
+            "Cặp (IP đích, Port đích)",
+            "Cặp (MAC nguồn, MAC đích)",
+            "Bộ 4 (IP nguồn, Port nguồn, IP đích, Port đích)",
+            "Cặp (Seq, ACK)"
+          ],
+          "answer": 2,
+          "explain": "TCP phân phối theo bộ 4 (IP nguồn, Port nguồn, IP đích, Port đích) — mỗi kết nối là một socket riêng."
+        },
+        {
+          "q": "Dải cổng well-known (cổng dịch vụ phổ biến) là dải nào?",
+          "options": [
+            "1024 – 49151",
+            "49152 – 65535",
+            "0 – 65535",
+            "0 – 1023"
+          ],
+          "answer": 3,
+          "explain": "Well-known: 0–1023 (HTTP 80, HTTPS 443, DNS 53…). Registered: 1024–49151; Ephemeral: 49152–65535."
+        },
+        {
+          "q": "Nhận định nào đúng về TCP?",
+          "options": [
+            "Có kết nối, tin cậy, đảm bảo thứ tự, header tối thiểu 20 byte",
+            "Không kết nối, header 8 byte",
+            "Nhanh hơn UDP nhưng có thể mất gói",
+            "Không có điều khiển luồng và điều khiển tắc nghẽn"
+          ],
+          "answer": 0,
+          "explain": "TCP hướng kết nối (bắt tay 3 bước), tin cậy, đảm bảo thứ tự, có điều khiển luồng/tắc nghẽn, header tối thiểu 20 byte."
         }
       ]
     },
@@ -4795,10 +5310,400 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "UDP là giao thức không kết nối, không đảm bảo tin cậy.\n• Header 8 byte: cổng nguồn, cổng đích, độ dài, checksum.\n• Ưu điểm: nhanh, ít chi phí; dùng cho DNS, video, game."
+          "id": "vi-sao-udp",
+          "type": "tabs",
+          "eyebrow": "PHẦN 1 · 3.2.1",
+          "toc": "1. Vì sao vẫn cần UDP?",
+          "title": "UDP — Vì sao vẫn cần giao thức không tin cậy?",
+          "tabs": [
+            {
+              "id": "uu-diem",
+              "label": "Ưu điểm",
+              "paragraph": "**UDP** (User Datagram Protocol) gần như chỉ “bọc” dữ liệu của ứng dụng bằng 8 byte header rồi giao ngay cho tầng mạng. Nhờ đơn giản nên UDP có những ưu điểm rõ rệt:",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Không bắt tay — gửi ngay",
+                  "desc": "Không mất 1 RTT để thiết lập kết nối như TCP → độ trễ khởi đầu thấp."
+                },
+                {
+                  "no": "2",
+                  "title": "Header nhỏ — 8 byte",
+                  "desc": "So với 20 byte tối thiểu của TCP → ít overhead hơn, đỡ tốn băng thông."
+                },
+                {
+                  "no": "3",
+                  "title": "Không điều khiển tắc nghẽn",
+                  "desc": "UDP gửi theo nhịp ứng dụng chọn — không bị TCP kéo chậm khi mạng tắc."
+                },
+                {
+                  "no": "4",
+                  "title": "Đơn giản & hỗ trợ multicast",
+                  "desc": "Dễ cài đặt, phù hợp gửi một–nhiều (multicast) hoặc quảng bá (broadcast)."
+                }
+              ],
+              "note": {
+                "title": "UDP = IP + cổng + checksum tối giản",
+                "text": "UDP không làm gì nhiều hơn việc **thêm cổng nguồn/cổng đích** và **mã kiểm tra lỗi** cho dữ liệu. Mọi sự tin cậy, thứ tự, kiểm soát tốc độ (nếu cần) là do **ứng dụng tự làm**.",
+                "columns": [
+                  {
+                    "title": "UDP làm",
+                    "steps": [
+                      "Đa hợp/đa phân qua cổng",
+                      "Checksum phát hiện lỗi",
+                      "Gửi ngay xuống IP"
+                    ]
+                  },
+                  {
+                    "title": "Ứng dụng tự làm (nếu cần)",
+                    "steps": [
+                      "Đánh số thứ tự gói",
+                      "Phát hiện mất gói, truyền lại",
+                      "Điều chỉnh tốc độ gửi"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "ung-dung-udp",
+              "label": "Ứng dụng điển hình",
+              "paragraph": "UDP được dùng ở những nơi **độ trễ thấp** và **trao đổi ngắn** quan trọng hơn việc nhận đủ từng byte:",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "DNS — truy vấn ngắn",
+                  "desc": "Một câu hỏi, một câu trả lời nhỏ: dùng UDP cổng 53."
+                },
+                {
+                  "no": "2",
+                  "title": "VoIP & video hội nghị",
+                  "desc": "Gói đến muộn thì vô nghĩa — thà mất gói còn hơn chờ truyền lại."
+                },
+                {
+                  "no": "3",
+                  "title": "Game trực tuyến",
+                  "desc": "Vị trí người chơi được cập nhật liên tục, gói cũ không còn giá trị."
+                },
+                {
+                  "no": "4",
+                  "title": "DHCP & TFTP",
+                  "desc": "Giao thức nền chạy trước khi máy có cấu hình mạng; dữ liệu nhỏ, đơn giản."
+                }
+              ],
+              "note": {
+                "title": "Vì sao DNS dùng UDP mà không dùng TCP?",
+                "text": "Truy vấn DNS điển hình rất ngắn (một gói hỏi – một gói đáp). Dùng TCP sẽ tốn thêm 1 RTT bắt tay. Khi câu trả lời **quá lớn** (> 512 byte), khi **zone transfer** hoặc **DNSSEC**, DNS chuyển sang **TCP 53**.",
+                "columns": [
+                  {
+                    "title": "UDP 53 — mặc định",
+                    "steps": [
+                      "Một gói hỏi – một gói đáp",
+                      "Nhanh, không bắt tay",
+                      "Phản hồi thường < 512 byte"
+                    ]
+                  },
+                  {
+                    "title": "TCP 53 — khi cần",
+                    "steps": [
+                      "Phản hồi lớn, zone transfer",
+                      "DNSSEC",
+                      "Cần truyền tin cậy"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "udp-header",
+          "type": "interactive",
+          "kind": "header-grid",
+          "eyebrow": "PHẦN 2 · 3.2.2",
+          "toc": "2. Header UDP (8 byte)",
+          "title": "Cấu trúc header UDP (8 byte)",
+          "intro": "Header UDP chỉ gồm **4 trường, mỗi trường 16 bit** — tổng cộng 8 byte. Bấm vào từng trường để xem vai trò và ví dụ giá trị.",
+          "grid": {
+            "unitBits": 4,
+            "cols": 8,
+            "topLabels": [
+              "Bit 0",
+              "15",
+              "16",
+              "31"
+            ],
+            "rows": [
+              [
+                {
+                  "id": "sport",
+                  "name": "Source Port",
+                  "sub": "16 bit",
+                  "span": 4,
+                  "desc": "Cổng nguồn: cổng của tiến trình gửi — thường là cổng tạm (ephemeral) do hệ điều hành cấp.",
+                  "example": "Ví dụ: 0x1F90 = 50000"
+                },
+                {
+                  "id": "dport",
+                  "name": "Dest Port",
+                  "sub": "16 bit",
+                  "span": 4,
+                  "desc": "Cổng đích: cổng dịch vụ của tiến trình nhận, dùng để đa phân tới đúng socket.",
+                  "example": "Ví dụ: 0x0035 = 53 (DNS)"
+                }
+              ],
+              [
+                {
+                  "id": "length",
+                  "name": "Length",
+                  "sub": "16 bit",
+                  "span": 4,
+                  "desc": "Độ dài toàn bộ datagram UDP tính bằng byte: gồm header 8 byte + dữ liệu.",
+                  "example": "Ví dụ: 20 byte dữ liệu → Length = 8 + 20 = 28 (0x001C)"
+                },
+                {
+                  "id": "checksum",
+                  "name": "Checksum",
+                  "sub": "16 bit",
+                  "span": 4,
+                  "desc": "Mã kiểm tra lỗi cho header + dữ liệu. Giá trị 0 nghĩa là gửi không kiểm tra checksum.",
+                  "example": "Ví dụ: 0x9E7D (tính ở Phần 3)"
+                }
+              ]
+            ]
+          },
+          "footnote": "Không có trường nào cho số thứ tự, xác nhận hay cửa sổ — vì UDP không đảm bảo tin cậy, thứ tự hay điều khiển luồng."
+        },
+        {
+          "id": "udp-checksum",
+          "type": "interactive",
+          "kind": "udp-checksum",
+          "eyebrow": "PHẦN 3 · 3.2.3",
+          "toc": "3. Lab Checksum UDP",
+          "title": "Lab tính Checksum UDP (bù 1 — 1's complement)",
+          "intro": "Nhập 3 số 16-bit (dạng hex) để xem từng bước tính checksum UDP: cộng tất cả → **cộng gập phần carry** → lấy **bù 1**. Bấm một ví dụ có sẵn để thử ngay.",
+          "defaults": [
+            "4500",
+            "003C",
+            "1C46"
+          ],
+          "presets": [
+            {
+              "label": "Ví dụ 1",
+              "words": [
+                "4500",
+                "003C",
+                "1C46"
+              ]
+            },
+            {
+              "label": "Ví dụ 2",
+              "words": [
+                "E34F",
+                "2396",
+                "0000"
+              ]
+            }
+          ],
+          "note": "Bên nhận cộng lại **tất cả** các từ 16-bit (kể cả trường checksum) và gập carry: nếu kết quả là **0xFFFF** là dữ liệu không bị lỗi; khác 0xFFFF thì bỏ datagram."
+        },
+        {
+          "id": "khi-nao-udp",
+          "type": "table",
+          "eyebrow": "PHẦN 4 · 3.2.4",
+          "toc": "4. Khi nào chọn UDP, khi nào tránh?",
+          "title": "Khi nào chọn UDP, khi nào nên tránh?",
+          "intro": "Cùng một quyết định: **dữ liệu có cần đủ từng byte, đúng thứ tự không?** — có thì TCP, không thì cân nhắc UDP.",
+          "columns": [
+            "Tình huống",
+            "Đặc điểm",
+            "Khuyến nghị",
+            "Ghi chú"
+          ],
+          "rows": [
+            [
+              "Gọi thoại / video hội nghị (VoIP)",
+              "Chấp nhận mất ít gói, cần độ trễ rất thấp",
+              {
+                "text": "Nên dùng UDP",
+                "tone": "amber"
+              },
+              "Mất gói gây giật nhẹ nhưng không phải chờ truyền lại."
+            ],
+            [
+              "Game trực tuyến",
+              "Cập nhật vị trí liên tục, cần tức thời",
+              {
+                "text": "Nên dùng UDP",
+                "tone": "amber"
+              },
+              "Gói vị trí cũ đến muộn đã vô nghĩa."
+            ],
+            [
+              "Truy vấn DNS thông thường",
+              "Một câu hỏi – một câu trả lời ngắn",
+              {
+                "text": "Nên dùng UDP",
+                "tone": "amber"
+              },
+              "Dữ liệu lớn / zone transfer → chuyển TCP 53."
+            ],
+            [
+              "DHCP, TFTP",
+              "Giao thức nền, dữ liệu nhỏ, đơn giản",
+              {
+                "text": "Nên dùng UDP",
+                "tone": "amber"
+              },
+              "DHCP chạy trước khi máy có IP; TFTP không xác thực."
+            ],
+            [
+              "Web, email, FTP",
+              "Cần đủ từng byte, đúng thứ tự",
+              {
+                "text": "Nên dùng TCP",
+                "tone": "blue"
+              },
+              "Mất một byte có thể làm hỏng trang/tệp."
+            ],
+            [
+              "Ngân hàng, thanh toán, SSH",
+              "Phải tin cậy và bảo mật",
+              {
+                "text": "Nên dùng TCP",
+                "tone": "blue"
+              },
+              "HTTPS = HTTP chạy trên TLS, cổng 443."
+            ],
+            [
+              "Video streaming lưu trữ (YouTube…)",
+              "Dữ liệu lớn nhưng có bộ đệm đủ",
+              {
+                "text": "Nên dùng TCP",
+                "tone": "blue"
+              },
+              "Truyền bằng HTTP/TCP có bộ đệm để phát mượt."
+            ]
+          ],
+          "caption": "Không có “UDP tốt hơn TCP” — chỉ có lựa chọn phù hợp với ứng dụng. Điểm chung của nhóm UDP: chấp nhận mất gói để đổi lấy độ trễ thấp và ít overhead."
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · TỔNG KẾT & THỰC HÀNH",
+          "toc": "5. Tổng kết & Luyện tập",
+          "title": "Từ khóa cần nhớ & Luyện tập đúng chủ đề",
+          "chips": [
+            "UDP",
+            "Datagram",
+            "8 byte",
+            "Source Port",
+            "Dest Port",
+            "Length",
+            "Checksum",
+            "Bù 1 (1's complement)"
+          ],
+          "items": [
+            {
+              "term": "UDP",
+              "def": "User Datagram Protocol — giao thức không kết nối, không đảm bảo tin cậy, rất gọn."
+            },
+            {
+              "term": "Datagram",
+              "def": "Đơn vị dữ liệu của UDP: header 8 byte + dữ liệu ứng dụng."
+            },
+            {
+              "term": "8 byte",
+              "def": "Kích thước header UDP: 4 trường, mỗi trường 16 bit."
+            },
+            {
+              "term": "Source Port",
+              "def": "Cổng nguồn 16 bit của tiến trình gửi (thường là cổng tạm)."
+            },
+            {
+              "term": "Dest Port",
+              "def": "Cổng đích 16 bit — nơi tầng giao vận máy nhận dùng để đa phân."
+            },
+            {
+              "term": "Length",
+              "def": "Độ dài toàn bộ datagram UDP (byte): header + dữ liệu."
+            },
+            {
+              "term": "Checksum",
+              "def": "Mã kiểm tra lỗi 16 bit tính bằng bù 1 trên header + dữ liệu."
+            },
+            {
+              "term": "Bù 1 (1's complement)",
+              "def": "Cộng các từ 16-bit có gập carry, rồi lấy bù 1 (~) — tổng kiểm tra bên nhận phải bằng 0xFFFF."
+            }
+          ],
+          "practice": [
+            {
+              "title": "Ôn cổng & giao vận của DNS (UDP 53)",
+              "href": "protocol-flashcards.html?id=e6",
+              "hint": "Trắc nghiệm cổng và giao vận của DNS"
+            }
+          ]
+        }
+      ],
+      "heroSub": "UDP là giao thức tầng giao vận tối giản: không kết nối, không đảm bảo tin cậy, header chỉ 8 byte — đổi lại rất nhanh và ít overhead. Hiểu vì sao DNS, VoIP, game, DHCP, TFTP lại chọn UDP, cấu trúc header và cách tính checksum bù 1.",
+      "typeLabel": "Lý thuyết cơ bản",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 3",
+      "quiz": [
+        {
+          "q": "Header UDP có kích thước bao nhiêu?",
+          "options": [
+            "20 byte",
+            "8 byte",
+            "4 byte",
+            "16 byte"
+          ],
+          "answer": 1,
+          "explain": "Header UDP gồm 4 trường 16 bit (Source Port, Dest Port, Length, Checksum) = 8 byte. TCP tối thiểu 20 byte."
+        },
+        {
+          "q": "Bốn trường trong header UDP là:",
+          "options": [
+            "Sequence, ACK, Window, Checksum",
+            "Version, Length, Type, Checksum",
+            "Source Port, Dest Port, Length, Checksum",
+            "Source Port, Dest Port, Seq, Flags"
+          ],
+          "answer": 2,
+          "explain": "UDP chỉ có 4 trường: Source Port, Dest Port, Length và Checksum (mỗi trường 16 bit)."
+        },
+        {
+          "q": "Vì sao DNS truy vấn thông thường dùng UDP?",
+          "options": [
+            "Vì UDP đảm bảo dữ liệu đến đúng thứ tự",
+            "Vì DNS chạy trên cổng 25",
+            "Vì UDP có điều khiển tắc nghẽn",
+            "Vì truy vấn ngắn, cần nhanh và không cần bắt tay"
+          ],
+          "answer": 3,
+          "explain": "Truy vấn DNS ngắn (một gói hỏi – một gói đáp) nên UDP 53 nhanh hơn. TCP 53 dùng khi phản hồi lớn hoặc zone transfer."
+        },
+        {
+          "q": "Checksum UDP được tính bằng cách nào?",
+          "options": [
+            "Bù 1 của tổng các từ 16-bit (có cộng gập carry)",
+            "CRC-32 trên toàn bộ gói",
+            "XOR của tất cả các byte",
+            "Băm MD5 của dữ liệu"
+          ],
+          "answer": 0,
+          "explain": "Cộng các từ 16-bit, gập phần carry vào, rồi lấy bù 1 (~). Bên nhận cộng tất cả kể cả checksum phải ra 0xFFFF."
+        },
+        {
+          "q": "Trường Length trong header UDP cho biết gì?",
+          "options": [
+            "Chỉ độ dài phần dữ liệu",
+            "Độ dài toàn bộ datagram UDP: header + dữ liệu (byte)",
+            "Độ dài địa chỉ IP",
+            "Giá trị cổng nguồn"
+          ],
+          "answer": 1,
+          "explain": "Length tính bằng byte cho cả datagram UDP (header 8 byte + dữ liệu). Ví dụ 20 byte dữ liệu → Length = 28."
         }
       ]
     },
@@ -4817,10 +5722,545 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "TCP cung cấp truyền tin cậy, hướng kết nối.\n• Bắt tay 3 bước: SYN → SYN-ACK → ACK.\n• Header 20 byte, có số thứ tự, số xác nhận, cửa sổ.\n• Kết thúc kết nối bằng FIN/ACK."
+          "id": "tcp-header",
+          "type": "interactive",
+          "kind": "header-grid",
+          "eyebrow": "PHẦN 1 · 3.3.1",
+          "toc": "1. Header TCP (20 byte)",
+          "title": "Header TCP (20 byte) — các trường quan trọng",
+          "intro": "Header TCP tối thiểu **20 byte** (chưa kể phần Options). Bấm vào từng trường để xem kích thước, vai trò và ví dụ giá trị.",
+          "grid": {
+            "unitBits": 4,
+            "cols": 8,
+            "topLabels": [
+              "Bit 0",
+              "15",
+              "16",
+              "23",
+              "31"
+            ],
+            "rows": [
+              [
+                {
+                  "id": "sport",
+                  "name": "Src Port",
+                  "sub": "16 bit",
+                  "span": 4,
+                  "desc": "Cổng nguồn: cổng của tiến trình gửi.",
+                  "example": "Ví dụ: 50000"
+                },
+                {
+                  "id": "dport",
+                  "name": "Dst Port",
+                  "sub": "16 bit",
+                  "span": 4,
+                  "desc": "Cổng đích: cổng dịch vụ của tiến trình nhận (HTTP 80, HTTPS 443…).",
+                  "example": "Ví dụ: 443"
+                }
+              ],
+              [
+                {
+                  "id": "seq",
+                  "name": "Sequence Number",
+                  "sub": "32 bit",
+                  "span": 8,
+                  "desc": "Số thứ tự của byte đầu tiên trong segment — dùng để ghép đúng thứ tự và phát hiện thiếu byte.",
+                  "example": "Ví dụ: SYN chọn ISN x = 1000; segment dữ liệu đầu tiên có seq = 1001"
+                }
+              ],
+              [
+                {
+                  "id": "ack",
+                  "name": "Acknowledgment Number",
+                  "sub": "32 bit",
+                  "span": 8,
+                  "desc": "Số byte kế tiếp mà bên gửi đang mong nhận (ACK tích lũy) — mọi byte trước số này đã nhận đủ.",
+                  "example": "Ví dụ: nhận xong 1000 byte (seq 1..1000) → gửi ack = 1001"
+                }
+              ],
+              [
+                {
+                  "id": "offset",
+                  "name": "Data Offset",
+                  "sub": "4 bit",
+                  "span": 1,
+                  "desc": "Độ dài header TCP tính theo đơn vị 4 byte — cho biết dữ liệu bắt đầu ở đâu (thường là 5 = 20 byte).",
+                  "example": "Ví dụ: 5 → 5 × 4 = 20 byte"
+                },
+                {
+                  "id": "reserved",
+                  "name": "Reserved",
+                  "sub": "4 bit",
+                  "span": 1,
+                  "desc": "Dự phòng, hiện đặt bằng 0.",
+                  "example": "Ví dụ: 0000"
+                },
+                {
+                  "id": "flags",
+                  "name": "Flags",
+                  "sub": "8 bit",
+                  "span": 2,
+                  "desc": "Cờ điều khiển: SYN (mở kết nối), ACK (xác nhận hợp lệ), FIN (đóng kết nối), RST (đặt lại), PSH (đẩy dữ liệu ngay), URG.",
+                  "example": "Ví dụ: SYN=1 → 0x02; SYN+ACK → 0x12"
+                },
+                {
+                  "id": "window",
+                  "name": "Window Size",
+                  "sub": "16 bit",
+                  "span": 4,
+                  "desc": "Cửa sổ nhận (rwnd): số byte bên gửi được phép gửi liên tiếp mà không cần chờ ACK — dùng cho điều khiển luồng.",
+                  "example": "Ví dụ: 65535 (cửa sổ tối đa 16 bit)"
+                }
+              ],
+              [
+                {
+                  "id": "checksum",
+                  "name": "Checksum",
+                  "sub": "16 bit",
+                  "span": 4,
+                  "desc": "Mã kiểm tra lỗi cho cả header + dữ liệu TCP + pseudo-header (IP nguồn/đích).",
+                  "example": "Ví dụ: 0x9E7D"
+                },
+                {
+                  "id": "urgent",
+                  "name": "Urgent Pointer",
+                  "sub": "16 bit",
+                  "span": 4,
+                  "desc": "Con trỏ tới dữ liệu khẩn cấp — chỉ có ý nghĩa khi cờ URG được bật.",
+                  "example": "Ví dụ: 0 (bình thường)"
+                }
+              ],
+              [
+                {
+                  "id": "options",
+                  "name": "Options (tùy chọn)",
+                  "sub": "0 – 40 byte",
+                  "span": 8,
+                  "desc": "Phần tùy chọn như Maximum Segment Size (MSS), Window Scaling, SACK — không bắt buộc, vì vậy header TCP dài từ 20 đến 60 byte.",
+                  "example": "Ví dụ: MSS = 1460 byte"
+                }
+              ]
+            ]
+          },
+          "footnote": "Các trường điều khiển then chốt là **Sequence Number**, **Acknowledgment Number**, **cờ (SYN/ACK/FIN/RST/PSH)** và **Window Size** — các khối tiếp theo sẽ dùng chúng để mô phỏng."
+        },
+        {
+          "id": "tcp-handshake",
+          "type": "interactive",
+          "kind": "tcp-handshake",
+          "eyebrow": "PHẦN 2 · 3.3.2",
+          "toc": "2. Bắt tay 3 bước",
+          "title": "Mô phỏng bắt tay 3 bước (3-way handshake) & đóng kết nối",
+          "intro": "Bấm **Bước tiếp →** để theo dõi các thông điệp trao đổi và **trạng thái** của Client / Server sau mỗi bước. Chuyển tab để xem đóng kết nối 4 bước.",
+          "modes": [
+            {
+              "id": "open",
+              "label": "Bắt tay 3 bước",
+              "desc": "**Bắt tay 3 bước** mở kết nối TCP: hai bên đồng bộ số thứ tự ban đầu (ISN) và xác nhận sẵn sàng truyền dữ liệu.",
+              "steps": [
+                {
+                  "dir": "c2s",
+                  "label": "SYN (seq = x)",
+                  "desc": "Client mở kết nối: gửi cờ **SYN = 1** kèm số thứ tự ban đầu **seq = x**. Client chuyển trạng thái sang SYN_SENT.",
+                  "client": "SYN_SENT",
+                  "server": "LISTEN"
+                },
+                {
+                  "dir": "s2c",
+                  "label": "SYN-ACK (seq = y, ack = x + 1)",
+                  "desc": "Server đồng ý: gửi **SYN + ACK** — chọn số thứ tự ban đầu **seq = y** cho mình, xác nhận **ack = x + 1**. Server chuyển sang SYN_RCVD.",
+                  "client": "SYN_SENT",
+                  "server": "SYN_RCVD"
+                },
+                {
+                  "dir": "c2s",
+                  "label": "ACK (seq = x + 1, ack = y + 1)",
+                  "desc": "Client gửi **ACK = 1** xác nhận **ack = y + 1**. Cả hai phía bước vào trạng thái **ESTABLISHED** — bắt đầu truyền dữ liệu.",
+                  "client": "ESTABLISHED",
+                  "server": "ESTABLISHED"
+                }
+              ]
+            },
+            {
+              "id": "close",
+              "label": "Đóng kết nối 4 bước",
+              "desc": "**Đóng kết nối** cần 4 thông điệp vì kết nối TCP là hai chiều độc lập: mỗi bên gửi FIN để kết thúc chiều gửi của mình.",
+              "steps": [
+                {
+                  "dir": "c2s",
+                  "label": "FIN (seq = u)",
+                  "desc": "Client chủ động đóng: gửi **FIN = 1** (không còn dữ liệu gửi). Client sang FIN_WAIT_1.",
+                  "client": "FIN_WAIT_1",
+                  "server": "ESTABLISHED"
+                },
+                {
+                  "dir": "s2c",
+                  "label": "ACK (ack = u + 1)",
+                  "desc": "Server xác nhận FIN: gửi **ACK** rồi chờ ứng dụng đóng chiều của mình (CLOSE_WAIT).",
+                  "client": "FIN_WAIT_2",
+                  "server": "CLOSE_WAIT"
+                },
+                {
+                  "dir": "s2c",
+                  "label": "FIN (seq = v)",
+                  "desc": "Server gửi **FIN = 1** để đóng chiều ngược lại. Server sang LAST_ACK.",
+                  "client": "FIN_WAIT_2",
+                  "server": "LAST_ACK"
+                },
+                {
+                  "dir": "c2s",
+                  "label": "ACK (ack = v + 1)",
+                  "desc": "Client gửi **ACK** cuối, chờ hết thời gian TIME_WAIT để đảm bảo ACK tới nơi rồi đóng hẳn (CLOSED).",
+                  "client": "TIME_WAIT",
+                  "server": "CLOSED"
+                }
+              ]
+            }
+          ],
+          "note": "Trạng thái **ESTABLISHED** đạt được sau bước 3 là điều kiện để dữ liệu ứng dụng bắt đầu được truyền. Nếu kết nối bị khước từ hoặc lỗi, một bên gửi cờ **RST** để đặt lại ngay."
+        },
+        {
+          "id": "tin-cay",
+          "type": "tabs",
+          "eyebrow": "PHẦN 3 · 3.3.3",
+          "toc": "3. Truyền dữ liệu tin cậy",
+          "title": "Truyền dữ liệu tin cậy: Seq, ACK & Retransmission",
+          "tabs": [
+            {
+              "id": "seq-ack",
+              "label": "Đánh số byte (Seq / ACK)",
+              "paragraph": "TCP đánh số **từng byte** dữ liệu. **Sequence Number** là số thứ tự byte đầu tiên trong segment; **Acknowledgment Number** là số byte kế tiếp bên nhận mong muốn (ACK tích lũy).",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Seq = số thứ tự byte đầu tiên",
+                  "desc": "Segment mang 1000 byte đầu tiên có seq = 1 thì byte cuối là 1000."
+                },
+                {
+                  "no": "2",
+                  "title": "ACK tích lũy",
+                  "desc": "ack = 1001 nghĩa là: “đã nhận đủ mọi byte tới 1000, giờ tôi cần byte 1001”."
+                },
+                {
+                  "no": "3",
+                  "title": "Ghép lại đúng thứ tự",
+                  "desc": "Các segment có thể đến lệch thứ tự (do đường đi khác nhau) — TCP dùng seq để xếp lại đúng."
+                },
+                {
+                  "no": "4",
+                  "title": "Phát hiện thiếu byte",
+                  "desc": "Nhận seq = 2001 khi mới tới 1000 → biết thiếu khoảng 1001–2000 → gửi ACK lặp lại 1001."
+                }
+              ],
+              "note": {
+                "title": "Ví dụ đánh số byte",
+                "text": "Giả sử kết nối bắt đầu với seq = 1000 (sau bắt tay). Client gửi 2 segment, mỗi segment 1000 byte:",
+                "columns": [
+                  {
+                    "title": "Client gửi",
+                    "steps": [
+                      "Segment 1: seq = 1001, 1000 byte",
+                      "Segment 2: seq = 2001, 1000 byte",
+                      "Segment 3: seq = 3001, 1000 byte"
+                    ]
+                  },
+                  {
+                    "title": "Server trả ACK",
+                    "steps": [
+                      "ACK = 2001 (đã đủ tới 2000)",
+                      "ACK = 3001 (đã đủ tới 3000)",
+                      "ACK = 4001 sau segment cuối"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "timeout",
+              "label": "Timeout & Fast Retransmit",
+              "paragraph": "Khi gói hoặc ACK bị mất, TCP khôi phục bằng **hai cơ chế truyền lại**: hết đồng hồ (timeout) hoặc nhận đủ **3 ACK trùng** (fast retransmit).",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Timeout (RTO)",
+                  "desc": "Mỗi segment gửi đi kèm đồng hồ ước lượng RTT; hết giờ chưa nhận ACK → truyền lại segment đó."
+                },
+                {
+                  "no": "2",
+                  "title": "Fast Retransmit — 3 duplicate ACK",
+                  "desc": "Nếu nhận 3 ACK trùng (cùng số ack) thì truyền lại ngay, không chờ hết timeout."
+                },
+                {
+                  "no": "3",
+                  "title": "Vì sao 3 ACK trùng đáng tin?",
+                  "desc": "Một mất mát đơn lẻ làm các segment sau tới đích → mỗi segment sau sinh một ACK trùng báo “vẫn cần byte cũ”."
+                },
+                {
+                  "no": "4",
+                  "title": "Giảm thời gian chờ",
+                  "desc": "Fast Retransmit tránh mất cả khoảng thời gian RTO — quan trọng khi RTT nhỏ so với timeout ước lượng."
+                }
+              ],
+              "note": {
+                "title": "Timeout được ước lượng thế nào?",
+                "text": "TCP đo thời gian đi–về thực tế (Sample RTT), làm mượt thành **RTT ước lượng**, rồi cộng thêm biên an toàn để có **RTO (Retransmission Timeout)** — vì RTT thực tế dao động.",
+                "columns": [
+                  {
+                    "title": "Timeout xảy ra khi…",
+                    "steps": [
+                      "Không nhận ACK trước khi hết RTO",
+                      "Có thể do mất segment hoặc mất ACK",
+                      "TCP gửi lại rồi tăng RTO chờ"
+                    ]
+                  },
+                  {
+                    "title": "Fast Retransmit xảy ra khi…",
+                    "steps": [
+                      "Nhận 3 ACK trùng (duplicate ACK)",
+                      "Truyền lại ngay không chờ hết giờ",
+                      "Vào Fast Recovery (Reno)"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "co-trang-thai",
+          "type": "table",
+          "eyebrow": "PHẦN 4 · 3.3.4",
+          "toc": "4. Cờ TCP & trạng thái",
+          "title": "Bảng cờ TCP & trạng thái kết nối quan trọng",
+          "intro": "Hai nhóm cần nhớ: **cờ điều khiển** (flags) trong header và **trạng thái kết nối** (TCP states) của hai đầu.",
+          "columns": [
+            "Tên",
+            "Loại",
+            "Ý nghĩa",
+            "Khi nào xuất hiện"
+          ],
+          "rows": [
+            [
+              "SYN",
+              {
+                "text": "Cờ (flag)",
+                "tone": "blue"
+              },
+              "Mở kết nối, đồng bộ số thứ tự ban đầu (ISN)",
+              "Trong 2 bước đầu của bắt tay 3 bước"
+            ],
+            [
+              "ACK",
+              {
+                "text": "Cờ (flag)",
+                "tone": "blue"
+              },
+              "Xác nhận đã nhận dữ liệu — trường ack có giá trị hợp lệ",
+              "Từ bước SYN-ACK trở đi, trong hầu hết segment"
+            ],
+            [
+              "FIN",
+              {
+                "text": "Cờ (flag)",
+                "tone": "blue"
+              },
+              "Bên gửi không còn dữ liệu, yêu cầu đóng chiều gửi",
+              "Trong đóng kết nối 4 bước"
+            ],
+            [
+              "RST",
+              {
+                "text": "Cờ (flag)",
+                "tone": "blue"
+              },
+              "Đặt lại / khước từ kết nối (abort)",
+              "Cổng không mở, lỗi bất thường, từ chối truy cập"
+            ],
+            [
+              "PSH",
+              {
+                "text": "Cờ (flag)",
+                "tone": "blue"
+              },
+              "Đẩy dữ liệu tới ứng dụng ngay, không chờ đầy bộ đệm",
+              "Khi ứng dụng muốn gửi ngay"
+            ],
+            [
+              "LISTEN",
+              {
+                "text": "Trạng thái",
+                "tone": "amber"
+              },
+              "Server đang chờ yêu cầu kết nối trên cổng dịch vụ",
+              "Sau khi server mở socket lắng nghe"
+            ],
+            [
+              "SYN_SENT",
+              {
+                "text": "Trạng thái",
+                "tone": "amber"
+              },
+              "Client đã gửi SYN, đợi SYN-ACK",
+              "Sau bước 1 của bắt tay"
+            ],
+            [
+              "SYN_RCVD",
+              {
+                "text": "Trạng thái",
+                "tone": "amber"
+              },
+              "Server đã gửi SYN-ACK, đợi ACK",
+              "Sau bước 2 của bắt tay"
+            ],
+            [
+              "ESTABLISHED",
+              {
+                "text": "Trạng thái",
+                "tone": "amber"
+              },
+              "Kết nối đã thiết lập — truyền dữ liệu được",
+              "Sau bước 3 của bắt tay"
+            ],
+            [
+              "FIN_WAIT_1 / 2",
+              {
+                "text": "Trạng thái",
+                "tone": "amber"
+              },
+              "Bên chủ động đóng đã gửi FIN, chờ ACK/FIN của đối phương",
+              "Đóng kết nối 4 bước"
+            ],
+            [
+              "CLOSE_WAIT",
+              {
+                "text": "Trạng thái",
+                "tone": "amber"
+              },
+              "Đã nhận FIN từ đối phương, chờ ứng dụng đóng",
+              "Sau khi nhận FIN"
+            ],
+            [
+              "TIME_WAIT",
+              {
+                "text": "Trạng thái",
+                "tone": "amber"
+              },
+              "Đã gửi ACK cuối, chờ hết thời gian để đảm bảo ACK đến nơi",
+              "Cuối quá trình đóng kết nối"
+            ]
+          ],
+          "caption": "Mẹo nhớ: **SYN** mở, **FIN** đóng, **ACK** xác nhận, **RST** cắt ngang — và trạng thái ESTABLISHED là đích đến của bắt tay 3 bước."
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · TỔNG KẾT & THỰC HÀNH",
+          "toc": "5. Tổng kết & Luyện tập",
+          "title": "Từ khóa cần nhớ & Luyện tập đúng chủ đề",
+          "chips": [
+            "TCP",
+            "3-way handshake",
+            "SYN",
+            "ACK",
+            "FIN",
+            "Seq / ACK",
+            "Fast Retransmit",
+            "Header 20 byte"
+          ],
+          "items": [
+            {
+              "term": "TCP",
+              "def": "Transmission Control Protocol — hướng kết nối, tin cậy, đảm bảo thứ tự."
+            },
+            {
+              "term": "3-way handshake",
+              "def": "Bắt tay 3 bước: SYN → SYN-ACK → ACK để mở kết nối TCP."
+            },
+            {
+              "term": "SYN",
+              "def": "Cờ đồng bộ số thứ tự ban đầu, dùng để mở kết nối."
+            },
+            {
+              "term": "ACK",
+              "def": "Cờ xác nhận; trường ack cho biết số byte kế tiếp bên gửi mong nhận."
+            },
+            {
+              "term": "FIN",
+              "def": "Cờ yêu cầu đóng chiều gửi — dùng trong đóng kết nối 4 bước."
+            },
+            {
+              "term": "Seq / ACK",
+              "def": "Đánh số từng byte (Seq) và xác nhận tích lũy (ACK) để ghép dữ liệu đúng thứ tự."
+            },
+            {
+              "term": "Fast Retransmit",
+              "def": "Truyền lại ngay khi nhận 3 ACK trùng, không chờ hết timeout."
+            },
+            {
+              "term": "Header 20 byte",
+              "def": "Kích thước tối thiểu phần header TCP (chưa kể Options 0–40 byte)."
+            }
+          ]
+        }
+      ],
+      "heroSub": "TCP mang lại truyền tin cậy, hướng kết nối cho tầng ứng dụng: hiểu header 20 byte (Seq, ACK, cờ điều khiển, Window…), theo dõi từng bước bắt tay 3 bước SYN → SYN-ACK → ACK cùng trạng thái hai phía, và cách TCP truyền lại khi mất gói.",
+      "typeLabel": "Lý thuyết chuyên sâu",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 3",
+      "quiz": [
+        {
+          "q": "Quá trình bắt tay 3 bước của TCP diễn ra theo thứ tự nào?",
+          "options": [
+            "ACK → SYN → SYN-ACK",
+            "SYN → ACK → SYN-ACK",
+            "SYN → SYN-ACK → ACK",
+            "FIN → ACK → SYN"
+          ],
+          "answer": 2,
+          "explain": "Client gửi SYN (seq = x) → Server trả SYN-ACK (seq = y, ack = x + 1) → Client gửi ACK (ack = y + 1). Cả hai sang ESTABLISHED."
+        },
+        {
+          "q": "Trong bước thứ hai của bắt tay 3 bước, server gửi thông điệp nào?",
+          "options": [
+            "Chỉ ACK (ack = x)",
+            "SYN (seq = y)",
+            "FIN (ack = x + 1)",
+            "SYN-ACK (seq = y, ack = x + 1)"
+          ],
+          "answer": 3,
+          "explain": "Server trả SYN-ACK: vừa đồng bộ số thứ tự ban đầu y của mình, vừa xác nhận byte x + 1 của client."
+        },
+        {
+          "q": "ACK trong TCP mang ý nghĩa gì?",
+          "options": [
+            "Số byte tiếp theo mà bên nhận mong muốn (ACK tích lũy)",
+            "Số thứ tự của gói vừa gửi",
+            "Cổng đích của kết nối",
+            "Thời gian timeout còn lại"
+          ],
+          "answer": 0,
+          "explain": "ACK tích lũy: ack = 1001 nghĩa là đã nhận đủ mọi byte tới 1000, giờ muốn nhận byte 1001."
+        },
+        {
+          "q": "Fast Retransmit được kích hoạt khi nào?",
+          "options": [
+            "Khi hết thời gian timeout RTO",
+            "Khi nhận được 3 ACK trùng (duplicate ACK) từ bên nhận",
+            "Khi nhận được cờ FIN",
+            "Khi cửa sổ nhận rwnd = 0"
+          ],
+          "answer": 1,
+          "explain": "Ba ACK trùng cho thấy một segment bị mất: TCP truyền lại ngay mà không chờ hết timeout."
+        },
+        {
+          "q": "Header TCP tối thiểu dài bao nhiêu byte?",
+          "options": [
+            "8 byte",
+            "16 byte",
+            "20 byte",
+            "40 byte"
+          ],
+          "answer": 2,
+          "explain": "Header TCP tối thiểu 20 byte (chưa kể Options 0–40 byte). UDP chỉ 8 byte."
         }
       ]
     },
@@ -4839,10 +6279,311 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "Điều khiển luồng giúp người nhận không bị quá tải (cửa sổ nhận).\n• Điều khiển tắc nghẽn của TCP: chậm bắt đầu (slow start), tránh tắc nghẽn (AIMD).\n• Khi mất gói: giảm cửa sổ, truyền lại."
+          "id": "luong-vs-tac-nghen",
+          "type": "tabs",
+          "eyebrow": "PHẦN 1 · 3.4.1",
+          "toc": "1. Flow Control vs Congestion Control",
+          "title": "Điều khiển luồng vs Điều khiển tắc nghẽn",
+          "tabs": [
+            {
+              "id": "phan-biet",
+              "label": "Phân biệt",
+              "paragraph": "TCP có **hai cơ chế điều chỉnh tốc độ** chạy song song ở phía gửi: một cái bảo vệ **máy nhận** (**rwnd** — điều khiển luồng), một cái bảo vệ **mạng** (**cwnd** — điều khiển tắc nghẽn).",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Điều khiển luồng — rwnd",
+                  "desc": "Flow Control: máy nhận quảng bá cửa sổ nhận (rwnd) trong trường Window — bên gửi không gửi quá rwnd để máy nhận không tràn bộ đệm."
+                },
+                {
+                  "no": "2",
+                  "title": "Điều khiển tắc nghẽn — cwnd",
+                  "desc": "Congestion Control: TCP phía gửi tự thăm dò năng lực mạng bằng cửa sổ tắc nghẽn (cwnd), giảm khi mất gói."
+                },
+                {
+                  "no": "3",
+                  "title": "Lượng gửi tối đa = min(cwnd, rwnd)",
+                  "desc": "Cửa sổ gửi hiệu dụng (SendWindow) = giá trị nhỏ hơn của hai cửa sổ."
+                },
+                {
+                  "no": "4",
+                  "title": "Mục tiêu khác nhau",
+                  "desc": "rwnd: “đừng làm tràn máy nhận”; cwnd: “đừng làm tắc mạng”."
+                }
+              ],
+              "note": {
+                "title": "Ai bảo vệ ai?",
+                "text": "Cùng một câu hỏi nhưng đặt ở hai đầu đường: máy nhận có thể bị quá tải vì nhận nhanh hơn xử lý được (rwnd), còn mạng có thể bị tắc vì quá nhiều dữ liệu cùng lúc (cwnd).",
+                "columns": [
+                  {
+                    "title": "rwnd — bảo vệ máy nhận",
+                    "steps": [
+                      "Do máy nhận đặt và gửi về",
+                      "Nằm trong trường Window (16 bit)",
+                      "= RcvBuffer − (LastByteRcvd − LastByteRead)"
+                    ]
+                  },
+                  {
+                    "title": "cwnd — bảo vệ mạng",
+                    "steps": [
+                      "Do bên gửi tự duy trì",
+                      "Tăng/giảm theo tín hiệu mất gói, ACK",
+                      "Bắt đầu Slow Start, tăng AIMD"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "cong-thuc",
+              "label": "Công thức & ví dụ",
+              "paragraph": "Hai công thức cần nhớ khi tính toán điều khiển luồng — chúng xuất hiện thường xuyên trong bài tập TCP.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "SendWindow = min(cwnd, rwnd)",
+                  "desc": "Bên gửi chỉ được gửi tối đa min(cwnd, rwnd) byte mà không cần chờ ACK."
+                },
+                {
+                  "no": "2",
+                  "title": "rwnd = RcvBuffer − (LastByteRcvd − LastByteRead)",
+                  "desc": "RcvBuffer là kích thước bộ đệm nhận; phần đã nhận nhưng ứng dụng chưa đọc chiếm mất chỗ."
+                },
+                {
+                  "no": "3",
+                  "title": "cwnd thay đổi theo trạng thái",
+                  "desc": "Slow Start: ×2 mỗi RTT; AIMD: +1 MSS mỗi RTT; mất gói: giảm ssthresh = cwnd/2."
+                },
+                {
+                  "no": "4",
+                  "title": "Ví dụ nhanh",
+                  "desc": "cwnd = 8 MSS, rwnd = 4 MSS → chỉ được gửi tối đa min(8, 4) = 4 MSS."
+                }
+              ],
+              "note": {
+                "title": "Ví dụ tính rwnd",
+                "text": "Máy nhận có **RcvBuffer = 4096 byte**, đã nhận tới byte **3000** (LastByteRcvd), ứng dụng mới đọc tới byte **1000** (LastByteRead).",
+                "columns": [
+                  {
+                    "title": "Cách tính",
+                    "steps": [
+                      "Dữ liệu chưa được đọc = 3000 − 1000 = 2000 byte",
+                      "rwnd = 4096 − 2000 = 2096 byte",
+                      "Máy nhận báo rwnd = 2096 trong trường Window"
+                    ]
+                  },
+                  {
+                    "title": "Ý nghĩa",
+                    "steps": [
+                      "Bên gửi chỉ được gửi 2096 byte tiếp",
+                      "Khi ứng dụng đọc thêm → rwnd tăng lại",
+                      "Nếu rwnd = 0 → bên gửi ngừng gửi (zero window)"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "cwnd-lab",
+          "type": "interactive",
+          "kind": "cwnd-lab",
+          "eyebrow": "PHẦN 2 · 3.4.2",
+          "toc": "2. Lab cwnd TCP Reno",
+          "title": "Lab mô phỏng cwnd TCP Reno",
+          "intro": "Bấm **Bước RTT tiếp** để xem cwnd tăng qua từng giai đoạn. Dùng **3 Dup ACK** để thấy Fast Recovery (giảm một nửa) và **Timeout** để thấy TCP quay về Slow Start (cwnd = 1 MSS). Biểu đồ bên dưới vẽ lịch sử cwnd theo RTT.",
+          "initial": {
+            "cwnd": 1,
+            "ssthresh": 8,
+            "mssBytes": 1460
+          },
+          "legend": "Slow Start (tăng gấp đôi) → chạm ssthresh → Congestion Avoidance (AIMD +1 MSS/RTT) → 3 Dup ACK: ssthresh = cwnd/2, Fast Recovery → Timeout: ssthresh = cwnd/2, cwnd = 1 MSS, quay lại Slow Start."
+        },
+        {
+          "id": "so-sanh-giai-doan",
+          "type": "table",
+          "eyebrow": "PHẦN 3 · 3.4.3",
+          "toc": "3. Slow Start, AIMD & phản ứng mất gói",
+          "title": "So sánh Slow Start, AIMD & Phản ứng mất gói",
+          "intro": "Bốn tình huống chính của TCP Reno — bảng này tóm tắt cách cwnd thay đổi và khi nào TCP chuyển sang trạng thái khác.",
+          "columns": [
+            "Giai đoạn",
+            "Tốc độ tăng cwnd",
+            "Sự kiện chuyển trạng thái",
+            "Cách xử lý"
+          ],
+          "rows": [
+            [
+              "Slow Start",
+              {
+                "text": "Tăng gấp đôi mỗi RTT (×2)",
+                "tone": "green"
+              },
+              "Khi cwnd ≥ ssthresh → chuyển Congestion Avoidance",
+              "Bắt đầu kết nối (cwnd = 1 MSS) hoặc sau Timeout"
+            ],
+            [
+              "Congestion Avoidance (AIMD)",
+              {
+                "text": "Tăng tuyến tính +1 MSS mỗi RTT",
+                "tone": "blue"
+              },
+              "Khi phát hiện mất gói → giảm (Multiplicative Decrease)",
+              "Tăng dần tới khi mất gói hoặc chạm giới hạn"
+            ],
+            [
+              "Fast Recovery (Reno)",
+              {
+                "text": "cwnd giảm về ssthresh (= cwnd/2)",
+                "tone": "amber"
+              },
+              "3 Dup ACK → Fast Retransmit; sau đó về Congestion Avoidance",
+              "Không tụt về 1 MSS như Timeout; chỉ giảm một nửa"
+            ],
+            [
+              "Timeout",
+              {
+                "text": "cwnd = 1 MSS, ssthresh = cwnd/2",
+                "tone": "red"
+              },
+              "Hết thời gian RTO không nhận ACK → quay lại Slow Start",
+              "Mất gói nặng / không có ACK nào về"
+            ]
+          ],
+          "caption": "AIMD = Additive Increase (tăng từng bước một) + Multiplicative Decrease (giảm mạnh một nửa khi mất gói) — hai giai đoạn hợp lại tạo đường cwnd dạng răng cưa."
+        },
+        {
+          "id": "rwnd-calc",
+          "type": "interactive",
+          "kind": "rwnd-calc",
+          "eyebrow": "PHẦN 4 · 3.4.4",
+          "toc": "4. Tính rwnd & băng thông hiệu dụng",
+          "title": "Tính cửa sổ nhận rwnd & Băng thông hiệu dụng",
+          "intro": "Nhập các thông số của máy nhận để tính **rwnd** và ước lượng **tốc độ gửi tối đa**. Đổi thử LastByteRead / LastByteRcvd để thấy rwnd tăng giảm thế nào.",
+          "defaults": {
+            "RcvBuffer": 4096,
+            "LastByteRcvd": 3000,
+            "LastByteRead": 1000,
+            "RTT": 100,
+            "MSS": 1460
+          },
+          "formulas": {
+            "rwnd": "rwnd = RcvBuffer − (LastByteRcvd − LastByteRead)",
+            "rate": "Tốc độ tối đa ≈ rwnd / RTT  (byte mỗi giây)"
+          },
+          "note": "Cửa sổ nhận là lượng byte còn trống trong bộ đệm nhận. Tốc độ tối đa ước tính thực tế còn bị giới hạn bởi cwnd của TCP và băng thông của tuyến (bottleneck)."
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · TỔNG KẾT & THỰC HÀNH",
+          "toc": "5. Tổng kết & Luyện tập",
+          "title": "Từ khóa cần nhớ & Luyện tập đúng chủ đề",
+          "chips": [
+            "rwnd",
+            "cwnd",
+            "Slow Start",
+            "AIMD",
+            "ssthresh",
+            "Fast Recovery",
+            "Timeout",
+            "MSS"
+          ],
+          "items": [
+            {
+              "term": "rwnd",
+              "def": "Cửa sổ nhận: số byte máy nhận còn chỗ chứa — dùng cho điều khiển luồng."
+            },
+            {
+              "term": "cwnd",
+              "def": "Cửa sổ tắc nghẽn: số byte TCP cho phép gửi liên tiếp — bảo vệ mạng khỏi quá tải."
+            },
+            {
+              "term": "Slow Start",
+              "def": "Giai đoạn đầu: cwnd tăng gấp đôi mỗi RTT (1 → 2 → 4 → …) tới ssthresh."
+            },
+            {
+              "term": "AIMD",
+              "def": "Additive Increase Multiplicative Decrease: tăng +1 MSS mỗi RTT (AIMD), giảm một nửa khi mất gói."
+            },
+            {
+              "term": "ssthresh",
+              "def": "Ngưỡng chậm: mốc mà Slow Start chuyển sang Congestion Avoidance; khi mất gói bị đặt = cwnd/2."
+            },
+            {
+              "term": "Fast Recovery",
+              "def": "Giai đoạn sau 3 Dup ACK ở TCP Reno: ssthresh = cwnd/2, cwnd giảm về khoảng nửa."
+            },
+            {
+              "term": "Timeout",
+              "def": "Hết thời gian RTO chưa có ACK: cwnd = 1 MSS, quay lại Slow Start."
+            },
+            {
+              "term": "MSS",
+              "def": "Maximum Segment Size — kích thước tối đa của đoạn TCP (ví dụ 1460 byte Ethernet)."
+            }
+          ]
+        }
+      ],
+      "heroSub": "TCP không chỉ truyền tin cậy mà còn tự điều chỉnh tốc độ: rwnd bảo vệ máy nhận (điều khiển luồng), cwnd bảo vệ mạng (điều khiển tắc nghẽn): Slow Start, AIMD, Fast Recovery, Timeout. Mô phỏng cwnd TCP Reno và tự tính rwnd / băng thông hiệu dụng.",
+      "typeLabel": "Lý thuyết chuyên sâu",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 3",
+      "quiz": [
+        {
+          "q": "rwnd (cửa sổ nhận) dùng để làm gì?",
+          "options": [
+            "Bảo vệ mạng khỏi bị tắc nghẽn",
+            "Tăng tốc độ gửi của bên gửi",
+            "Đánh số thứ tự cho từng byte",
+            "Bảo vệ máy nhận khỏi bị quá tải — điều khiển luồng"
+          ],
+          "answer": 3,
+          "explain": "rwnd do máy nhận đặt (trường Window): bên gửi không gửi quá rwnd để máy nhận không tràn bộ đệm. cwnd mới là cái bảo vệ mạng."
+        },
+        {
+          "q": "Ở giai đoạn Slow Start, cwnd tăng như thế nào?",
+          "options": [
+            "Tăng gấp đôi sau mỗi RTT (1 → 2 → 4 → 8…)",
+            "Tăng thêm +1 MSS mỗi RTT",
+            "Giảm một nửa mỗi RTT",
+            "Giữ nguyên không đổi"
+          ],
+          "answer": 0,
+          "explain": "Slow Start nhân đôi cwnd mỗi RTT (tăng theo cấp số nhân) cho tới khi chạm ssthresh; sau đó chuyển sang Congestion Avoidance (+1 MSS/RTT)."
+        },
+        {
+          "q": "Số byte tối đa bên gửi được gửi liên tiếp (không chờ ACK) là:",
+          "options": [
+            "max(cwnd, rwnd)",
+            "min(cwnd, rwnd)",
+            "cwnd + rwnd",
+            "Chỉ phụ thuộc cwnd"
+          ],
+          "answer": 1,
+          "explain": "SendWindow = min(cwnd, rwnd): phải tôn trọng cả giới hạn máy nhận (rwnd) và giới hạn mạng (cwnd)."
+        },
+        {
+          "q": "Khi nhận 3 duplicate ACK, TCP Reno phản ứng thế nào?",
+          "options": [
+            "Đặt cwnd = 1 MSS và quay lại Slow Start",
+            "Tăng cwnd gấp đôi",
+            "Fast Retransmit: ssthresh = cwnd/2, cwnd giảm về khoảng nửa (Fast Recovery)",
+            "Không làm gì, chờ hết timeout"
+          ],
+          "answer": 2,
+          "explain": "3 Dup ACK → Fast Retransmit ngay; ssthresh = cwnd/2 và cwnd giảm về khoảng nửa (Fast Recovery) rồi tiếp tục AIMD."
+        },
+        {
+          "q": "Khi xảy ra timeout, TCP làm gì với cwnd?",
+          "options": [
+            "cwnd = cwnd/2 rồi tiếp tục AIMD",
+            "cwnd giữ nguyên",
+            "cwnd tăng thêm +1 MSS",
+            "cwnd = 1 MSS và quay lại Slow Start"
+          ],
+          "answer": 3,
+          "explain": "Timeout (mất gói nặng/không nhận ACK): ssthresh = cwnd/2, cwnd = 1 MSS, quay lại Slow Start."
         }
       ]
     },
@@ -4861,10 +6602,526 @@
       "textbook": "Giáo trình Mạng máy tính – CSE122",
       "blocks": [
         {
-          "id": "noi-dung",
-          "type": "text",
-          "title": "Nội dung bài học",
-          "text": "Quan sát gói tin đi qua 4 tầng: Ứng dụng → Giao vận → Mạng → Liên kết.\n• Ở mỗi tầng header được thêm vào (đóng gói).\n• Ở máy nhận, header được bóc ra (giải gói)."
+          "id": "muc-tieu",
+          "type": "tabs",
+          "eyebrow": "PHẦN 1 · MỤC TIÊU & QUY TRÌNH",
+          "toc": "1. Mục tiêu & quy trình",
+          "title": "Mục tiêu & Quy trình thực hành",
+          "tabs": [
+            {
+              "id": "dong-goi",
+              "label": "Đóng gói ở máy gửi",
+              "paragraph": "Ở **máy gửi**, dữ liệu đi từ tầng cao xuống tầng thấp: mỗi tầng **thêm header** của mình vào — gọi là **đóng gói (encapsulation)**. PDU đổi tên theo tầng: Data → Segment/Datagram → Packet → Frame → Bits.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Application → Data",
+                  "desc": "Ứng dụng tạo dữ liệu (ví dụ yêu cầu trang web)."
+                },
+                {
+                  "no": "2",
+                  "title": "Transport → Segment / Datagram",
+                  "desc": "Thêm TCP header (cổng nguồn/đích, Seq…) hoặc UDP header (8 byte — cổng, length, checksum)."
+                },
+                {
+                  "no": "3",
+                  "title": "Network → Packet",
+                  "desc": "Thêm IP header: địa chỉ IP nguồn, IP đích."
+                },
+                {
+                  "no": "4",
+                  "title": "Link → Frame → Bits",
+                  "desc": "Thêm MAC nguồn/đích + FCS (kiểm tra lỗi) rồi đổi thành tín hiệu bit gửi ra đường truyền."
+                }
+              ],
+              "note": {
+                "title": "Vì sao gọi là “bọc nhiều lớp”?",
+                "text": "Mỗi tầng bọc dữ liệu của tầng trên bằng một “phong bì” mới có nhãn riêng — tầng thấp hơn không cần hiểu nội dung bên trong, chỉ cần xử lý header của chính nó.",
+                "columns": [
+                  {
+                    "title": "Đi xuống (máy gửi)",
+                    "steps": [
+                      "Application: Data",
+                      "Transport: TCP + Data",
+                      "Network: IP + TCP + Data",
+                      "Link: MAC + IP + TCP + Data + FCS"
+                    ]
+                  },
+                  {
+                    "title": "Mỗi tầng chỉ đọc…",
+                    "steps": [
+                      "Link: MAC (switch)",
+                      "Network: IP (router)",
+                      "Transport: cổng (socket)",
+                      "Application: nội dung (trình duyệt)"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "giai-goi",
+              "label": "Giải gói ở máy nhận",
+              "paragraph": "Ở **máy nhận**, làm ngược lại: dữ liệu đi từ tầng thấp lên tầng cao, mỗi tầng **bóc header** của mình — gọi là **giải gói (decapsulation)**. Hết quá trình, ứng dụng nhận đúng dữ liệu ban đầu.",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Link — kiểm tra FCS, bỏ MAC header",
+                  "desc": "Nhận Frame từ tín hiệu bit, kiểm tra lỗi FCS, bỏ MAC header → còn Packet (chứa IP + …)."
+                },
+                {
+                  "no": "2",
+                  "title": "Network — bỏ IP header",
+                  "desc": "Kiểm tra IP đích của mình rồi bóc IP header → còn Segment/Datagram."
+                },
+                {
+                  "no": "3",
+                  "title": "Transport — bỏ TCP/UDP header",
+                  "desc": "Dùng cổng đích để đa phân tới đúng socket, bóc header giao vận → còn Data."
+                },
+                {
+                  "no": "4",
+                  "title": "Application — nhận dữ liệu",
+                  "desc": "Ứng dụng nhận đúng nội dung ban đầu (trang web, email…)."
+                }
+              ],
+              "note": {
+                "title": "Đối xứng với quá trình đóng gói",
+                "text": "Mỗi header được thêm ở tầng nào thì được **bóc ở đúng tầng đó** phía máy nhận. Riêng thiết bị trung gian chỉ mở tới tầng cần thiết: switch mở tới tầng liên kết, router mở tới tầng mạng.",
+                "columns": [
+                  {
+                    "title": "Đi lên (máy nhận)",
+                    "steps": [
+                      "Bits → Frame (kiểm tra FCS)",
+                      "Frame → Packet (bỏ MAC)",
+                      "Packet → Segment (bỏ IP)",
+                      "Segment → Data (bỏ TCP/UDP)"
+                    ]
+                  },
+                  {
+                    "title": "Thiết bị trung gian",
+                    "steps": [
+                      "Switch đọc MAC rồi chuyển tiếp",
+                      "Router đọc IP rồi chọn đường đi",
+                      "Không đọc dữ liệu ứng dụng"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "encap-sim",
+          "type": "interactive",
+          "kind": "encap-sim",
+          "eyebrow": "PHẦN 2 · MÔ PHỎNG ENCAPSULATION",
+          "toc": "2. Mô phỏng Encapsulation / Decapsulation",
+          "title": "Mô phỏng Encapsulation / Decapsulation từng bước",
+          "intro": "Chọn chiều **Gửi (↓)** hoặc **Nhận (↑)** rồi bấm **Bước tiếp →** để xem khối dữ liệu thay đổi qua 4 tầng. Khối màu **viền đậm** là phần vừa được thêm (khi gửi) hoặc gạch mờ là phần vừa bị bóc (khi nhận).",
+          "blocks": [
+            {
+              "id": "mac",
+              "label": "MAC",
+              "note": "Liên kết dữ liệu",
+              "tone": "green"
+            },
+            {
+              "id": "ip",
+              "label": "IP",
+              "note": "Tầng mạng",
+              "tone": "amber"
+            },
+            {
+              "id": "tcp",
+              "label": "TCP/UDP",
+              "note": "Tầng giao vận",
+              "tone": "blue"
+            },
+            {
+              "id": "data",
+              "label": "Data",
+              "note": "Tầng ứng dụng",
+              "tone": "purple"
+            },
+            {
+              "id": "fcs",
+              "label": "FCS",
+              "note": "Kiểm tra lỗi",
+              "tone": "green"
+            }
+          ],
+          "directions": [
+            {
+              "id": "send",
+              "label": "Gửi (↓)",
+              "desc": "Đi xuống 4 tầng ở máy gửi: mỗi tầng thêm header của mình.",
+              "steps": [
+                {
+                  "id": "app",
+                  "layer": "Application",
+                  "pdu": "Data",
+                  "title": "Application — tạo dữ liệu",
+                  "desc": "Ứng dụng tạo dữ liệu cần gửi (ví dụ nội dung yêu cầu GET /index.html).",
+                  "added": []
+                },
+                {
+                  "id": "transport",
+                  "layer": "Transport",
+                  "pdu": "Segment / Datagram",
+                  "title": "Transport — thêm TCP/UDP header",
+                  "desc": "Bọc Data thành Segment (TCP) hoặc Datagram (UDP): thêm cổng nguồn, cổng đích (và Seq/ACK nếu là TCP).",
+                  "added": [
+                    "tcp"
+                  ]
+                },
+                {
+                  "id": "network",
+                  "layer": "Network",
+                  "pdu": "Packet",
+                  "title": "Network — thêm IP header",
+                  "desc": "Thêm IP header chứa địa chỉ IP nguồn và IP đích → Packet.",
+                  "added": [
+                    "ip"
+                  ]
+                },
+                {
+                  "id": "link",
+                  "layer": "Data Link",
+                  "pdu": "Frame",
+                  "title": "Link — thêm MAC header + FCS",
+                  "desc": "Thêm MAC nguồn/đích ở đầu khung và FCS (kiểm tra lỗi) ở cuối → Frame, sau đó chuyển thành tín hiệu bit.",
+                  "added": [
+                    "mac",
+                    "fcs"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "recv",
+              "label": "Nhận (↑)",
+              "desc": "Đi lên 4 tầng ở máy nhận: mỗi tầng bóc header của chính mình.",
+              "steps": [
+                {
+                  "id": "link",
+                  "layer": "Data Link",
+                  "pdu": "Frame",
+                  "title": "Link — nhận Frame, kiểm tra FCS",
+                  "desc": "Từ tín hiệu bit ghép thành Frame; kiểm tra FCS để chắc không lỗi rồi bỏ MAC header + FCS.",
+                  "removed": []
+                },
+                {
+                  "id": "network",
+                  "layer": "Network",
+                  "pdu": "Packet",
+                  "title": "Network — bỏ IP header",
+                  "desc": "Kiểm tra IP đích có phải của mình rồi bóc IP header → còn Segment/Datagram.",
+                  "removed": [
+                    "mac",
+                    "fcs"
+                  ]
+                },
+                {
+                  "id": "transport",
+                  "layer": "Transport",
+                  "pdu": "Segment / Datagram",
+                  "title": "Transport — bỏ TCP/UDP header",
+                  "desc": "Dùng cổng đích để đa phân tới đúng socket, bóc TCP/UDP header → còn Data.",
+                  "removed": [
+                    "ip"
+                  ]
+                },
+                {
+                  "id": "app",
+                  "layer": "Application",
+                  "pdu": "Data",
+                  "title": "Application — nhận dữ liệu",
+                  "desc": "Ứng dụng nhận đúng dữ liệu ban đầu.",
+                  "removed": [
+                    "tcp"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "doi-chieu-header",
+          "type": "table",
+          "eyebrow": "PHẦN 3 · BẢNG ĐỐI CHIẾU",
+          "toc": "3. Bảng đối chiếu header & địa chỉ",
+          "title": "Bảng đối chiếu header & địa chỉ qua từng tầng",
+          "intro": "Bảng tra nhanh cho cả Chương 3: mỗi tầng có PDU gì, thêm header nào và dùng thông tin định danh nào.",
+          "columns": [
+            "Tầng",
+            "PDU",
+            "Header thêm vào",
+            "Thông tin định danh"
+          ],
+          "rows": [
+            [
+              "Ứng dụng (Application)",
+              {
+                "text": "Data",
+                "tone": "green"
+              },
+              "Không thêm (dữ liệu ứng dụng)",
+              "Nội dung thông điệp: HTTP request/response, email…"
+            ],
+            [
+              "Giao vận (Transport)",
+              {
+                "text": "Segment (TCP) / Datagram (UDP)",
+                "tone": "amber"
+              },
+              "TCP tối thiểu 20 byte / UDP 8 byte",
+              "Cổng nguồn – cổng đích (+ Seq/ACK nếu là TCP)"
+            ],
+            [
+              "Mạng (Network)",
+              {
+                "text": "Packet",
+                "tone": "blue"
+              },
+              "IP header 20 byte (IPv4)",
+              "Địa chỉ IP nguồn – địa chỉ IP đích"
+            ],
+            [
+              "Liên kết (Data Link)",
+              {
+                "text": "Frame",
+                "tone": "blue"
+              },
+              "MAC header + FCS (trailer)",
+              "Địa chỉ MAC nguồn – địa chỉ MAC đích"
+            ],
+            [
+              "Vật lý (Physical)",
+              {
+                "text": "Bits",
+                "tone": "amber"
+              },
+              "Không header — chỉ tín hiệu",
+              "Tín hiệu điện / ánh sáng / sóng trên môi trường truyền"
+            ]
+          ],
+          "caption": "Mẹo nhớ nhanh: **cổng** để tới đúng ứng dụng (transport) · **IP** để tới đúng máy qua các mạng (network) · **MAC** để tới đúng máy kế tiếp trong cùng mạng (link)."
+        },
+        {
+          "id": "checklist",
+          "type": "tabs",
+          "eyebrow": "PHẦN 4 · CHECKLIST & BÀI TẬP",
+          "toc": "4. Checklist & bài tập thực hành",
+          "title": "Checklist & Bài tập thực hành",
+          "tabs": [
+            {
+              "id": "checklist",
+              "label": "Checklist thực hành",
+              "paragraph": "Sau khi bấm hết các bước ở Phần 2, hãy tự kiểm tra 4 mục dưới đây:",
+              "cards": [
+                {
+                  "no": "1",
+                  "title": "Kể đủ 4 bước đóng gói",
+                  "desc": "Data → Segment/Datagram → Packet → Frame (và ngược lại khi giải gói)."
+                },
+                {
+                  "no": "2",
+                  "title": "Gọi đúng tên PDU mỗi tầng",
+                  "desc": "Application: Data · Transport: Segment/Datagram · Network: Packet · Link: Frame."
+                },
+                {
+                  "no": "3",
+                  "title": "Chỉ ra header được thêm ở mỗi tầng",
+                  "desc": "TCP/UDP header → IP header → MAC header + FCS."
+                },
+                {
+                  "no": "4",
+                  "title": "Giải thích địa chỉ nào dùng ở đâu",
+                  "desc": "Cổng cho tiến trình, IP cho máy qua các mạng, MAC cho máy kế tiếp trong mạng LAN."
+                }
+              ],
+              "note": {
+                "title": "Ghi nhớ mối quan hệ tầng ↔ thiết bị",
+                "text": "Switch xử lý tới tầng liên kết (MAC); router xử lý tới tầng mạng (IP); chỉ máy đầu cuối mới mở tới tầng giao vận (cổng) và tầng ứng dụng (dữ liệu).",
+                "columns": [
+                  {
+                    "title": "Thiết bị trung gian",
+                    "steps": [
+                      "Switch: đọc MAC trong Frame",
+                      "Router: đọc IP trong Packet",
+                      "Không đọc nội dung ứng dụng"
+                    ]
+                  },
+                  {
+                    "title": "Máy đầu cuối",
+                    "steps": [
+                      "Nhận tới tầng giao vận (cổng)",
+                      "Mở tới tầng ứng dụng (dữ liệu)",
+                      "Chạy ứng dụng xử lý thông điệp"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "bai-tap",
+              "label": "Bài tập thực hành",
+              "paragraph": "Luyện thêm trên các công cụ của NetWiz — bài tập về bắt tay TCP và màn mô phỏng gói tin:",
+              "links": [
+                {
+                  "title": "Bắt tay TCP 3 bước — bài tập e9",
+                  "href": "packet-sim.html?id=e9",
+                  "hint": "Sắp xếp thứ tự SYN → SYN-ACK → ACK và PDU"
+                },
+                {
+                  "title": "Mô phỏng luồng gói tin qua các tầng",
+                  "href": "packet-sim.html",
+                  "hint": "Mở công cụ mô phỏng gói tin (packet-sim)"
+                }
+              ],
+              "note": {
+                "title": "Mẹo làm bài",
+                "text": "Gặp câu hỏi về đơn vị dữ liệu: hỏi **tầng nào** trước rồi mới chọn tên PDU. Gặp câu hỏi về địa chỉ: hỏi **phạm vi** (cùng mạng hay khác mạng) để chọn MAC hay IP.",
+                "columns": [
+                  {
+                    "title": "Theo tầng → PDU",
+                    "steps": [
+                      "Application → Data",
+                      "Transport → Segment/Datagram",
+                      "Network → Packet · Link → Frame"
+                    ]
+                  },
+                  {
+                    "title": "Theo phạm vi → địa chỉ",
+                    "steps": [
+                      "Cùng mạng LAN → MAC",
+                      "Giữa các mạng → IP",
+                      "Tới ứng dụng → Port"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "tong-ket",
+          "type": "glossary",
+          "eyebrow": "PHẦN 5 · KIỂM TRA NHANH CUỐI CHƯƠNG",
+          "toc": "5. Kiểm tra nhanh cuối chương",
+          "title": "Tổng kết & kiểm tra nhanh cuối chương",
+          "chips": [
+            "Encapsulation",
+            "Decapsulation",
+            "Data",
+            "Segment / Datagram",
+            "Packet",
+            "Frame",
+            "MAC",
+            "FCS"
+          ],
+          "items": [
+            {
+              "term": "Encapsulation",
+              "def": "Đóng gói: mỗi tầng thêm header của mình khi dữ liệu đi xuống các tầng."
+            },
+            {
+              "term": "Decapsulation",
+              "def": "Giải gói: mỗi tầng bóc header của mình khi dữ liệu đi lên ở máy nhận."
+            },
+            {
+              "term": "Data",
+              "def": "Dữ liệu ứng dụng ở tầng Application."
+            },
+            {
+              "term": "Segment / Datagram",
+              "def": "Đơn vị dữ liệu tầng giao vận: Segment với TCP, Datagram với UDP."
+            },
+            {
+              "term": "Packet",
+              "def": "Đơn vị dữ liệu tầng mạng: IP header + dữ liệu giao vận."
+            },
+            {
+              "term": "Frame",
+              "def": "Đơn vị dữ liệu tầng liên kết: MAC header + IP packet + FCS."
+            },
+            {
+              "term": "MAC",
+              "def": "Địa chỉ vật lý của card mạng — định danh máy kế tiếp trong cùng mạng LAN."
+            },
+            {
+              "term": "FCS",
+              "def": "Frame Check Sequence — trường kiểm tra lỗi ở cuối Frame."
+            }
+          ],
+          "practice": [
+            {
+              "title": "Mô phỏng luồng gói tin qua các tầng (công cụ đầy đủ)",
+              "href": "packet-sim.html",
+              "hint": "Mở công cụ mô phỏng gói tin (packet-sim)"
+            }
+          ]
+        }
+      ],
+      "heroSub": "Thực hành tổng hợp Chương 3: theo dõi một thông điệp đi xuống 4 tầng ở máy gửi (đóng gói) và đi lên ở máy nhận (giải gói) — thấy rõ mỗi tầng thêm/bóc header nào, PDU đổi tên ra sao và địa chỉ định danh nào xuất hiện.",
+      "typeLabel": "Thực hành",
+      "bookLabel": "Giáo trình Mạng máy tính · Chương 3",
+      "quiz": [
+        {
+          "q": "Đơn vị dữ liệu (PDU) ở tầng mạng là gì?",
+          "options": [
+            "Packet (gói)",
+            "Frame (khung)",
+            "Segment",
+            "Bits"
+          ],
+          "answer": 0,
+          "explain": "Tầng mạng thêm IP header → Packet. Segment ở tầng giao vận, Frame ở tầng liên kết, Bits ở tầng vật lý."
+        },
+        {
+          "q": "Khi dữ liệu đi xuống tầng liên kết, những gì được thêm vào khung?",
+          "options": [
+            "Địa chỉ IP nguồn – IP đích",
+            "Địa chỉ MAC nguồn – MAC đích và FCS",
+            "Cổng nguồn – cổng đích",
+            "Số thứ tự Seq và ACK"
+          ],
+          "answer": 1,
+          "explain": "Tầng liên kết thêm MAC header (MAC nguồn/đích) và FCS ở cuối khung để kiểm tra lỗi."
+        },
+        {
+          "q": "Đơn vị dữ liệu ở tầng giao vận khi dùng TCP là gì?",
+          "options": [
+            "Packet",
+            "Frame",
+            "Segment",
+            "Bits"
+          ],
+          "answer": 2,
+          "explain": "TCP đóng gói Data thành Segment; UDP thì gọi là Datagram."
+        },
+        {
+          "q": "Quá trình bóc header khi dữ liệu đi lên các tầng ở máy nhận gọi là gì?",
+          "options": [
+            "Encapsulation",
+            "Multiplexing",
+            "Fragmentation",
+            "Decapsulation"
+          ],
+          "answer": 3,
+          "explain": "Decapsulation (giải gói): mỗi tầng bóc header của mình khi dữ liệu đi lên; Encapsulation là đóng gói khi đi xuống."
+        },
+        {
+          "q": "Ở máy nhận, tầng nào kiểm tra FCS và bỏ MAC header?",
+          "options": [
+            "Tầng liên kết dữ liệu",
+            "Tầng mạng",
+            "Tầng giao vận",
+            "Tầng ứng dụng"
+          ],
+          "answer": 0,
+          "explain": "Tầng liên kết nhận Frame, kiểm tra lỗi bằng FCS rồi bỏ MAC header trước khi đưa Packet lên tầng mạng."
         }
       ]
     },

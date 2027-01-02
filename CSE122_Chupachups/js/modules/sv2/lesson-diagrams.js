@@ -1122,4 +1122,420 @@
     render();
   }
   B.interactive["flashcards"] = buildFlashcards;
+
+  /* =====================================================================
+     Khối minh họa Chương 3 – Tầng giao vận (l10 · l11 · l12 · l13 · l14)
+     Tất cả dựng bằng HTML/CSS flex/grid → mobile 390px tự co, không cuộn ngang.
+     ===================================================================== */
+
+  /* ---------- header-grid: lưới trường header 16/32-bit (UDP 8 byte, TCP 20 byte) ---------- */
+  function buildHeaderGrid(stage, block) {
+    var g = block.grid || {}, cols = g.cols || 8;
+    var wrap = mk("div", "ls-hdr");
+    // .ls-hdr là khung cuộn ngang (mobile), bên trong là .ls-hdr__inner (desktop co bình thường, ≤600px min-width 560px)
+    var inner = mk("div", "ls-hdr__inner");
+    wrap.appendChild(inner);
+    if (g.topLabels && g.topLabels.length) {
+      var top = mk("div", "ls-hdr__top");
+      top.style.gridTemplateColumns = "repeat(" + g.topLabels.length + ", minmax(0, 1fr))";
+      g.topLabels.forEach(function (t) { top.appendChild(mk("span", "", t)); });
+      inner.appendChild(top);
+    }
+    var grid = mk("div", "ls-hdr__grid");
+    grid.style.gridTemplateColumns = "repeat(" + cols + ", minmax(0, 1fr))";
+    inner.appendChild(grid);
+    var cells = [], tones = ["blue", "purple", "amber", "green"];
+    (g.rows || []).forEach(function (row) {
+      row.forEach(function (f) {
+        var b = mk("button", "ls-hdr__cell hdr-t-" + tones[cells.length % tones.length]);
+        b.type = "button";
+        b.style.gridColumn = "span " + (f.span || 1);
+        b.setAttribute("aria-pressed", "false");
+        b.appendChild(mk("b", "", f.name || ""));
+        if (f.sub) b.appendChild(mk("span", "", f.sub));
+        grid.appendChild(b);
+        cells.push({ b: b, f: f });
+      });
+    });
+    stage.appendChild(wrap);
+    var hdrHint = mk("p", "ls-hdr__hint", "← Vuốt ngang để xem thêm →");
+    hdrHint.setAttribute("aria-hidden", "true");
+    stage.appendChild(hdrHint);
+    if (block.footnote) {
+      var fn = mk("p", "ls-hdr__foot");
+      B.appendRich(fn, block.footnote);
+      stage.appendChild(fn);
+    }
+    var show = makePanel(stage);
+    function select(i) {
+      cells.forEach(function (c, j) { c.b.classList.toggle("is-active", j === i); c.b.setAttribute("aria-pressed", String(j === i)); });
+      var f = cells[i].f;
+      show({ name: (f.name || "") + (f.sub ? " (" + f.sub + ")" : ""), desc: (f.desc || "") + (f.example ? "\n• **Ví dụ:** " + f.example : "") });
+    }
+    cells.forEach(function (c, i) { c.b.onclick = function () { select(i); }; });
+    if (cells.length) select(0);
+  }
+  B.interactive["header-grid"] = buildHeaderGrid;
+
+  /* ---------- 3.1.2 mux-demux: UDP (IP đích + Port đích) vs TCP (bộ 4) ---------- */
+  function buildMuxDemux(stage, block) {
+    var modes = block.modes || [], modeAt = 0, segBtns = [], sockEls = [];
+    var tabs = mk("div", "ls-tabs");
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", block.title || "Chọn giao thức đa phân");
+    stage.appendChild(tabs);
+    var descEl = mk("div", "ls-sw__desc");
+    stage.appendChild(descEl);
+    stage.appendChild(mk("p", "ls-mux__label", "Segment đến máy nhận:"));
+    var segBox = mk("div", "ls-mux__segs");
+    stage.appendChild(segBox);
+    stage.appendChild(mk("p", "ls-mux__label", "Socket của các tiến trình:"));
+    var sockBox = mk("div", "ls-mux__socks");
+    stage.appendChild(sockBox);
+    var show = makePanel(stage);
+    var tabBtns = modes.map(function (m, i) {
+      var b = mk("button", "ls-tabs__btn", m.label || ("Chế độ " + (i + 1)));
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.onclick = function () { modeAt = i; render(); };
+      tabs.appendChild(b);
+      return b;
+    });
+    function select(i) {
+      var m = modes[modeAt], seg = (m.segments || [])[i];
+      if (!seg) return;
+      segBtns.forEach(function (b, j) { b.classList.toggle("is-active", j === i); b.setAttribute("aria-pressed", String(j === i)); });
+      sockEls.forEach(function (s) { s.classList.toggle("is-target", s.getAttribute("data-sock") === seg.socket); });
+      var sock = (m.sockets || []).filter(function (s) { return s.id === seg.socket; })[0] || {};
+      show({ name: "Tới: " + (sock.label || seg.socket), desc: "**Từ:** " + seg.from + " → **Đến:** " + seg.to + "\n" + (seg.note || "") });
+    }
+    function render() {
+      var m = modes[modeAt] || {};
+      tabBtns.forEach(function (b, j) { b.setAttribute("aria-selected", String(j === modeAt)); b.tabIndex = j === modeAt ? 0 : -1; });
+      descEl.textContent = "";
+      if (m.rule) descEl.appendChild(B.para(m.rule));
+      segBox.textContent = ""; sockBox.textContent = "";
+      segBtns = []; sockEls = [];
+      (m.sockets || []).forEach(function (sock) {
+        var d = mk("div", "ls-mux__sock");
+        d.setAttribute("data-sock", sock.id);
+        d.appendChild(mk("b", "", sock.label || ""));
+        if (sock.sub) d.appendChild(mk("span", "", sock.sub));
+        sockBox.appendChild(d);
+        sockEls.push(d);
+      });
+      (m.segments || []).forEach(function (seg, i) {
+        var b = mk("button", "ls-mux__seg");
+        b.type = "button";
+        b.setAttribute("aria-pressed", "false");
+        b.appendChild(mk("span", "ls-mux__from", seg.from));
+        b.appendChild(mk("span", "ls-mux__arrow", "→"));
+        b.appendChild(mk("span", "ls-mux__to", seg.to));
+        b.onclick = function () { select(i); };
+        segBox.appendChild(b);
+        segBtns.push(b);
+      });
+      select(0);
+    }
+    if (modes.length) render();
+  }
+  B.interactive["mux-demux"] = buildMuxDemux;
+
+  /* ---------- 3.2.3 udp-checksum: lab cộng gập carry + bù 1 ---------- */
+  function buildUdpChecksum(stage, block) {
+    var pfx = prefix(block), defs = block.defaults || ["4500", "003C", "1C46"], presets = block.presets || [];
+    function hex4(n) { return "0x" + n.toString(16).toUpperCase().padStart(4, "0"); }
+    var box = mk("div", "ls-lab");
+    box.innerHTML = (presets.length ? '<div class="ls-lab__presets"><span>Chọn ví dụ:</span>' + presets.map(function (p, i) { return '<button type="button" class="ls-lab__preset" data-preset="' + i + '">' + esc(p.label) + "</button>"; }).join("") + "</div>" : "") +
+      '<div class="ls-lab__grid ls-lab__grid--3">' + defs.map(function (w, i) {
+        return '<label class="ls-calc__field">Từ 16-bit #' + (i + 1) + ' (hex)<input id="' + pfx + 'cs-w' + i + '" type="text" maxlength="4" value="' + esc(w) + '" spellcheck="false" autocomplete="off" aria-describedby="' + pfx + 'cs-note"></label>';
+      }).join("") + "</div>" +
+      '<div class="ls-prob__formula">Checksum = ~( tổng gập carry của các từ 16-bit )   ·   bên nhận cộng cả checksum phải ra 0xFFFF</div>' +
+      '<ol class="ls-sum" id="' + pfx + 'cs-steps"></ol>' +
+      '<div class="ls-results">' +
+      '<div class="ls-result ls-result--packet"><h5>Checksum UDP (bù 1)</h5><b class="ls-result__big" id="' + pfx + 'cs-out"></b><p id="' + pfx + 'cs-verify"></p></div>' +
+      '<div class="ls-result ls-result--circuit"><h5>Bên nhận cộng tất cả (kể cả checksum)</h5><b class="ls-result__big" id="' + pfx + 'cs-check"></b><p>Ra 0xFFFF → dữ liệu không lỗi; khác → bỏ datagram.</p></div></div>' +
+      '<p class="ls-prob__note" id="' + pfx + 'cs-note"></p>';
+    stage.appendChild(box);
+    var $ = function (s) { return box.querySelector("#" + pfx + s); };
+    function calc() {
+      var words = defs.map(function (_, i) { return String($("cs-w" + i).value || "").trim().replace(/^0x/i, ""); });
+      var nums = [], bad = false;
+      words.forEach(function (w) { if (/^[0-9a-fA-F]{1,4}$/.test(w)) nums.push(parseInt(w, 16)); else bad = true; });
+      var ol = $("cs-steps"); ol.textContent = "";
+      function li(text) { var el = mk("li"); B.appendRich(el, text); ol.appendChild(el); }
+      if (bad) {
+        ol.appendChild(mk("li", "", "Mỗi ô nhập một số hex 1–4 chữ số (0000–FFFF)."));
+        $("cs-out").textContent = "—"; $("cs-verify").textContent = ""; $("cs-check").textContent = "—";
+        return;
+      }
+      var raw = nums.reduce(function (t, n) { return t + n; }, 0);
+      var acc = raw, folds = [];
+      while (acc > 0xFFFF) { var low = acc & 0xFFFF, hi = acc >>> 16; folds.push({ low: low, hi: hi, res: low + hi }); acc = low + hi; }
+      var ck = (~acc) & 0xFFFF;
+      var ver = acc + ck, vacc = ver, vfolds = [];
+      while (vacc > 0xFFFF) { var l2 = vacc & 0xFFFF, h2 = vacc >>> 16; vfolds.push({ low: l2, hi: h2, res: l2 + h2 }); vacc = l2 + h2; }
+      li("**Bước 1 —** Đổi các trường thành số 16-bit: " + nums.map(hex4).join(" + ") + ".");
+      li("**Bước 2 —** Cộng tất cả: " + nums.map(hex4).join(" + ") + " = " + hex4(raw & 0xFFFF) + (raw > 0xFFFF ? " (kèm carry " + hex4(raw >>> 16) + ")" : " (không có carry)") + ".");
+      if (folds.length) { li("**Bước 3 —** Cộng gập carry: một số 16-bit chỉ chứa " + hex4(0xFFFF) + ", nên lấy phần thấp cộng phần carry: " + folds.map(function (f) { return hex4(f.low) + " + " + hex4(f.hi) + " = " + hex4(f.res & 0xFFFF); }).join(" → ") + "."); }
+      else li("**Bước 3 —** Tổng ≤ 0xFFFF nên không cần gập carry: kết quả là " + hex4(acc) + ".");
+      li("**Bước 4 —** Lấy bù 1 (đảo từng bit): ~" + hex4(acc) + " = **" + hex4(ck) + "** — đây là checksum UDP.");
+      li("**Kiểm tra —** Bên nhận cộng " + hex4(acc) + " + " + hex4(ck) + " = " + hex4(ver & 0xFFFF) + (ver > 0xFFFF ? " (có carry → gập: " + vfolds.map(function (f) { return hex4(f.low) + " + " + hex4(f.hi) + " = " + hex4(f.res & 0xFFFF); }).join(" → ") + ")" : "") + " → **" + hex4(vacc) + "** ✓.");
+      $("cs-out").textContent = hex4(ck);
+      $("cs-verify").textContent = "= ~(" + hex4(acc) + ")";
+      $("cs-check").textContent = hex4(vacc);
+      $("cs-check").parentNode.classList.toggle("is-ok", vacc === 0xFFFF);
+      // đánh dấu preset khớp giá trị hiện tại
+      box.querySelectorAll(".ls-lab__preset").forEach(function (b) {
+        var p = presets[+b.getAttribute("data-preset")];
+        b.classList.toggle("is-on", p && p.words.join(",").toUpperCase() === words.map(function (w) { return w.toUpperCase(); }).join(","));
+      });
+    }
+    defs.forEach(function (_, i) { $("cs-w" + i).addEventListener("input", calc); });
+    box.querySelectorAll(".ls-lab__preset").forEach(function (b) {
+      b.onclick = function () {
+        var p = presets[+b.getAttribute("data-preset")];
+        if (!p) return;
+        p.words.forEach(function (w, i) { if ($("cs-w" + i)) $("cs-w" + i).value = w; });
+        calc();
+      };
+    });
+    $("cs-note").textContent = block.note || "";
+    calc();
+  }
+  B.interactive["udp-checksum"] = buildUdpChecksum;
+
+  /* ---------- 3.3.2 tcp-handshake: 3 bước mở kết nối + 4 bước đóng, trạng thái Client/Server ---------- */
+  function buildTcpHandshake(stage, block) {
+    var pfx = prefix(block), modes = block.modes || [], modeAt = 0, at = 0;
+    var tabs = mk("div", "ls-tabs");
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", block.title || "Chế độ mô phỏng TCP");
+    stage.appendChild(tabs);
+    var descEl = mk("div", "ls-sw__desc");
+    stage.appendChild(descEl);
+    var states = mk("div", "ls-hs__states");
+    var cliBox = mk("div", "ls-hs__peer ls-hs__peer--c");
+    var srvBox = mk("div", "ls-hs__peer ls-hs__peer--s");
+    states.appendChild(cliBox); states.appendChild(srvBox);
+    stage.appendChild(states);
+    var msgBox = mk("div", "ls-hs__msg");
+    stage.appendChild(msgBox);
+    var show = makePanel(stage);
+    var nav = flowNav(stage, pfx, function (d) { go(at + d); });
+    var reset = mk("button", "ls-btn-soft", "↺ Chơi lại");
+    reset.type = "button";
+    reset.onclick = function () { go(0); };
+    nav.prev.parentNode.appendChild(reset);
+    var tabBtns = modes.map(function (m, i) {
+      var b = mk("button", "ls-tabs__btn", m.label || ("Chế độ " + (i + 1)));
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.onclick = function () { modeAt = i; at = 0; render(); };
+      tabs.appendChild(b);
+      return b;
+    });
+    function render() {
+      var m = modes[modeAt] || { steps: [] }, steps = m.steps || [], s = steps[at] || {};
+      tabBtns.forEach(function (b, j) { b.setAttribute("aria-selected", String(j === modeAt)); b.tabIndex = j === modeAt ? 0 : -1; });
+      descEl.textContent = "";
+      if (m.desc) descEl.appendChild(B.para(m.desc));
+      nav.count.textContent = "Bước " + (steps.length ? at + 1 : 0) + "/" + steps.length;
+      nav.prev.disabled = at === 0;
+      nav.next.disabled = at >= steps.length - 1;
+      msgBox.className = "ls-hs__msg " + (s.dir === "s2c" ? "is-s2c" : "is-c2s");
+      msgBox.textContent = "";
+      msgBox.appendChild(mk("small", "", s.dir === "s2c" ? "Server → Client" : "Client → Server"));
+      msgBox.appendChild(mk("b", "", s.label || ""));
+      cliBox.textContent = ""; cliBox.appendChild(mk("small", "", "Trạng thái Client")); cliBox.appendChild(mk("b", "", s.client || "—"));
+      srvBox.textContent = ""; srvBox.appendChild(mk("small", "", "Trạng thái Server")); srvBox.appendChild(mk("b", "", s.server || "—"));
+      show({ name: s.label || "", desc: s.desc || "" });
+    }
+    function go(i) { var steps = ((modes[modeAt] || {}).steps) || []; at = Math.max(0, Math.min(steps.length - 1, i)); render(); }
+    if (modes.length) render();
+    if (block.note) stage.appendChild(protoBox({ title: "Ghi chú", text: block.note }, "Ghi chú"));
+  }
+  B.interactive["tcp-handshake"] = buildTcpHandshake;
+
+  /* ---------- 3.4.2 cwnd-lab: mô phỏng cwnd TCP Reno (Slow Start, AIMD, Fast Recovery, Timeout) ---------- */
+  function buildCwndLab(stage, block) {
+    var pfx = prefix(block), init = block.initial || {};
+    var DEF = { cwnd: init.cwnd || 1, ssthresh: init.ssthresh || 8 };
+    var mss = init.mssBytes || 1460;
+    var PHASE = { slow: "Slow Start — tăng gấp đôi mỗi RTT", avoid: "Congestion Avoidance — AIMD (+1 MSS/RTT)", fast: "Fast Recovery — vừa giảm nửa sau 3 Dup ACK" };
+    var box = mk("div", "ls-lab");
+    box.innerHTML = '<div class="ls-flow__nav ls-cwnd__ctrl">' +
+      '<button type="button" class="ls-btn-soft" id="' + pfx + 'cwnd-step">Bước RTT tiếp →</button>' +
+      '<button type="button" class="ls-btn-soft" id="' + pfx + 'cwnd-dupack">Giả lập 3 Dup ACK</button>' +
+      '<button type="button" class="ls-btn-soft" id="' + pfx + 'cwnd-timeout">Giả lập Timeout</button>' +
+      '<button type="button" class="ls-btn-soft" id="' + pfx + 'cwnd-reset">Đặt lại</button>' +
+      '<span class="ls-flow__count" id="' + pfx + 'cwnd-count"></span></div>' +
+      '<div class="ls-cwnd"><div class="ls-cwnd__chart" id="' + pfx + 'cwnd-chart"></div></div>' +
+      '<div class="ls-results">' +
+      '<div class="ls-result ls-result--packet"><h5>cwnd hiện tại</h5><b class="ls-result__big" id="' + pfx + 'cwnd-out"></b><p id="' + pfx + 'cwnd-out-b"></p></div>' +
+      '<div class="ls-result ls-result--circuit"><h5>ssthresh &amp; trạng thái</h5><b class="ls-result__big" id="' + pfx + 'cwnd-ssth"></b><p id="' + pfx + 'cwnd-phase"></p></div></div>' +
+      '<p class="ls-prob__note" id="' + pfx + 'cwnd-note"></p>';
+    stage.appendChild(box);
+    var $ = function (s) { return box.querySelector("#" + pfx + s); };
+    var st;
+    function reset() { st = { cwnd: DEF.cwnd, ssthresh: DEF.ssthresh, phase: "slow", pts: [{ cwnd: DEF.cwnd, tag: "start" }] }; render(); }
+    function add(cwnd, tag) { st.cwnd = cwnd; st.pts.push({ cwnd: cwnd, tag: tag }); }
+    function stepRtt() {
+      if (st.phase === "slow") { var n = st.cwnd * 2; add(n, "rtt"); if (n >= st.ssthresh) st.phase = "avoid"; }
+      else { add(st.cwnd + 1, "rtt"); st.phase = "avoid"; }
+      render();
+    }
+    function dupAck() { st.ssthresh = Math.max(2, Math.floor(st.cwnd / 2)); add(st.ssthresh, "dupack"); st.phase = "fast"; render(); }
+    function timeout() { st.ssthresh = Math.max(2, Math.floor(st.cwnd / 2)); add(1, "timeout"); st.phase = "slow"; render(); }
+    function render() {
+      var n = st.pts.length, top = Math.max.apply(null, st.pts.map(function (p) { return p.cwnd; }).concat([st.ssthresh, DEF.ssthresh, 4])) * 1.15;
+      var W = 340, H = 190, L = 40, R = 12, T = 18, B = 28, pw = W - L - R, ph = H - T - B;
+      function X(i) { return L + (n <= 1 ? 0 : i * (pw / (n - 1))); }
+      function Y(v) { return T + ph - (v / top) * ph; }
+      var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Biểu đồ cwnd theo bước: ' + st.pts.map(function (p) { return p.cwnd + " MSS"; }).join(", ") + '">';
+      [0, Math.round(top / 2), Math.round(top)].forEach(function (t) {
+        s += '<line class="ls-cwnd__grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(t).toFixed(1) + '" y2="' + Y(t).toFixed(1) + '"/><text class="ls-cwnd__ax" x="' + (L - 5) + '" y="' + (Y(t) + 3).toFixed(1) + '" text-anchor="end">' + t + "</text>";
+      });
+      s += '<line class="ls-cwnd__axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + (T + ph) + '" y2="' + (T + ph) + '"/>';
+      s += '<line class="ls-cwnd__ssth" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(st.ssthresh).toFixed(1) + '" y2="' + Y(st.ssthresh).toFixed(1) + '"/><text class="ls-cwnd__ssth-t" x="' + (W - R) + '" y="' + (Y(st.ssthresh) - 4).toFixed(1) + '" text-anchor="end">ssthresh = ' + st.ssthresh + "</text>";
+      if (n > 1) s += '<polyline class="ls-cwnd__line" points="' + st.pts.map(function (p, i) { return X(i).toFixed(1) + "," + Y(p.cwnd).toFixed(1); }).join(" ") + '"/>';
+      st.pts.forEach(function (p, i) {
+        s += '<circle class="ls-cwnd__dot is-' + p.tag + '" cx="' + X(i).toFixed(1) + '" cy="' + Y(p.cwnd).toFixed(1) + '" r="4"><title>Bước ' + i + ": cwnd = " + p.cwnd + " MSS</title></circle>";
+      });
+      s += '<text class="ls-cwnd__ax" x="' + L + '" y="' + (H - 8) + '">Bắt đầu</text><text class="ls-cwnd__ax" x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end">Bước ' + (n - 1) + "</text></svg>";
+      var chart = $("cwnd-chart");
+      chart.innerHTML = s;
+      $("cwnd-out").textContent = st.cwnd + " MSS";
+      $("cwnd-out-b").textContent = "= " + (st.cwnd * mss) + " byte (1 MSS = " + mss + " byte)";
+      $("cwnd-ssth").textContent = st.ssthresh + " MSS";
+      $("cwnd-phase").textContent = PHASE[st.phase] || "";
+      $("cwnd-count").textContent = "Bước " + (n - 1);
+      $("cwnd-note").textContent = block.legend || "";
+    }
+    $("cwnd-step").onclick = stepRtt;
+    $("cwnd-dupack").onclick = dupAck;
+    $("cwnd-timeout").onclick = timeout;
+    $("cwnd-reset").onclick = reset;
+    reset();
+  }
+  B.interactive["cwnd-lab"] = buildCwndLab;
+
+  /* ---------- 3.4.4 rwnd-calc: rwnd = RcvBuffer − (LastByteRcvd − LastByteRead) + tốc độ ≈ rwnd/RTT ---------- */
+  function buildRwndCalc(stage, block) {
+    var pfx = prefix(block), d = block.defaults || {}, f = block.formulas || {};
+    var fields = [
+      ["rb", "RcvBuffer (byte)", d.RcvBuffer || 4096, 1],
+      ["rcv", "LastByteRcvd (byte)", d.LastByteRcvd || 3000, 0],
+      ["read", "LastByteRead (byte)", d.LastByteRead || 1000, 0],
+      ["rtt", "RTT (ms)", d.RTT || 100, 1],
+      ["mss", "MSS (byte)", d.MSS || 1460, 1]
+    ];
+    var box = mk("div", "ls-lab");
+    box.innerHTML = '<div class="ls-lab__grid ls-lab__grid--3">' + fields.map(function (x) {
+      return '<label class="ls-calc__field">' + esc(x[1]) + '<input id="' + pfx + 'rw-' + x[0] + '" type="number" min="' + x[3] + '" step="1" value="' + x[2] + '"></label>';
+    }).join("") + "</div>" +
+      '<div class="ls-prob__formula">' + esc(f.rwnd || "rwnd = RcvBuffer − (LastByteRcvd − LastByteRead)") + "</div>" +
+      '<div class="ls-results">' +
+      '<div class="ls-result ls-result--packet"><h5>Cửa sổ nhận rwnd</h5><b class="ls-result__big" id="' + pfx + 'rw-out"></b><p id="' + pfx + 'rw-note"></p></div>' +
+      '<div class="ls-result ls-result--circuit"><h5>Tốc độ tối đa ≈ rwnd / RTT</h5><b class="ls-result__big" id="' + pfx + 'rw-rate"></b><p id="' + pfx + 'rw-rate-b"></p></div></div>' +
+      '<p class="ls-prob__note" id="' + pfx + 'rw-foot"></p>';
+    stage.appendChild(box);
+    var $ = function (s) { return box.querySelector("#" + pfx + s); };
+    function grp(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+    function dec(v, n) { return String(v).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+    function num2(v) { return (Math.round(v * 100) / 100).toFixed(2).replace(".", ","); }
+    function calc() {
+      var RB = +$("rw-rb").value, RCVD = +$("rw-rcv").value, READ = +$("rw-read").value, RTT = +$("rw-rtt").value, MSS = +$("rw-mss").value;
+      var valid = RB > 0 && READ >= 0 && RCVD >= READ && RTT > 0 && MSS > 0;
+      if (!valid) { $("rw-out").textContent = "—"; $("rw-note").textContent = "Cần RcvBuffer > 0, LastByteRcvd ≥ LastByteRead, RTT > 0, MSS > 0."; $("rw-rate").textContent = "—"; $("rw-rate-b").textContent = ""; return; }
+      var used = RCVD - READ;
+      var rwnd = Math.max(0, RB - used);
+      $("rw-out").textContent = grp(rwnd) + " byte";
+      $("rw-note").textContent = "= " + grp(RB) + " − (" + grp(RCVD) + " − " + grp(READ) + ") = " + grp(RB) + " − " + grp(used) + " · còn chỗ ≈ " + num2(rwnd / MSS) + " MSS" + (rwnd === 0 ? " → bộ đệm đầy: bên gửi phải dừng (zero window)" : "");
+      var bps = rwnd / (RTT / 1000);   // byte/giây
+      var rateTxt, rsub;
+      if (rwnd === 0) { rateTxt = "0 byte/s"; rsub = "rwnd = 0 → chưa được gửi thêm byte nào."; }
+      else {
+        rateTxt = (bps >= 1e6 ? num2(bps / 1e6) + " MB/s" : num2(bps / 1e3) + " KB/s");
+        rsub = "≈ " + dec(bps, 0) + " byte/s = " + (bps * 8 >= 1e6 ? num2(bps * 8 / 1e6) + " Mbps" : num2(bps * 8 / 1e3) + " kbps") + "  (rwnd " + grp(rwnd) + " byte / " + String(RTT / 1000).replace(".", ",") + " s)";
+      }
+      $("rw-rate").textContent = rateTxt;
+      $("rw-rate-b").textContent = rsub;
+      $("rw-foot").textContent = block.note || "";
+    }
+    fields.forEach(function (x) { $("rw-" + x[0]).addEventListener("input", calc); });
+    calc();
+  }
+  B.interactive["rwnd-calc"] = buildRwndCalc;
+
+  /* ---------- 3.5.2 encap-sim: đóng gói (↓) / giải gói (↑) với dải khối [MAC | IP | TCP/UDP | Data | FCS] ---------- */
+  function buildEncapSim(stage, block) {
+    var pfx = prefix(block), defs = block.blocks || [], dirs = block.directions || [], dirAt = 0, at = 0;
+    var tabs = mk("div", "ls-tabs");
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", block.title || "Chọn chiều mô phỏng");
+    stage.appendChild(tabs);
+    var descEl = mk("div", "ls-sw__desc");
+    stage.appendChild(descEl);
+    var strip = mk("div", "ls-encap ls-encap--sim");
+    var row = mk("ul", "ls-encap__row");
+    var boxEls = {};
+    defs.forEach(function (b) {
+      var li = mk("li", "ls-encap__box t-" + (b.tone || "blue"));
+      li.appendChild(mk("b", "", b.label || ""));
+      if (b.note) li.appendChild(mk("small", "", b.note));
+      row.appendChild(li);
+      boxEls[b.id] = li;
+    });
+    strip.appendChild(row);
+    var pduEl = mk("p", "ls-encap__note ls-encap__pdu");
+    strip.appendChild(pduEl);
+    stage.appendChild(strip);
+    var show = makePanel(stage);
+    var nav = flowNav(stage, pfx, function (d) { go(at + d); });
+    var reset = mk("button", "ls-btn-soft", "↺ Chơi lại");
+    reset.type = "button";
+    reset.onclick = function () { go(0); };
+    nav.prev.parentNode.appendChild(reset);
+    var tabBtns = dirs.map(function (d, i) {
+      var b = mk("button", "ls-tabs__btn", d.label || ("Chiều " + (i + 1)));
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.onclick = function () { dirAt = i; at = 0; render(); };
+      tabs.appendChild(b);
+      return b;
+    });
+    function render() {
+      var dir = dirs[dirAt] || { steps: [] }, steps = dir.steps || [], s = steps[at] || {};
+      tabBtns.forEach(function (b, j) { b.setAttribute("aria-selected", String(j === dirAt)); b.tabIndex = j === dirAt ? 0 : -1; });
+      descEl.textContent = "";
+      if (dir.desc) descEl.appendChild(B.para(dir.desc));
+      nav.count.textContent = "Bước " + (steps.length ? at + 1 : 0) + "/" + steps.length;
+      nav.prev.disabled = at === 0;
+      nav.next.disabled = at >= steps.length - 1;
+      // Xác định khối nào đang hiện / mới thêm / đã bị bóc
+      var addedMode = steps.some(function (x) { return x.added !== undefined; }) && steps[0].added !== undefined;
+      var present = {}, just = {}, gone = {};
+      if (addedMode) {
+        present.data = true;
+        for (var k = 0; k <= at; k++) (steps[k].added || []).forEach(function (id) { present[id] = true; });
+        (s.added || []).forEach(function (id) { just[id] = true; });
+      } else {
+        defs.forEach(function (b) { present[b.id] = true; });
+        for (var m = 0; m <= at; m++) (steps[m].removed || []).forEach(function (id) { delete present[id]; gone[id] = true; });
+        (s.removed || []).forEach(function (id) { just[id] = true; });
+      }
+      defs.forEach(function (b) {
+        var el = boxEls[b.id];
+        el.classList.toggle("is-hidden", !present[b.id]);
+        el.classList.toggle("is-gone", !!gone[b.id]);
+        el.classList.toggle("is-new", !!just[b.id]);
+      });
+      pduEl.textContent = "PDU hiện tại: " + (s.pdu || "—") + "  ·  " + (s.layer || "") + (s.title ? " — " + s.title : "");
+      show({ name: (s.layer || "") + " — " + (s.title || ""), desc: s.desc || "" });
+    }
+    function go(i) { var steps = ((dirs[dirAt] || {}).steps) || []; at = Math.max(0, Math.min(steps.length - 1, i)); render(); }
+    if (dirs.length) render();
+  }
+  B.interactive["encap-sim"] = buildEncapSim;
 })();
